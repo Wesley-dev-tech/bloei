@@ -556,19 +556,29 @@ dialog.dialoog[open]::backdrop { animation: scherm-in var(--dur) var(--ease); }
 .strook--vast { max-width: calc(var(--content-max) - var(--s-5) * 2); }
 @media (min-width: 720px) and (max-width: 959.98px) { .strook--vast { max-width: calc(var(--content-max-tablet) - var(--s-5) * 2); } }
 @media (min-width: 960px) { .strook--vast { max-width: var(--content-max-breed); } }
-/* Op elke telefoon zien alle meldingen er hetzelfde uit en zijn ze even groot: even breed als het vlak van de balk onderaan, even hoog, met
-   dezelfde zijruimte, tussenruimte, letter en knop. De zin van de updatebalk moet daarbij naast de knop op EEN regel passen; een tweede regel
-   zou die melding hoger maken dan de andere. Daarom tot 720 px een haartje kleiner, en niet meer alleen onder 420 px. */
+/* Op elke telefoon zien alle meldingen er hetzelfde uit: even breed als het vlak van de balk onderaan, met dezelfde zijruimte, tussenruimte,
+   letter en knop. De letter is 15 px (eigenaar, 0.7.7: met 11,9 px stond de zin te klein in de pil). */
 @media (max-width: 719.98px) {
   /* De strook rekent zonder box-sizing haar binnenruimte bij haar breedte op; met border-box is 100% precies het vlak van de balk.
      De maximumbreedtes vallen weg: op een telefoon volgt elke melding dat vlak, ook op een breed toestel in liggende stand. */
   /* De lettermaat staat op de strook zelf, zodat de zin links en de knop rechts even groot zijn (de knop blijft wel vetter). */
-  .strook, .strook--vast { box-sizing: border-box; max-width: none; padding-inline: 10px; gap: var(--s-2); font-size: calc(var(--fs-small) * 0.85); }
+  .strook, .strook--vast { box-sizing: border-box; max-width: none; padding-inline: 10px; gap: var(--s-2); font-size: 0.9375rem; }
   .strook .strook__tekst { font-size: inherit; }
   .strook .strook__actie { padding-inline: 6px; }
 }
 
+/* Elke melding staat op EEN regel, op elk toestel (eigenaar, 0.7.7). De zinnen zijn daarop geschreven (teksten.js): de langste past met
+   15 px naast haar knop in de smalste pil (308 px, een telefoon van 320 tot 380 px breed). Schrijf een nieuwe zin dus kort: zonder knop
+   hoogstens ongeveer 40 tekens, naast "Ongedaan maken" hoogstens ongeveer 20. Een zin die toch te lang is, breekt niet en maakt de pil
+   niet hoger: hij eindigt op een beletselteken. De knop breekt nooit en wordt nooit smaller. Een melding eindigt nooit op een punt; twee
+   zinnen staan met een komma na elkaar (de zinnen met Strook in hun naam zijn de versie voor de melding van een zin die elders met punt staat). */
+.strook__tekst { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Een melding zonder knop staat in het midden van de pil (eigenaar, 0.7.7). Met een knop blijft de zin links en de knop rechts. */
+.strook__tekst:only-child { flex: 1 1 auto; text-align: center; }
+
 .strook__actie {
+  flex: none;
+  white-space: nowrap;
   min-height: var(--tap-min);
   padding: 0 var(--s-2);
   color: inherit;

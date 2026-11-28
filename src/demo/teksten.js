@@ -34,7 +34,7 @@ export const DEMO_TEKSTEN = {
   // "Vergrendeling instellen" in het voorbeeld: het kaartje "Dit is de demo" met deze tekst.
   voorbeeldSlot: 'In de echte app kies je hier je code. In de demo blijft Bloei open.',
   // Na de laatste stap, terug op Rondleiding.
-  voorbeeldKlaar: 'Er is niets bewaard: {naam} staat er nog.',
+  voorbeeldKlaar: 'Er is niets bewaard: {naam} staat er nog',
 };
 
 // Zoals t() in src/teksten.js: de tekst met {plaatshouders} ingevuld; een ontbrekende sleutel geeft de sleutel terug, met een waarschuwing.

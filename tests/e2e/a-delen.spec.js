@@ -154,7 +154,7 @@ test('Delen: een verslag van twee weken, gewicht en notities standaard niet erin
   expect(tekst).not.toContain('/Helvetica');
   expect(tekst).not.toContain('/Subtype /Image'); // iconen en beeldmerk als vector, geen rasterbeeld
   expect(inhoud.length).toBeLessThan(1024 * 1024);
-  await expect(page.locator('.strook')).toContainText('Je verslag is bewaard.');
+  await expect(page.locator('.strook')).toContainText('Je verslag is bewaard');
 
   expect(extern).toEqual([]);
   expect(fouten).toEqual([]);

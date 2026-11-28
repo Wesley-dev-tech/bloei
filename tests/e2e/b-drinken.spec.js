@@ -114,7 +114,7 @@ test('Dranken: de watertegel voegt één kan van de ingestelde grootte toe (stan
   await expect(page.locator('.drinken__andere .label')).toHaveText('Voeg toe');
   await page.locator('.drankknop[data-soort="water"]').click();
   await expect(stand(page)).toContainText('0,8');
-  await expect(page.getByText('Kan water erbij: 800 ml')).toBeVisible();
+  await expect(page.getByText('Kan water: 800 ml')).toBeVisible();
   await page.getByRole('button', { name: 'Ongedaan maken' }).click();
   await expect.poll(() => aantal(page)).toBe(0);
   // Alle zes de tegels zijn minstens 48 px hoog en breed
@@ -165,7 +165,7 @@ test('Ongedaan maken: een strook na elke tik en Laatste weghalen bij het glas, o
   const bovenaan = page.locator('.drinken__andere').getByRole('button', { name: 'Laatste weghalen' });
   await expect(bovenaan).toBeDisabled();
   await knopGlas(page).click();
-  await expect(page.getByText('Kan water erbij: 800 ml')).toBeVisible();
+  await expect(page.getByText('Kan water: 800 ml')).toBeVisible();
   await expect(stand(page)).toContainText('0,8');
   await page.getByRole('button', { name: 'Ongedaan maken' }).click();
   await expect(stand(page)).toContainText('0');

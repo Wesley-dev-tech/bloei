@@ -66,7 +66,7 @@ function kgStapper({ waarde, label, veldLabel, opWijzig }) {
     const tekst = veld.value.trim();
     const n = leesKg(tekst);
     if (tekst === '' || n == null) {
-      if (tekst !== '') strook(t('gewicht.ongeldig'), { duur: 4000 });
+      if (tekst !== '') strook(t('gewicht.ongeldigStrook'), { duur: 4000 });
       veld.removeAttribute('aria-invalid');
       toonWaarde();
       return;

@@ -875,7 +875,7 @@ test.describe('herstelcode en pincode: nergens leesbaar', () => {
     await page.getByRole('button', { name: 'Pincode wijzigen' }).click();
     await tik(page, CODE);
     await tik(page, NIEUW); // BESLISSING 533: de nieuwe code een keer
-    await expect(page.getByText('Je pincode is gewijzigd.')).toBeVisible();
+    await expect(page.getByText('Pincode gewijzigd')).toBeVisible();
     await schoon('pincode gewijzigd', [CODE, NIEUW, code1]);
 
     // 3. Een nieuwe herstelcode: ze wordt bewaard voor ze getoond wordt, maar nooit leesbaar
@@ -886,7 +886,7 @@ test.describe('herstelcode en pincode: nergens leesbaar', () => {
     expect(code2).not.toBe(code1);
     await schoon('nieuwe herstelcode, stap open', [CODE, NIEUW, code1, code2], ['opslag', 'console']);
     await bevestigStap(page);
-    await expect(page.getByText('Je nieuwe herstelcode is klaar.')).toBeVisible();
+    await expect(page.getByText('Je nieuwe herstelcode is klaar')).toBeVisible();
     await schoon('nieuwe herstelcode, stap gesloten', [CODE, NIEUW, code1, code2]);
 
     // 4. Herstellen met een foute en dan de juiste herstelcode (kleine letters en spaties), een nieuwe pincode en een nieuwe herstelcode
@@ -1503,7 +1503,7 @@ test.describe('pincode wijzigen: het vangnet is geen achterdeur', () => {
     await tik(page, CODE);
     await expect(page.getByText('Kies je nieuwe code van zes cijfers.')).toBeVisible();
     await tik(page, NIEUW);
-    await expect(page.locator('.strook').filter({ hasText: 'Je pincode is gewijzigd.' })).toBeVisible();
+    await expect(page.locator('.strook').filter({ hasText: 'Pincode gewijzigd' })).toBeVisible();
   }
   const opKnop = (page) => page.locator('.strook').getByRole('button', { name: 'Ongedaan maken' });
 
@@ -1543,7 +1543,7 @@ test.describe('pincode wijzigen: het vangnet is geen achterdeur', () => {
       }
       if (await opKnop(page).count()) await opKnop(page).click();
       await page.clock.runFor(1000);
-      await expect(page.getByText('Je vorige pincode geldt weer.')).toHaveCount(0);
+      await expect(page.getByText('Je vorige pincode geldt weer')).toHaveCount(0);
       expect(await pinRij(page)).toEqual(nieuw);
       await page.reload();
       await wachtOpSlot(page);
@@ -1581,7 +1581,7 @@ test.describe('pincode wijzigen: het vangnet is geen achterdeur', () => {
     await expect(opKnop(page)).toBeVisible(); // de strook staat er nog: het gaat om wat de knop doet
     await opKnop(page).click();
     await page.clock.runFor(1000);
-    await expect(page.getByText('Je vorige pincode geldt weer.')).toHaveCount(0);
+    await expect(page.getByText('Je vorige pincode geldt weer')).toHaveCount(0);
     expect(await pinRij(page)).toEqual(derde);
     await page.reload();
     await wachtOpSlot(page);

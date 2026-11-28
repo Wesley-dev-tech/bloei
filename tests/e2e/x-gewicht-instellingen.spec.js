@@ -57,7 +57,7 @@ async function zaai(page, { streef = 66, thema = null } = {}) {
 const veld = (page) => page.locator('.streefveld__invoer');
 const plus = (page) => page.locator('.streefbediening').getByRole('button', { name: /^Eentje meer/ });
 const min = (page) => page.locator('.streefbediening').getByRole('button', { name: /^Eentje minder/ });
-const melding = (page) => page.locator('.strook', { hasText: 'Vul een gewicht tussen 20 en 300 kg in.' });
+const melding = (page) => page.locator('.strook', { hasText: 'Vul een gewicht tussen 20 en 300 kg in' });
 
 test.describe('het streefgewicht typen bij Instellingen Gewicht', () => {
   test.use({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false });

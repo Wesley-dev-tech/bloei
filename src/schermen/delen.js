@@ -304,7 +304,7 @@ export function toon(houder, params = {}) {
         ongeldig = staat.van > staat.tot;
         if (ongeldig) {
           // de melding als strook: de hint onder de knoppen blijft staan, zodat de kaarten niet verspringen terwijl het datumveld focus heeft
-          if (!wasOngeldig) strook(t('delen.vanNaTot'));
+          if (!wasOngeldig) strook(t('delen.vanNaTotStrook'));
           // R2-04: de knoppen uit en het klaargemaakte bestand van de vorige periode weg; een lopende voorbereiding hoort er niet meer bij.
           nummer += 1;
           klaarBestand = null;

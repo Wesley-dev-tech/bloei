@@ -276,8 +276,8 @@ describe('BESLISSING 638: terugval bij alles wissen vanuit het slot (631)', () =
     const { methodeTekst } = await import('../../src/vergrendeling/passkey.js');
     const ios = methodeTekst('slot.hersteldPincode', { android: false });
     const android = methodeTekst('slot.hersteldPincode', { android: true });
-    expect(ios).toBe('Je nieuwe code is ingesteld. Je opent Bloei nu met je code. Face ID zet je weer aan bij Vergrendeling.');
-    expect(android).toBe('Je nieuwe code is ingesteld. Je opent Bloei nu met je code. Je vingerafdruk of schermslot zet je weer aan bij Vergrendeling.');
+    expect(ios).toBe('Nieuwe code ingesteld, Face ID staat uit');
+    expect(android).toBe('Je opent Bloei nu met je nieuwe code');
     // de verboden tekens zelf bewaakt tests/logica/geen-lange-streepjes.test.js voor heel teksten.js
     for (const z of [ios, android]) expect(z).not.toMatch(/[!{}]/);
     expect(android).not.toMatch(/Face ID/);

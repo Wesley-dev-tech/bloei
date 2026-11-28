@@ -124,7 +124,7 @@ test.describe('het welkomscherm als voorbeeld', { tag: '@demo' }, () => {
 
     await terugOpRondleiding(page);
     await expect(rij(page).getByRole('button', { name: /Toon het me/ })).toBeFocused();
-    await expect(page.locator('.strokenhouder')).toContainText('Er is niets bewaard: Sofie staat er nog.');
+    await expect(page.locator('.strokenhouder')).toContainText('Er is niets bewaard: Sofie staat er nog');
     expect(await instellingen(page)).toEqual(voor);
     expect(voor['profiel.naam']).toBe('Sofie');
     await page.reload();

@@ -338,7 +338,7 @@ export function toon(houder, { voorbeeld = null } = {}) {
       slaOverKnop.disabled = nuNietKnop.disabled = false;
       if (inCode) toonKeuze(t('algemeen.foutOpslag'));
       zetVerder();
-      strook(t('algemeen.foutOpslag'));
+      strook(t('algemeen.foutOpslagStrook'));
       return;
     }
     vraagPermanenteOpslag();

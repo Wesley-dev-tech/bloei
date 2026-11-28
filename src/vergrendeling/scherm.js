@@ -107,7 +107,7 @@ export function toon(houder) {
           opKlaar: async (stand) => {
             const gelukt = await bewaarNieuwSlot(code, { ...stand, leesNaam });
             if (!gelukt) {
-              strook(t('slot.faceIdMislukt'));
+              strook(t('slot.faceIdMisluktStrook'));
               overzicht();
               return;
             }
@@ -235,7 +235,7 @@ export function toon(houder) {
         if (id) {
           await zetInstelling('slot.passkeyId', id);
           await zetInstelling('slot.methode', 'faceid');
-        } else strook(t('slot.faceIdMislukt'));
+        } else strook(t('slot.faceIdMisluktStrook'));
         overzicht();
       }, overzicht);
       return;

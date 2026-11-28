@@ -39,7 +39,7 @@ export function toon(houder) {
         if (oud != null) await wisFoto(oud);
       } catch (fout) {
         console.error(fout);
-        strook(t('algemeen.foutOpslag'));
+        strook(t('algemeen.foutOpslagStrook'));
       }
       invoer.value = '';
     });

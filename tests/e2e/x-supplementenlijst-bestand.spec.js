@@ -20,15 +20,15 @@ const CALCIUM = { naam: 'Calcium', hoeveelheid: '1 tablet', aanwijzing: '', ritm
 
 // De teksten zoals de gebruiker ze ziet (707: geen bestandsnaam, geen aantallen).
 const TEKST = {
-  bewaard: 'Je lijst is geëxporteerd als bestand. Daarmee kan je ze op een ander toestel importeren.',
+  bewaard: 'Je lijst is geëxporteerd als bestand',
   leegVraag: 'De supplementen uit het bestand komen in je lijst.',
   keuzeVraag: 'Je hebt al supplementen in je lijst. Wat wil je doen met de lijst uit het bestand?',
   toevoegen: 'Toevoegen: wat nog niet in je lijst staat, komt erbij. Wat er al staat, blijft zoals het is.',
   toevoegenNiets: 'Toevoegen: alles uit het bestand staat al in je lijst. Er komt niets bij.',
   vervangen: 'Vervangen: je lijst wordt vervangen door de lijst uit het bestand. Wat je al afvinkte in je dagboek, blijft staan.',
-  klaarNieuw: 'Importeren is gelukt.',
-  klaarToevoegen: 'Je lijst is bijgewerkt.',
-  klaarVervangen: 'Je lijst is vervangen.',
+  klaarNieuw: 'Importeren is gelukt',
+  klaarToevoegen: 'Je lijst is bijgewerkt',
+  klaarVervangen: 'Je lijst is vervangen',
 };
 
 const bestandVan = (supplementen) => JSON.stringify({ soort: 'bloei-supplementenlijst', versie: 1, supplementen }, null, 2) + '\n';
@@ -268,14 +268,14 @@ test.describe('Supplementenlijst als bestand (696)', () => {
     const voor = await lees(page);
     const honderdEen = Array.from({ length: 101 }, (_, i) => ({ ...MULTI, naam: 'Kuur ' + (i + 1) }));
     const gevallen = [
-      [json(''), 'Dat bestand is leeg.'],
-      [json('x'.repeat(256 * 1024 + 1)), 'Dat bestand is te groot voor een supplementenlijst.'],
-      [json('{ dit is geen json'), 'Dat bestand kan Bloei niet lezen. Kies het bestand dat je met Exporteren maakte.'],
-      [json(JSON.stringify({ soort: 'iets-anders', versie: 1, supplementen: [] }), 'ander.json'), 'Dat is geen supplementenlijst van Bloei. Kies het bestand dat je met Exporteren maakte.'],
-      [json(JSON.stringify({ soort: 'bloei-supplementenlijst', versie: 2, supplementen: [MULTI] })), 'Dat bestand komt van een nieuwere versie van Bloei. Werk de app eerst bij.'],
-      [json(bestandVan([])), 'In dat bestand staan geen supplementen.'],
-      [json(bestandVan(honderdEen)), 'In dat bestand staan te veel supplementen. Dat importeert Bloei niet.'],
-      [json(bestandVan([MULTI, { ...KURKUMA, momenten: ['nacht'] }])), 'Het bestand klopt niet. Er is niets geïmporteerd.'],
+      [json(''), 'Dat bestand is leeg'],
+      [json('x'.repeat(256 * 1024 + 1)), 'Dat bestand is te groot'],
+      [json('{ dit is geen json'), 'Dat bestand kan Bloei niet lezen'],
+      [json(JSON.stringify({ soort: 'iets-anders', versie: 1, supplementen: [] }), 'ander.json'), 'Dat is geen supplementenlijst van Bloei'],
+      [json(JSON.stringify({ soort: 'bloei-supplementenlijst', versie: 2, supplementen: [MULTI] })), 'Werk Bloei eerst bij voor dit bestand'],
+      [json(bestandVan([])), 'In dat bestand staan geen supplementen'],
+      [json(bestandVan(honderdEen)), 'Te veel supplementen in dat bestand'],
+      [json(bestandVan([MULTI, { ...KURKUMA, momenten: ['nacht'] }])), 'Het bestand klopt niet, niets geïmporteerd'],
     ];
     for (const [bestand, zin] of gevallen) {
       expect(zin).not.toMatch(/\d|json/i); // geen aantal en geen bestandsnaam (707)

@@ -359,7 +359,7 @@ test.describe('herstelcode en pincode', () => {
     await stap(page).getByRole('checkbox', { name: 'Ik heb ze bewaard' }).click();
     await stap(page).getByRole('button', { name: 'Verder' }).click();
     await expect(page.locator('#slot')).toBeHidden();
-    await expect(page.getByText('Je nieuwe code is ingesteld.')).toBeVisible();
+    await expect(page.getByText('Je nieuwe code is ingesteld')).toBeVisible();
     expect((await instelling(page, 'slot.herstel')).bevestigd).toBe(true);
     await waterStaatEr(page);
     // de oude herstelcode werkt niet meer, de nieuwe wel; de nieuwe pincode opent
@@ -438,7 +438,7 @@ test.describe('herstelcode en pincode', () => {
     expect((await instelling(page, 'slot.herstel')).bevestigd).toBe(false);
     await stap(page).getByRole('checkbox', { name: 'Ik heb ze bewaard' }).click();
     await stap(page).getByRole('button', { name: 'Verder' }).click();
-    await expect(page.getByText('Je nieuwe herstelcode is klaar.')).toBeVisible();
+    await expect(page.getByText('Je nieuwe herstelcode is klaar')).toBeVisible();
     await page.reload();
     await wachtOpSlot(page);
     await naarHerstelcode(page);
@@ -480,7 +480,7 @@ test.describe('herstel met het toestel', () => {
     await tik(page, '864200');
     await tik(page, '864200');
     await expect(page.locator('#slot')).toBeHidden();
-    await expect(page.getByText('Je nieuwe code is ingesteld.')).toBeVisible();
+    await expect(page.getByText('Je nieuwe code is ingesteld')).toBeVisible();
     await waterStaatEr(page);
     // de herstelcode blijft geldig (het toestel verbruikt niets)
     expect(await instelling(page, 'slot.herstel')).toEqual(herstel);
@@ -546,7 +546,7 @@ test.describe('herstel met het toestel', () => {
     await tik(page, '864200');
     await tik(page, '864200');
     await expect(page.locator('#slot')).toBeHidden();
-    await expect(page.getByText('Je nieuwe code is ingesteld.')).toBeVisible();
+    await expect(page.getByText('Je nieuwe code is ingesteld')).toBeVisible();
     await waterStaatEr(page);
     const vragen = await page.evaluate(() => window.__pkOpties);
     expect(vragen).toHaveLength(3);
@@ -774,7 +774,7 @@ test.describe('herstel met het toestel', () => {
     await b.getByRole('button', { name: 'Pincode wijzigen' }).click();
     await tik(b, CODE);
     await tik(b, '246810');
-    await expect(b.getByText('Je pincode is gewijzigd.')).toBeVisible();
+    await expect(b.getByText('Pincode gewijzigd')).toBeVisible();
     await page.evaluate(() => window.__pkLos());
     await expect(page.getByText('Kies een nieuwe code. Je dagboek blijft staan.')).toBeVisible();
     const pinNa = await instelling(page, 'slot.pin');
@@ -1177,7 +1177,7 @@ test.describe('bestaande gebruikers, uitzetten, alles wissen', () => {
     await page.reload();
     await wachtOpSlot(page);
     await tik(page, CODE);
-    const strook = page.locator('.strook').filter({ hasText: 'Maak een herstelcode, voor als je je code niet meer weet.' });
+    const strook = page.locator('.strook').filter({ hasText: 'Maak ook een herstelcode' });
     await expect(strook).toBeVisible();
     expect(await instelling(page, 'slot.herstelAanbod')).toBe(true);
     // een tweede keer niet
@@ -1274,7 +1274,7 @@ test.describe('twee tabbladen en een onderbroken stroom', () => {
     await page.getByRole('button', { name: 'Pincode wijzigen' }).click();
     await tik(page, CODE);
     await tik(page, '246810');
-    await expect(page.getByText('Je pincode is gewijzigd.')).toBeVisible();
+    await expect(page.getByText('Pincode gewijzigd')).toBeVisible();
     await wachtOpSlot(b);
     await tik(b, CODE);
     await expect(b.locator('#slot .slot__boodschap').first()).toHaveText('Die code klopt niet.');
@@ -1747,7 +1747,7 @@ test.describe('BESLISSING 530: de code precies twee keer bij het instellen', () 
     await expect.poll(() => page.evaluate(() => window.__terug)).toBe(2);
     await expect(page.locator('#slot')).toBeHidden();
     await t.tik(page, '246810'); // BESLISSING 533: de nieuwe code een keer
-    await expect(page.getByText('Je pincode is gewijzigd.')).toBeVisible();
+    await expect(page.getByText('Pincode gewijzigd')).toBeVisible();
     await animatiesKlaar(page);
     await expect(page.locator('#slot')).toBeHidden();
     await expect(page.locator('.cijferblok')).toHaveCount(0);
@@ -2049,13 +2049,13 @@ test.describe('BESLISSING 533: pincode wijzigen in twee keer', () => {
     await t.tik(page, CODE);
     await expect(page.getByText('Kies je nieuwe code van zes cijfers.')).toBeVisible();
     await t.tik(page, '246810');
-    const strook = page.locator('.strook').filter({ hasText: 'Je pincode is gewijzigd.' });
+    const strook = page.locator('.strook').filter({ hasText: 'Pincode gewijzigd' });
     await expect(strook).toBeVisible();
     await expect(page.locator('.cijferblok')).toHaveCount(0);
     expect(t.aantal).toBe(2);
     expect((await pinVan(page)).hash).not.toBe(oud.hash);
     await strook.getByRole('button', { name: 'Ongedaan maken' }).click();
-    await expect(page.getByText('Je vorige pincode geldt weer.')).toBeVisible();
+    await expect(page.getByText('Je vorige pincode geldt weer')).toBeVisible();
     expect(await pinVan(page)).toEqual(oud);
     await page.reload();
     await wachtOpSlot(page);
@@ -2072,7 +2072,7 @@ test.describe('BESLISSING 533: pincode wijzigen in twee keer', () => {
     await page.getByRole('button', { name: 'Pincode wijzigen' }).click();
     await page.getByRole('button', { name: 'Bevestig met Face ID' }).click();
     await t.tik(page, '246810');
-    await expect(page.getByText('Je pincode is gewijzigd.')).toBeVisible();
+    await expect(page.getByText('Pincode gewijzigd')).toBeVisible();
     expect(t.aantal).toBe(1);
   });
 
@@ -2083,15 +2083,15 @@ test.describe('BESLISSING 533: pincode wijzigen in twee keer', () => {
     await page.getByRole('button', { name: 'Pincode wijzigen' }).click();
     await tik(page, CODE);
     await tik(page, '246810');
-    await expect(page.getByText('Je pincode is gewijzigd.')).toBeVisible();
+    await expect(page.getByText('Pincode gewijzigd')).toBeVisible();
     await page.clock.runFor(7000);
-    await expect(page.locator('.strook').filter({ hasText: 'Je pincode is gewijzigd.' })).toHaveCount(0);
+    await expect(page.locator('.strook').filter({ hasText: 'Pincode gewijzigd' })).toHaveCount(0);
     const alles = await alleOpslag(page);
     expect(alles).not.toContain(oud.hash);
     expect(alles).not.toContain(oud.zout);
   });
 
-  test('zonder bevestigde herstelcode noemt de strook de herstelcode', async ({ page }) => {
+  test('zonder bevestigde herstelcode staat de melding ook op een regel, met Ongedaan maken', async ({ page }) => {
     await authenticator(page, 'geen');
     await zetSlotAan(page);
     await zetInDb(page, { 'slot.herstel': null });
@@ -2102,7 +2102,8 @@ test.describe('BESLISSING 533: pincode wijzigen in twee keer', () => {
     await page.getByRole('button', { name: 'Pincode wijzigen' }).click();
     await tik(page, CODE);
     await tik(page, '246810');
-    await expect(page.locator('.strook')).toContainText('Je pincode is gewijzigd. Maak ook een herstelcode, voor als je ze niet meer weet.');
+    // 0.7.7 (eigenaar): elke melding staat op een regel; naast Ongedaan maken past de raad over de herstelcode niet meer.
+    await expect(page.locator('.strook')).toContainText('Pincode gewijzigd');
     await expect(page.locator('.strook').getByRole('button', { name: 'Ongedaan maken' })).toBeVisible();
   });
 
@@ -2121,7 +2122,7 @@ test.describe('BESLISSING 533: pincode wijzigen in twee keer', () => {
     await tik(page, '246810');
     await wachtOpSlot(b);
     await page.locator('.strook').getByRole('button', { name: 'Ongedaan maken' }).click();
-    await expect(page.getByText('Je vorige pincode geldt weer.')).toBeVisible();
+    await expect(page.getByText('Je vorige pincode geldt weer')).toBeVisible();
     await tik(b, '246810');
     await expect(b.locator('#slot .slot__boodschap').first()).toHaveText('Die code klopt niet.');
     await tik(b, CODE);

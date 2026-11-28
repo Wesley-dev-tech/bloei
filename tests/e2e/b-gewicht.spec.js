@@ -30,7 +30,7 @@ test('V3-a: leeg scherm, eerste weging noteren, groot getal met datum en een pun
   await expect(page.locator('.gewicht__punt')).toHaveCount(0);
 
   await noteer(page, '68,4');
-  await expect(page.getByText('Genoteerd.')).toBeVisible();
+  await expect(page.getByText('Genoteerd', { exact: true })).toBeVisible();
   await expect(page.locator('.gewichthoofd .cijfer-groot')).toContainText('68,4');
   await expect(page.locator('.gewichthoofd .label')).toContainText(/Laatste weging/);
   await expect(page.locator('.gewicht__punt')).toHaveCount(1);
@@ -44,7 +44,7 @@ test('V3-a: leeg scherm, eerste weging noteren, groot getal met datum en een pun
 test('V3-b en V3-c: een weging van vorige week, het verschil in gewone tekst en vervangen in dezelfde week', async ({ page }) => {
   await page.goto('./#/gewicht');
   await noteer(page, '68,4');
-  await expect(page.getByText('Genoteerd.')).toBeVisible();
+  await expect(page.getByText('Genoteerd', { exact: true })).toBeVisible();
 
   await noteerMetStapper(page, '69', 7);
   await expect(page.locator('.grafiek__punt')).toHaveCount(2);
@@ -58,7 +58,7 @@ test('V3-b en V3-c: een weging van vorige week, het verschil in gewone tekst en 
   await noteerMetStapper(page, '68,9');
   await expect(page.getByText('Deze week staat er al 68,4 kg. Vervangen?')).toBeVisible();
   await page.getByRole('button', { name: 'Vervangen', exact: true }).click();
-  await expect(page.getByText('Genoteerd.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Genoteerd', { exact: true })).toBeVisible();
   await expect(zin).toHaveText('-0,1 sinds vorige week');
   await page.reload();
   await expect(page.locator('.gewichthoofd .cijfer-groot')).toContainText('68,9');

@@ -216,7 +216,7 @@ export function maaltijdregel(opties) {
         });
     const meldFout = (fout) => {
       console.error(fout);
-      strook(t('algemeen.foutOpslag'));
+      strook(t('algemeen.foutOpslagStrook'));
     };
     const schrijf = (wijziging, opDag) => schrijfKaal(wijziging, opDag).catch(meldFout);
 
@@ -408,7 +408,7 @@ export function maaltijdregel(opties) {
           sluit();
         } catch (fout) {
           console.error(fout);
-          strook(t('algemeen.foutOpslag'));
+          strook(t('algemeen.foutOpslagStrook'));
         } finally {
           bezig = false;
         }

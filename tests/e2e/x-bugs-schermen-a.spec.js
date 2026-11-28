@@ -69,7 +69,7 @@ test.describe('Delen', () => {
     await page.locator('.delen__eigen input').first().fill('2026-11-15');
     const aantal = await knoppen.count();
     for (let i = 0; i < aantal; i += 1) await expect(knoppen.nth(i)).toBeDisabled();
-    await expect(page.locator('.strook__tekst')).toHaveText('Kies een begindatum die vóór de einddatum ligt.');
+    await expect(page.locator('.strook__tekst')).toHaveText('Kies een begindatum vóór de einddatum');
     // de oude pdf komt niet terug: de pdf van 1 tot 10 november was al klaar, en het enige uitgestelde werk van Delen (het klaarmaken
     // van een pdf, 250 ms na een keuze) is bij van-na-tot geschrapt. Geen vaste wachttijd: het scherm blijft langer stil dan die 250 ms.
     await domRustig(page, { rust: 400 });
@@ -122,7 +122,7 @@ test('R2-09: een dubbele tik op Noteren bewaart één keer en vraagt niet "Verva
     knop.click();
     knop.click();
   });
-  await expect(page.locator('.strook__tekst')).toHaveText('Genoteerd.');
+  await expect(page.locator('.strook__tekst')).toHaveText('Genoteerd');
   // Geen vaste wachttijd: het blad is dicht en het scherm Gewicht is opnieuw uitgebouwd; een tweede bewaring zou er dan al zijn
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await domRustig(page);
@@ -261,7 +261,7 @@ test.describe('Welkom', () => {
       };
     });
     await page.getByRole('button', { name: 'Nu niet' }).click();
-    await expect(page.locator('.strook__tekst')).toHaveText('Dit lukte niet. Probeer het nog eens.');
+    await expect(page.locator('.strook__tekst')).toHaveText('Dit lukte niet, probeer het nog eens');
     await domRustig(page); // het scherm is stil (geen vaste wachttijd): een navigatie naar Vandaag zou nu al gebeurd zijn
     await expect(page).toHaveURL(/#\/welkom$/);
     await expect(page.getByText('Stap 4 van 4')).toBeVisible();

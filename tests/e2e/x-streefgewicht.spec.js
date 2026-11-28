@@ -143,7 +143,7 @@ for (const f of ALLE_FORMATEN) {
       await expect(kaart(page).locator('.cijfer-groot')).toContainText('kg');
       await expect(page.locator('.grafiek__streef')).toHaveCount(1);
       await expect(page.locator('.gewicht__wegzin')).toHaveText('Nog 3,9 kg tot je streefgewicht.');
-      await expect(page.getByText('Streefgewicht bewaard.')).toBeVisible();
+      await expect(page.getByText('Streefgewicht gezet')).toBeVisible();
       await expect(page.locator('.strokenhouder')).toHaveAttribute('aria-live', 'polite');
       await expect(aanpasKnop(page)).toBeVisible();
       await expect(aanpasKnop(page)).toBeFocused();
@@ -219,7 +219,7 @@ for (const f of ALLE_FORMATEN) {
       await wachtOpInstelling(page, 'gewicht.streefKg', undefined);
       await expect(kaart(page).locator('.cijfer-groot')).toHaveText('-');
       await expect(page.locator('.grafiek__streef')).toHaveCount(0);
-      await expect(page.getByText('Streefgewicht gewist.')).toBeVisible();
+      await expect(page.getByText('Streefgewicht gewist')).toBeVisible();
       await expect(zetKnop(page)).toBeFocused();
       await tik(page.locator('.strook__actie', { hasText: 'Ongedaan maken' }));
       await wachtOpInstelling(page, 'gewicht.streefKg', 63.8);
@@ -541,7 +541,7 @@ test.describe('pop-up Weging noteren: gedrag ongewijzigd', () => {
     await dialoog(page).getByRole('button', { name: /^Eentje meer/ }).click();
     await dialoog(page).getByRole('button', { name: 'Noteren', exact: true }).click();
     await page.getByRole('button', { name: 'Vervangen', exact: true }).click();
-    await expect(page.locator('.strook__tekst')).toHaveText('Genoteerd.');
+    await expect(page.locator('.strook__tekst')).toHaveText('Genoteerd');
     await expect.poll(wegingen).not.toEqual(voor);
     await page.locator('.strook__actie', { hasText: 'Ongedaan maken' }).click();
     await expect.poll(wegingen).toEqual(voor);

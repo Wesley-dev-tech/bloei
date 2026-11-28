@@ -46,7 +46,7 @@ function momentRij({ moment, items, datum, alleenLezen, tijdstip }) {
     tril();
     zetMoment(datum, moment, !alle).catch((fout) => {
       console.error(fout);
-      strook(t('algemeen.foutOpslag'));
+      strook(t('algemeen.foutOpslagStrook'));
     });
   });
   return el;
@@ -189,7 +189,7 @@ export function toon(houder, params = {}) {
               tril();
               drankErbij(datum, soort).catch((fout) => {
                 console.error(fout);
-                strook(t('algemeen.foutOpslag'));
+                strook(t('algemeen.foutOpslagStrook'));
               });
             },
           },

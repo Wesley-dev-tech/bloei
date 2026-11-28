@@ -14,6 +14,6 @@ export async function zetBeurt({ datum, supplementId, naam, genomen }) {
     });
   } catch (fout) {
     console.error(fout);
-    strook(t('algemeen.foutOpslag'));
+    strook(t('algemeen.foutOpslagStrook'));
   }
 }

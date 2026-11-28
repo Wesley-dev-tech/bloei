@@ -171,12 +171,12 @@ test('BESLISSING 286: afvinken en terugzetten in de dag, in het paneel van de ma
   const dagRij = page.locator('.dag__spuit');
   await dagRij.click();
   await expect(dagRij).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('.strook__tekst').last()).toHaveText('Testspuit ijzer afgevinkt');
+  await expect(page.locator('.strook__tekst').last()).toHaveText('Afgevinkt');
   await beurtInDb(page, true);
   // terugzetten in de dag
   await dagRij.click();
   await expect(dagRij).toHaveAttribute('aria-checked', 'false');
-  await expect(page.locator('.strook__tekst').last()).toHaveText('Testspuit ijzer teruggezet');
+  await expect(page.locator('.strook__tekst').last()).toHaveText('Teruggezet');
   // Ongedaan maken zet het vinkje weer
   await page.locator('.strook__actie').last().click();
   await expect(dagRij).toHaveAttribute('aria-checked', 'true');

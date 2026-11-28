@@ -883,7 +883,7 @@ test('met het slot aan wisselt de keuze tussen Pincode en Face ID, exclusief; na
   await page.evaluate(() => sessionStorage.setItem('__pkc', 'fout'));
   await FACE(page).click();
   await tik(page, CODE);
-  await expect(page.getByText('Dat lukte niet. Je pincode blijft werken.')).toBeVisible();
+  await expect(page.getByText('Dat lukte niet, je pincode blijft werken')).toBeVisible();
   await expect(KIES_PIN(page)).toHaveAttribute('aria-checked', 'true');
   await expect(FACE(page)).toHaveAttribute('aria-checked', 'false');
   // Het slot uitzetten (code en bevestiging) zet alles uit.
@@ -1244,7 +1244,7 @@ test.describe('Face ID: alleen een kloppend antwoord telt', () => {
       await zetSlecht(page, slecht);
       await FACE(page).click();
       await tik(page, CODE);
-      await expect(page.getByText(TEKSTEN.slot.faceIdMislukt).first(), slecht.join('=')).toBeVisible();
+      await expect(page.getByText(TEKSTEN.slot.faceIdMisluktStrook).first(), slecht.join('=')).toBeVisible();
       await expect(KIES_PIN(page)).toHaveAttribute('aria-checked', 'true');
       expect(await instellingUitDb(page, 'slot.methode')).toBe('pin');
       expect(await instellingUitDb(page, 'slot.passkeyId')).toBeNull();

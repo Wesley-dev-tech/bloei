@@ -80,7 +80,7 @@ describe('teksten', () => {
       'drinken.leeg': 'Nog niets gedronken vandaag. Eén tik per drank.',
       'drinken.laatsteWeg': 'Laatste weghalen',
       'gewicht.noteren': 'Weging noteren',
-      'gewicht.genoteerd': 'Genoteerd.',
+      'gewicht.genoteerd': 'Genoteerd',
       'gewicht.verschil': '{verschil} sinds vorige week',
       'gewicht.vervangen': 'Deze week staat er al {kg}. Vervangen?',
       'gewicht.leeg': 'Hier komt je eerste weging.',
@@ -256,6 +256,6 @@ describe('lijstBestand', () => {
     expect(l.knopOvernemenLabel.startsWith(l.knopOvernemen)).toBe(true);
   });
   it('de foutmelding verwijst naar de knop zoals ze er staat', () => {
-    expect(t('lijstBestand.reden.ander-bestand')).toBe(`Dat is geen supplementenlijst van Bloei. Kies het bestand dat je met Exporteren maakte.`);
+    expect(t('lijstBestand.reden.ander-bestand')).toBe(`Dat is geen supplementenlijst van Bloei`);
   });
 });
