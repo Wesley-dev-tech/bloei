@@ -411,8 +411,8 @@ const KLEIN = {
 export const STUKKEN = {
   'vandaag.weer': {
     stukken: [
-      { bij: '.weerkaart .weerkaart__nu', titel: 'Het weer van nu', tekst: 'Bovenaan staat het weer bij jou: de temperatuur van nu, het weerbeeld en hoe het aanvoelt.' },
-      { bij: '.weerkaart .weerkaart__cijfers', titel: 'Vandaag in cijfers', tekst: 'Hier staan tien cijfers van vandaag, van regen en wind tot zon op en zon onder.' },
+      { bij: '.weerkaart .weerkaart__nu', titel: 'Het weer van nu', tekst: 'Bovenaan staat het weer bij jou: de temperatuur van nu, het weerbeeld, hoe het aanvoelt en wanneer er neerslag komt.' },
+      { bij: '.weerkaart .weerkaart__cijfers', titel: 'Vandaag in cijfers', tekst: 'Hier staan tien cijfers van vandaag, van regen en wind tot de eerstvolgende zon op en zon onder.' },
       { bij: '.weerkaart .weerkaart__week', titel: 'De komende dagen', tekst: 'Onderaan zie je de komende dagen: het weerbeeld, de hoogste en de laagste temperatuur en de kans op regen.' },
     ],
   },

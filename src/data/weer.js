@@ -25,6 +25,11 @@
 //    zelf zoekt het toestel om de tien minuten opnieuw (PLEK_MS): elke minuut de gps aanzetten kost batterij en levert niets op.
 //    Komt ze terug naar de app, dan komt het weer van nu er meteen voor de plek van daarnet, en de plek van nu volgt.
 //
+// 6. De klok (0.7.9): de kaart kijkt vooruit (logica/weer.js, vooruit). Zon op en zon onder tonen de eerstvolgende, en naast "Voelt
+//    als" staat welke neerslag er volgt en wanneer. De kans op neerslag en de hoeveelheid blijven de voorspelling van vandaag. Dat
+//    hangt aan de klok, niet aan een nieuw antwoord van de dienst: telkens de minuut verspringt (en de app in beeld is), gaat de
+//    stand opnieuw uit, zodat de kaart en de weerregel meteen kloppen. Ook in de demo.
+//
 // Wat het toestel bewaart (localStorage, sleutel 'bloei-weer'; nooit in de database, dus nooit in een reservekopie of een verslag): de
 // laatste plek, afgerond, en het laatste weerbericht (vijftien dagen en de uren van een week). "Alles wissen" wist het mee.
 //
@@ -175,7 +180,10 @@ function zoekPlek(vraagt = null) {
 async function haalWeer(breedte, lengte) {
   const vraag = { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' };
   if (typeof AbortSignal?.timeout === 'function') vraag.signal = AbortSignal.timeout(8000);
-  const antwoord = await fetch(weerAdres(breedte, lengte), vraag);
+  let antwoord = await fetch(weerAdres(breedte, lengte), vraag);
+  // Vangnet (0.7.9): neemt de dienst de vraag met kwartieren niet aan, dan dezelfde vraag zonder. Het weer staat er altijd; alleen de
+  // neerslag naast "Voelt als" rekent dan per uur in plaats van per kwartier.
+  if (!antwoord.ok) antwoord = await fetch(weerAdres(breedte, lengte, { kwartieren: false }), vraag);
   if (!antwoord.ok) return null;
   return leesAntwoord(await antwoord.json());
 }
@@ -295,6 +303,21 @@ async function ververs() {
   if (!(await toonNood()) && geldt()) valTerug();
 }
 
+// De klok: verspringt de minuut terwijl de app in beeld is, dan gaat de stand opnieuw uit (zie 6. bovenaan). Geen netwerk, alleen de klok.
+let laatsteMinuut = null;
+function houdKlok() {
+  if (typeof document === 'undefined') return;
+  const minuut = () => Math.floor(Date.now() / 60000);
+  laatsteMinuut = minuut();
+  const kijk = () => {
+    if (document.visibilityState !== 'visible' || minuut() === laatsteMinuut) return;
+    laatsteMinuut = minuut();
+    if (stand.fase === 'klaar') zend('weer:gewijzigd', stand);
+  };
+  setInterval(kijk, KIJK_MS);
+  document.addEventListener('visibilitychange', kijk);
+}
+
 function houdLive() {
   if (typeof document === 'undefined' || typeof window === 'undefined') return;
   // Terug in beeld (de app opnieuw geopend vanuit de achtergrond): de plek en het weer van nu. Het weer van nu komt er meteen voor de
@@ -327,11 +350,13 @@ export async function startWeer({ vroeg = false } = {}) {
     // De demo verbindt met geen enkele dienst en vraagt geen locatie (BESLISSING 364): voorbeeldweer.
     gestart = true;
     stand = { fase: 'klaar', weer: voorbeeldWeer(vandaag()), voorbeeld: true, tijd: Date.now() };
+    houdKlok();
     return;
   }
   if (vroeg && (await toestemming())?.state !== 'granted') return;
   if (gestart) return;
   gestart = true;
   houdLive();
+  houdKlok();
   ververs();
 }

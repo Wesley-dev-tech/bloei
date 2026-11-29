@@ -10,7 +10,7 @@
 // motivator ernaast. data/weer.js zorgt dat er altijd weer is zodra dit toestel één keer een weerbericht kreeg (de plek van het
 // toestel, anders de noodplek, anders het bewaarde weerbericht).
 // weerkaart(stand) → { el, teken(stand) }: teken past de kaart ter plaatse aan bij 'weer:gewijzigd'.
-import { WEEKDAGEN, WEERICOON_ONBEKEND, WEERICOON_WACHT, uvWoord, weerBeeld, windkracht, windrichting } from '../logica/weer.js';
+import { WEEKDAGEN, WEERICOON_ONBEKEND, WEERICOON_WACHT, uvWoord, verwachtingTekst, vooruit, weerBeeld, windkracht, windrichting } from '../logica/weer.js';
 import { naarDatum, opmaakDatum, plusDagen, vandaag } from '../kern/datum.js';
 import { t } from '../teksten.js';
 import { h } from './dom.js';
@@ -140,6 +140,21 @@ export function weerkaart(stand) {
       h('span', { class: 'weerkaart__waarde cijfer' }, waarde ?? LEEG, waarde != null && bij ? h('span', { class: 'weerkaart__bij' }, bij) : null),
     );
 
+  // "Voelt als 2° · Regen over 25 min" blijft altijd op één regel, zodat de kaart even hoog blijft: past de regel niet (een telefoon van
+  // 320 px, een lange verwachting), dan worden haar letters net zoveel kleiner als nodig, zoals de weerregel bovenaan dat doet.
+  const pasVoelt = () => {
+    const groep = binnen.querySelector('.weerkaart__vast');
+    if (!groep?.isConnected) return;
+    groep.style.fontSize = '';
+    const plaats = groep.closest('.weerkaart__voelt').clientWidth;
+    const basis = Number.parseFloat(getComputedStyle(groep).fontSize);
+    const nodig = groep.getBoundingClientRect().width - basis; // de groep draagt links 1em voor haar puntje, dat buiten het vak valt
+    if (!plaats || !basis || !(nodig > plaats + 0.25)) return;
+    groep.style.fontSize = `${Math.floor(((basis * plaats) / nodig) * 20) / 20}px`;
+  };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(pasVoelt).observe(el);
+  globalThis.document?.fonts?.ready?.then(pasVoelt);
+
   const teken = (s = { fase: 'laden' }) => {
     const w = s.fase === 'klaar' && weerBeeld(s.weer) ? s.weer : null;
     const fase = w ? 'klaar' : 'laden';
@@ -151,11 +166,18 @@ export function weerkaart(stand) {
 
     // ---- vandaag: acht vakken
     // Valt er vandaag sneeuw, dan gaat het vak over sneeuw (met de centimeters); anders over regen (met de millimeters).
+    // De kans en de hoeveelheid zijn de voorspelling van vandaag: de hele dag hetzelfde cijfer, er wordt niet afgeteld.
     const sneeuw = !!w && Number.isFinite(w.sneeuw) && w.sneeuw > 0;
     const hoeveelheid = w ? (sneeuw ? w.sneeuw : w.mm) : null;
+    // Wat vooruit kijkt (logica/weer.js, vooruit): zon op, zon onder en de uv-index tonen de eerstvolgende, en de verwachting zegt wanneer.
+    const nu = new Date();
+    const v = w ? vooruit(w, nu) : null;
     const kracht = w ? windkracht(w.wind) : null;
     const streek = w ? windrichting(w.richting) : null;
-    const uv = w ? uvWoord(w.uv) : null;
+    const uv = v ? uvWoord(v.uv) : null;
+    // Welke neerslag er volgt en wanneer: 'Lichte regen over 1 u', 'Sneeuw om 11:30', 'Buien morgen om 06:00'. Staat naast "Voelt als".
+    const vt = v ? verwachtingTekst(v.verwachting, nu) : null;
+    const verwacht = vt ? t('weer.verwacht.' + vt.sleutel, { naam: t('weer.' + vt.naam), aantal: vt.aantal, uur: vt.uur }) : null;
     const hoeveelTekst = Number.isFinite(hoeveelheid) ? t(sneeuw ? 'weer.cm' : 'weer.mm', { aantal: hoeveel(hoeveelheid) }) : null;
     // Tien vakken, elk met één waarde. Op een smalle kaart staan ze als een lijst in twee kolommen van vijf (het woord links, de waarde
     // rechts); op een brede kaart in vijf kolommen op twee rijen (het woord boven de waarde). Zo is het raster altijd helemaal gevuld.
@@ -168,9 +190,9 @@ export function weerkaart(stand) {
       vak('neerslag', t('weer.neerslag'), w ? hoeveelTekst : null),
       vak('wind', t('weer.wind'), kracht != null ? [t('weer.bft', { aantal: kracht }), streek].filter(Boolean).join(' ') : null),
       vak('snelheid', t('weer.snelheid'), w?.wind != null ? t('weer.kmu', { aantal: w.wind }) : null),
-      vak('zonop', t('weer.zonOp'), w?.zonOp ?? null),
-      vak('zononder', t('weer.zonOnder'), w?.zonOnder ?? null),
-      vak('uv', t('weer.uv'), w?.uv != null ? String(w.uv) : null, uv ? t('weer.' + uv) : null),
+      vak('zonop', t('weer.zonOp'), v?.zonOp ?? null),
+      vak('zononder', t('weer.zonOnder'), v?.zonOnder ?? null),
+      vak('uv', t('weer.uv'), v?.uv != null ? String(v.uv) : null, uv ? t('weer.' + uv) : null),
       vak('vocht', t('weer.vocht'), w?.vocht != null ? t('weer.procent', { aantal: w.vocht }) : null),
     );
 
@@ -226,11 +248,12 @@ export function weerkaart(stand) {
       t('weer.label', { naam, aantal: w.temp }),
       w.gevoel != null && t('weer.labelVoelt', { aantal: w.gevoel }),
       w.min != null && w.max != null && t('weer.labelBereik', { min: w.min, max: w.max }),
+      verwacht && t('weer.labelVerwacht', { tekst: verwacht }),
       w.kans != null && t(sneeuw ? 'weer.labelKansSneeuw' : 'weer.labelKansRegen', { aantal: w.kans }),
       Number.isFinite(hoeveelheid) && t(sneeuw ? 'weer.labelVerwachtSneeuw' : 'weer.labelVerwachtRegen', { aantal: hoeveel(hoeveelheid) }),
       kracht != null && t('weer.labelWind', { aantal: kracht, kmu: w.wind }),
-      w.zonOp && w.zonOnder && t('weer.labelZon', { op: w.zonOp, onder: w.zonOnder }),
-      w.uv != null && uv && t('weer.labelUv', { aantal: w.uv, woord: t('weer.' + uv) }),
+      v.zonOp && v.zonOnder && t('weer.labelZon', { op: v.zonOp, onder: v.zonOnder }),
+      v.uv != null && uv && t('weer.labelUv', { aantal: v.uv, woord: t('weer.' + uv) }),
       w.vocht != null && t('weer.labelVocht', { aantal: w.vocht }),
     ];
     // Alleen in de demo staat er achter de gevoelstemperatuur dat het een voorbeeld is. Verder ziet de kaart er altijd hetzelfde uit,
@@ -251,12 +274,19 @@ export function weerkaart(stand) {
           h('p', { class: ['weerkaart__beeld', naam.length > 18 && 'weerkaart__beeld--lang'] }, naam),
           // De delen staan met een puntje ertussen. Past de toevoeging niet meer op de regel, dan gaat ze als geheel naar de volgende,
           // zonder puntje vooraan (scherm-vandaag.css).
-          h('p', { class: 'weerkaart__voelt cijfer' }, h('span', { class: 'weerkaart__voeltrij' }, w.gevoel != null ? h('span', null, t('weer.voelt', { aantal: w.gevoel })) : null, bij ? h('span', null, bij) : null)),
+          h('p', { class: 'weerkaart__voelt cijfer' }, h(
+            'span',
+            { class: 'weerkaart__voeltrij' },
+            // "Voelt als" en de verwachting horen samen en blijven op één regel (pasVoelt); de toevoeging van de demo mag naar de volgende.
+            w.gevoel != null || verwacht ? h('span', { class: 'weerkaart__vast' }, w.gevoel != null ? h('span', null, t('weer.voelt', { aantal: w.gevoel })) : null, verwacht ? h('span', { class: 'weerkaart__verwacht' }, verwacht) : null) : null,
+            bij ? h('span', null, bij) : null,
+          )),
         ),
       ),
       vakken,
       week,
     );
+    pasVoelt();
   };
   teken(stand);
   return { el, teken };

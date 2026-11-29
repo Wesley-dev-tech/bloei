@@ -24,6 +24,11 @@ import {
   WEERGROEPEN,
   WEER_EXTREEM,
   isHittegolf,
+  KWARTIEREN,
+  verwachtingTekst,
+  volgendeNeerslag,
+  volgendeZon,
+  vooruit,
   weerBeeld,
   weerSoort,
   weerVoorNu,
@@ -89,7 +94,11 @@ describe('wat er naar de weerdienst gaat', () => {
     expect(url.origin + url.pathname).toBe(WEER_ORIGIN + '/v1/forecast');
     expect(url.searchParams.get('latitude')).toBe('51.16234567891234');
     expect(url.searchParams.get('longitude')).toBe('5.18345678912345');
-    expect([...url.searchParams.keys()].sort()).toEqual(['current', 'daily', 'forecast_days', 'forecast_hours', 'hourly', 'latitude', 'longitude', 'timezone']);
+    expect([...url.searchParams.keys()].sort()).toEqual(['current', 'daily', 'forecast_days', 'forecast_hours', 'forecast_minutely_15', 'hourly', 'latitude', 'longitude', 'minutely_15', 'timezone']);
+    // 0.7.9: per kwartier alleen het weerbeeld van de komende vier uur, om te weten wanneer de neerslag begint of stopt.
+    expect(url.searchParams.get('minutely_15')).toBe('weather_code');
+    expect(url.searchParams.get('forecast_minutely_15')).toBe(String(KWARTIEREN));
+    expect(KWARTIEREN).toBe(16);
     // De kaart toont de zeven dagen na vandaag. Bloei vraagt er vijftien, en de uren van een week: zo staat er ook weer als de dienst dagen niet antwoordt.
     expect(WEEKDAGEN).toBe(7);
     expect(url.searchParams.get('forecast_days')).toBe(String(BEWAARDAGEN));
@@ -199,7 +208,161 @@ describe('het bewaarde weerbericht, voor nu', () => {
   test('zonder een volle week vooruit, of zonder bruikbare bewaring: geen weer', () => {
     expect(weerVoorNu({ ...weer, dagen: weer.dagen.slice(0, 10) }, new Date(2026, 10, 28, 10, 0))).toBe(null); // nog maar zes dagen na vandaag
     expect(weerVoorNu({ ...weer, dagen: weer.dagen.slice(0, 11) }, new Date(2026, 10, 28, 10, 0))).not.toBe(null); // zeven dagen na vandaag (0.6.4)
-    for (const fout of [null, undefined, {}, { dagen: [] }, { dagen: weer.dagen }, { uren: weer.uren }, voorbeeldWeer('2026-11-25')]) expect(weerVoorNu(fout, new Date(2026, 10, 25, 21, 0))).toBe(null);
+    for (const fout of [null, undefined, {}, { dagen: [] }, { dagen: weer.dagen }, { uren: weer.uren }]) expect(weerVoorNu(fout, new Date(2026, 10, 25, 21, 0))).toBe(null);
+  });
+});
+
+// 0.7.9 (eigenaar 29 november 2026): zoals de weer-app van Apple. Zodra een tijdstip bereikt is, toont het vak het volgende; naast
+// "Voelt als" staat welke neerslag er volgt en wanneer (alleen de weerbeelden met neerslag: regen, sneeuw, buien, ijzel, onweer). De
+// kans op neerslag en de hoeveelheid blijven de voorspelling van vandaag: er wordt niet afgeteld.
+describe('vooruit kijken', () => {
+  const p = (n) => String(n).padStart(2, '0');
+  const dag = (n) => { const d = new Date(2026, 10, 29 + n, 12); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+  const uur = (d) => `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:00`;
+  const kwartier = (d) => `${uur(d).slice(0, 13)}:${p(d.getMinutes())}`;
+  const op = ['08:18', '08:19', '08:21'];
+  const onder = ['16:37', '16:36', '16:36'];
+  // Zondag 29 november 2026: regen van 08:45 tot 11:30, en maandag een bui van 11 tot 13 uur.
+  const natOm = (d) => (d.getDate() === 29 ? d.getHours() * 60 + d.getMinutes() >= 525 && d.getHours() * 60 + d.getMinutes() < 690 : d.getDate() === 30 && d.getHours() >= 11 && d.getHours() < 13);
+  const natUur = (d) => (d.getDate() === 29 ? d.getHours() >= 9 && d.getHours() < 12 : natOm(d));
+  // Het weer zoals leesAntwoord het geeft, opgehaald op het ogenblik nu.
+  const weerOm = (nu, { code = natOm(nu) ? 61 : 3, natCode = 61 } = {}) => {
+    const start = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate(), nu.getHours());
+    const k0 = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate(), nu.getHours(), Math.floor(nu.getMinutes() / 15) * 15);
+    return {
+      code, temp: 5, kans: 85, mm: 4.1, sneeuw: 0, uv: 1, zonOp: op[0], zonOnder: onder[0],
+      dagen: [0, 1, 2].map((i) => ({ datum: dag(i), code: 61, min: 3, max: 8, kans: [85, 60, 25][i], mm: [4.1, 1.1, 0][i], zonOp: op[i], zonOnder: onder[i], uv: [1, 2, 1][i] })),
+      uren: Array.from({ length: 72 }, (_, i) => { const d = new Date(start.getTime() + i * 3600000); return { uur: uur(d), code: natUur(d) ? natCode : 3 }; }),
+      kwartieren: Array.from({ length: 16 }, (_, i) => { const d = new Date(k0.getTime() + i * 900000); return { tijd: kwartier(d), code: natOm(d) ? natCode : 3 }; }),
+    };
+  };
+  const om = (u, m, d = 29) => new Date(2026, 10, d, u, m);
+
+  test('zon op en zon onder: tot het tijdstip die van vandaag, vanaf dat tijdstip die van morgen', () => {
+    const weer = weerOm(om(7, 45));
+    expect(volgendeZon(weer, 'zonOp', om(8, 17))).toBe('08:18');
+    expect(volgendeZon(weer, 'zonOp', om(8, 18))).toBe('08:19'); // bereikt: de volgende
+    expect(volgendeZon(weer, 'zonOnder', om(8, 18))).toBe('16:37');
+    expect(volgendeZon(weer, 'zonOnder', om(16, 36))).toBe('16:37');
+    expect(volgendeZon(weer, 'zonOnder', om(16, 37))).toBe('16:36');
+    expect(volgendeZon(weer, 'zonOp', om(0, 5, 30))).toBe('08:19'); // na middernacht: die van de nieuwe dag
+    expect(volgendeZon(weer, 'zonOp', om(9, 0, 30))).toBe('08:21');
+    // Zonder dagen (of voorbij de laatste dag): wat er voor vandaag stond.
+    expect(volgendeZon({ zonOp: '08:18' }, 'zonOp', om(12, 0))).toBe('08:18');
+    expect(volgendeZon(weer, 'zonOp', om(12, 0, 31))).toBe('08:18');
+    expect(volgendeZon(null, 'zonOp', om(12, 0))).toBe(null);
+  });
+
+  test('de uv-index is die van vandaag; is de zon onder, dan die van morgen', () => {
+    const weer = weerOm(om(7, 45));
+    expect(vooruit(weer, om(16, 36)).uv).toBe(1);
+    expect(vooruit(weer, om(16, 37)).uv).toBe(2);
+    expect(vooruit(null)).toBe(null);
+  });
+
+  test('de kans op neerslag en de hoeveelheid tellen niet af: vooruit verandert ze niet', () => {
+    for (const [u, m] of [[7, 45], [10, 0], [12, 30], [17, 0]]) {
+      const v = vooruit(weerOm(om(u, m)), om(u, m));
+      expect(Object.keys(v).sort()).toEqual(['uv', 'verwachting', 'zonOnder', 'zonOp']);
+    }
+  });
+
+  test('de neerslag die volgt: de naam van het weerbeeld en wanneer, op het kwartier', () => {
+    // Bewolkt, en om 08:45 begint de lichte regen.
+    expect(volgendeNeerslag(weerOm(om(7, 45)), om(7, 45))).toEqual({ naam: 'lichteRegen', om: '2026-11-29T08:45', minuten: 60 });
+    expect(volgendeNeerslag(weerOm(om(8, 18)), om(8, 18))).toEqual({ naam: 'lichteRegen', om: '2026-11-29T08:45', minuten: 27 });
+    // Voorbij de kwartieren: per uur.
+    expect(volgendeNeerslag(weerOm(om(12, 30)), om(12, 30))).toEqual({ naam: 'lichteRegen', om: '2026-11-30T11:00', minuten: 1350 });
+  });
+
+  test('elk weerbeeld met neerslag komt er te staan met zijn eigen naam; een droog weerbeeld nooit', () => {
+    for (const [code, naam] of [[51, 'motregen'], [56, 'ijzel'], [61, 'lichteRegen'], [63, 'regen'], [65, 'zwareRegen'], [67, 'ijzel'], [71, 'lichteSneeuw'], [73, 'sneeuw'], [75, 'zwareSneeuw'], [77, 'sneeuw'], [80, 'lichteBuien'], [81, 'buien'], [82, 'zwareBuien'], [85, 'sneeuwbuien'], [86, 'zwareSneeuwbuien'], [95, 'onweer'], [96, 'onweerHagel'], [97, 'zwaarOnweer'], [99, 'onweerZwareHagel']]) {
+      expect(volgendeNeerslag(weerOm(om(7, 45), { natCode: code }), om(7, 45)), String(code)).toEqual({ naam, om: '2026-11-29T08:45', minuten: 60 });
+      expect(typeof TEKSTEN.weer[naam], naam).toBe('string');
+    }
+    // Zon, wolken en mist zijn geen neerslag: er komt niets te staan.
+    for (const code of [0, 1, 2, 45, 48]) expect(volgendeNeerslag(weerOm(om(7, 45), { natCode: code }), om(7, 45)), String(code)).toBe(null);
+    // Storm en vorst (windstoten en temperatuur bij droog weer) evenmin.
+    const storm = weerOm(om(10, 0), { code: 3 });
+    for (const x of [...storm.uren, ...storm.kwartieren]) Object.assign(x, { code: 3, stoot: 95, temp: -8 });
+    expect(volgendeNeerslag(storm, om(10, 0))).toBe(null);
+  });
+
+  test('er valt al neerslag: het eerste andere weerbeeld met neerslag, of de eerstvolgende na een droge tijd', () => {
+    // Regen (63) die over drie kwartier lichte regen (61) wordt.
+    const regen = weerOm(om(10, 0), { code: 63 });
+    for (const x of regen.kwartieren) if (x.tijd < '2026-11-29T10:45') x.code = 63;
+    expect(volgendeNeerslag(regen, om(10, 0))).toEqual({ naam: 'lichteRegen', om: '2026-11-29T10:45', minuten: 45 });
+    // Lichte regen die om 11:30 stopt: bewolkt komt er niet te staan, wel de bui van morgen 11 uur (precies 24 uur verder telt nog mee).
+    expect(volgendeNeerslag(weerOm(om(11, 0)), om(11, 0))).toEqual({ naam: 'lichteRegen', om: '2026-11-30T11:00', minuten: 1440 });
+    // Een uur vroeger valt die bui buiten de 24 uur: niets.
+    expect(volgendeNeerslag(weerOm(om(10, 0)), om(10, 0))).toBe(null);
+    // Twee codes met dezelfde naam (51 en 53 zijn allebei motregen) zijn geen ander weerbeeld.
+    const motregen = weerOm(om(10, 0), { code: 51 });
+    for (const [n, x] of [...motregen.uren, ...motregen.kwartieren].entries()) x.code = n % 2 ? 51 : 53;
+    expect(volgendeNeerslag(motregen, om(10, 0))).toBe(null);
+  });
+
+  test('zonder neerslag in de komende 24 uur, of zonder uren van de dienst: geen verwachting', () => {
+    const droog = weerOm(om(10, 0), { code: 3 });
+    for (const x of [...droog.uren, ...droog.kwartieren]) x.code = 3;
+    expect(volgendeNeerslag(droog, om(10, 0))).toBe(null);
+    droog.uren[30].code = 61; // pas over 30 uur
+    expect(volgendeNeerslag(droog, om(10, 0))).toBe(null);
+    droog.uren[24].code = 73;
+    expect(volgendeNeerslag(droog, om(10, 0))).toEqual({ naam: 'sneeuw', om: '2026-11-30T10:00', minuten: 1440 });
+    for (const leeg of [null, {}, { code: 3 }, { code: 3, uren: [] }, { uren: droog.uren }]) expect(volgendeNeerslag(leeg, om(10, 0))).toBe(null);
+  });
+
+  test('de korte tekst: binnen het uur in minuten (op vijf afgerond), volle uren tot zes uur, anders het uur van de klok', () => {
+    const nu = om(8, 0);
+    const komt = (minuten, tijd = '2026-11-29T09:00') => verwachtingTekst({ naam: 'regen', om: tijd, minuten }, nu);
+    expect(komt(27)).toEqual({ sleutel: 'overMin', naam: 'regen', aantal: 25 });
+    expect(komt(28)).toEqual({ sleutel: 'overMin', naam: 'regen', aantal: 30 });
+    expect(komt(2)).toEqual({ sleutel: 'overMin', naam: 'regen', aantal: 5 });
+    expect(komt(58)).toEqual({ sleutel: 'overUur', naam: 'regen', aantal: 1 });
+    expect(komt(60)).toEqual({ sleutel: 'overUur', naam: 'regen', aantal: 1 });
+    expect(komt(180, '2026-11-29T11:00')).toEqual({ sleutel: 'overUur', naam: 'regen', aantal: 3 });
+    expect(komt(360, '2026-11-29T14:00')).toEqual({ sleutel: 'overUur', naam: 'regen', aantal: 6 });
+    // Geen vol uur, of verder dan zes uur: het uur van de klok, zodat het klopt op de minuut.
+    expect(komt(90, '2026-11-29T09:30')).toEqual({ sleutel: 'om', naam: 'regen', uur: '09:30' });
+    expect(komt(420, '2026-11-29T15:00')).toEqual({ sleutel: 'om', naam: 'regen', uur: '15:00' });
+    expect(komt(1620, '2026-11-30T11:00')).toEqual({ sleutel: 'omMorgen', naam: 'regen', uur: '11:00' });
+    expect(verwachtingTekst(null, nu)).toBe(null);
+    // Voor elke sleutel staat er een tekst met de naam erin, en geen andere.
+    expect(Object.keys(TEKSTEN.weer.verwacht).sort()).toEqual(['om', 'omMorgen', 'overMin', 'overUur']);
+    for (const tekst of Object.values(TEKSTEN.weer.verwacht)) expect(tekst).toMatch(/^\{naam\} /);
+  });
+
+  test('het antwoord van de dienst: de kwartieren worden gelezen, en het bewaarde weerbericht geeft ze door', () => {
+    const rij = (lengte, f) => Array.from({ length: lengte }, (_, i) => f(i));
+    const start = om(20, 0);
+    const antwoord = {
+      current: { temperature_2m: 6, weather_code: 3, is_day: 0 },
+      hourly: { time: rij(168, (i) => uur(new Date(start.getTime() + i * 3600000))), temperature_2m: rij(168, () => 6), weather_code: rij(168, (i) => (i === 2 ? 61 : 3)), is_day: rij(168, () => 0) },
+      minutely_15: { time: rij(16, (i) => kwartier(new Date(start.getTime() + i * 900000))), weather_code: rij(16, (i) => (i >= 6 ? 61 : 3)) },
+      daily: { time: rij(15, dag), weather_code: rij(15, () => 3), temperature_2m_min: rij(15, () => 3), temperature_2m_max: rij(15, () => 8), sunrise: rij(15, (i) => `${dag(i)}T08:18`), sunset: rij(15, (i) => `${dag(i)}T16:37`) },
+    };
+    const weer = leesAntwoord(antwoord);
+    expect(weer.kwartieren).toHaveLength(16);
+    expect(weer.kwartieren[6]).toEqual({ tijd: '2026-11-29T21:30', code: 61 });
+    expect(volgendeNeerslag(weer, om(20, 10))).toEqual({ naam: 'lichteRegen', om: '2026-11-29T21:30', minuten: 80 });
+    // Een kwartier dat geen kwartier is of geen weercode heeft, telt niet; zonder kwartieren een lege lijst (dan rekent de kaart per uur).
+    expect(leesAntwoord({ ...antwoord, minutely_15: { time: ['2026-11-29T20:07', '2026-11-29T20:15'], weather_code: [3, null] } }).kwartieren).toEqual([]);
+    const perUur = leesAntwoord({ ...antwoord, minutely_15: undefined });
+    expect(perUur.kwartieren).toEqual([]);
+    expect(volgendeNeerslag(perUur, om(20, 10))).toEqual({ naam: 'lichteRegen', om: '2026-11-29T22:00', minuten: 110 });
+    // Een uur later uit de bewaring: de uren en kwartieren die nog komen, gaan mee.
+    const later = weerVoorNu(weer, om(21, 5));
+    expect(later.uren[0].uur).toBe('2026-11-29T21:00');
+    expect(volgendeNeerslag(later, om(21, 5))).toEqual({ naam: 'lichteRegen', om: '2026-11-29T21:30', minuten: 25 });
+  });
+
+  test('het vangnet: zonder kwartieren is het adres precies de vraag van voor 0.7.9', () => {
+    const url = new URL(weerAdres(51.16, 5.18, { kwartieren: false }));
+    expect([...url.searchParams.keys()].sort()).toEqual(['current', 'daily', 'forecast_days', 'forecast_hours', 'hourly', 'latitude', 'longitude', 'timezone']);
+    const bron = readFileSync('src/data/weer.js', 'utf8');
+    expect(bron).toMatch(/if \(!antwoord\.ok\) antwoord = await fetch\(weerAdres\(breedte, lengte, \{ kwartieren: false \}\), vraag\);/);
   });
 });
 
@@ -273,6 +436,20 @@ describe('de demo', () => {
       expect(weer.zonOnder, sleutel).toMatch(/^\d\d:\d\d$/);
       expect(weer.dagen, sleutel).toHaveLength(8); // vandaag en de zeven dagen erna (0.6.4)
       expect(weer.dagen[0].datum, sleutel).toBe(sleutel);
+      // 0.7.9: de demo kijkt ook vooruit. Elke dag heeft zon op en zon onder, en er zijn uren voor drie dagen.
+      for (const dag of weer.dagen) expect(dag.zonOp + ' ' + dag.zonOnder, sleutel).toMatch(/^\d\d:\d\d \d\d:\d\d$/);
+      expect(weer.uren, sleutel).toHaveLength(72);
+      const middag = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0);
+      // De verwachting naast "Voelt als": een weerbeeld met neerslag dat de kaart kent, of niets als er 24 uur geen neerslag komt.
+      const v = vooruit(weer, middag);
+      if (v.verwachting) {
+        expect(WEERNAMEN, sleutel).toContain(v.verwachting.naam);
+        expect(verwachtingTekst(v.verwachting, middag).sleutel, sleutel).toMatch(/^(overMin|overUur|om|omMorgen)$/);
+      }
+      // Na zonsondergang: zon op en zon onder van morgen.
+      const avond = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 0);
+      expect(vooruit(weer, avond).zonOp, sleutel).toBe(weer.dagen[1].zonOp);
+      expect(vooruit(weer, avond).zonOnder, sleutel).toBe(weer.dagen[1].zonOnder);
     }
     // Vast per dag: twee bezoekers zien hetzelfde.
     expect(voorbeeldWeer('2026-11-25')).toEqual(voorbeeldWeer('2026-11-25'));
@@ -328,6 +505,9 @@ describe('wat het weerbericht bewaart en waarmee het verbindt', () => {
     // Antwoordt de dienst niet, dan komt het bewaarde weerbericht voor dit uur, en probeert Bloei het snel opnieuw.
     expect(bron).toMatch(/weerVoorNu\(b\.weer, new Date\(\)\)/);
     expect(bron).toMatch(/const OPNIEUW_MS = \[3, 6, 12, 24, 60\]/);
+    // 0.7.9: verspringt de minuut, dan gaat de stand opnieuw uit, zodat zon op, zon onder en de verwachting meteen kloppen. Ook in de demo.
+    expect(bron).toMatch(/function houdKlok\(\)/);
+    expect(bron.match(/houdKlok\(\);/g)).toHaveLength(2);
     expect(kaart).not.toMatch(/knop\(|role: 'status'|weerkaart__melding/);
     // 'laden' is er alleen voor een schermlezer.
     expect(kaart).toMatch(/class: 'alleen-lezer' \}, t\('weer\.laden'\)/);

@@ -408,6 +408,12 @@
    links buiten de rij (en buiten beeld): zo staat er nooit een puntje vooraan, ook niet als de toevoeging naar de volgende regel gaat. */
 .weerkaart__voeltrij { display: flex; flex-wrap: wrap; margin-left: -1em; }
 .weerkaart__voeltrij > span { position: relative; padding-left: 1em; white-space: nowrap; }
+/* "Voelt als 2° · Regen over 25 min" (0.7.9): de twee horen samen en blijven altijd op één regel, zodat de kaart even hoog blijft. Past de
+   groep niet (een telefoon van 320 px, een lange naam), dan maakt ui/weerkaart.js haar letters net zoveel kleiner als nodig. */
+.weerkaart__voeltrij > .weerkaart__vast { display: flex; flex: none; }
+.weerkaart__vast > span { white-space: nowrap; }
+.weerkaart__vast > span + span { position: relative; padding-left: 1em; }
+.weerkaart__vast > span + span::before { content: "\00B7"; position: absolute; left: 0; width: 1em; text-align: center; }
 .weerkaart__voeltrij > span::before { content: "\00B7"; position: absolute; left: 0; width: 1em; text-align: center; }
 .weerkaart[data-fase="laden"] .weerkaart__nu > .tegel svg { animation: weer-wacht 1.6s var(--ease) infinite alternate; }
 @keyframes weer-wacht { from { opacity: .35; } to { opacity: 1; } }

@@ -608,6 +608,9 @@ export const TEKSTEN = {
     max: 'Max.',
     wind: 'Wind',
     zonOp: 'Zon op',
+    // Naast "Voelt als": welke neerslag er volgt en wanneer (logica/weer.js, verwachtingTekst). {naam} is de naam van dat weerbeeld
+    // (hierboven: regen, sneeuw, buien, ...). Kort, want het staat op één regel.
+    verwacht: { overMin: '{naam} over {aantal} min', overUur: '{naam} over {aantal} u', om: '{naam} om {uur}', omMorgen: '{naam} morgen om {uur}' },
     zonOnder: 'Zon onder',
     uv: 'Uv-index',
     uvLaag: 'laag',
@@ -637,11 +640,12 @@ export const TEKSTEN = {
     labelVoelt: 'Het voelt als {aantal} graden.',
     labelBereik: 'Vandaag minimaal {min} en maximaal {max} graden.',
     labelWind: 'Windkracht {aantal}, {kmu} kilometer per uur.',
+    labelVerwacht: 'Verwacht: {tekst}.',
     labelKansRegen: '{aantal} procent kans op regen vandaag.',
     labelKansSneeuw: '{aantal} procent kans op sneeuw vandaag.',
     labelVerwachtRegen: 'Er wordt {aantal} millimeter regen verwacht.',
     labelVerwachtSneeuw: 'Er wordt {aantal} centimeter sneeuw verwacht.',
-    labelZon: 'De zon komt op om {op} en gaat onder om {onder}.',
+    labelZon: 'De zon komt op om {op} en gaat onder om {onder}: telkens de eerstvolgende keer.',
     labelUv: 'Uv-index {aantal}, {woord}.',
     labelVocht: 'De luchtvochtigheid is {aantal} procent.',
     labelDag: 'tussen {min} en {max} graden',
@@ -1561,8 +1565,8 @@ export const TEKSTEN = {
       weer: {
         // Alleen op een telefoon: de regel onder de datum (ui/weerkaart.js, weerregel)
         regel: { titel: "Het weer in het kort", tekst: "Op Vandaag staat onder de datum het weer in het kort: de temperatuur van nu, de laagste en de hoogste van vandaag en de kans op regen. Tik erop en je gaat naar de kaart Het weer onderaan." },
-        nu: { titel: "Het weer van nu", tekst: "Op Vandaag staat de kaart Het weer. Bovenaan zie je de temperatuur van nu, het weerbeeld en hoe het aanvoelt." },
-        cijfers: { titel: "Vandaag in tien cijfers", tekst: "Regen is de kans dat het regent, Neerslag hoeveel er valt. Wind staat er in beaufort met de richting, Snelheid in kilometer per uur. De uv-index zegt hoe sterk de zon is." },
+        nu: { titel: "Het weer van nu", tekst: "Op Vandaag staat de kaart Het weer. Bovenaan zie je de temperatuur van nu, het weerbeeld en hoe het aanvoelt. Komt er regen, sneeuw of andere neerslag, dan staat ernaast wanneer, zoals Regen over 1 u." },
+        cijfers: { titel: "Vandaag in tien cijfers", tekst: "Regen is de kans dat het vandaag regent, Neerslag hoeveel er voorspeld is. Zon op en Zon onder tonen de eerstvolgende keer: is de zon op, dan zie je die van morgen. Wind staat er in beaufort met de richting en Snelheid in kilometer per uur, de uv-index zegt hoe sterk de zon is." },
         week: { titel: "De komende dagen", tekst: "Per dag zie je het weerbeeld, de hoogste en de laagste temperatuur en de kans op regen. Het zijn de zeven dagen na vandaag, met de datum erbij." },
         waarschuwing: { titel: "Waarschuwingen van het KMI", tekst: "Waarschuwt het KMI voor jouw provincie, dan zie je vooraan in de weerbalk een rondje met een driehoek en in de kaart Let op! met de soort. De kleur is die van de code: geel, oranje of rood." },
         plek: { titel: "Het weer van jouw plek", tekst: "Sta je Bloei toe om je locatie te gebruiken, dan zie je het weer van waar je bent. Zonder locatie toont Bloei het weer van je laatste plek of van de hoofdstad. Je locatie gaat alleen naar de weerdienst, zonder je naam. De waarschuwingen van het KMI haalt Bloei op zonder je locatie." },
@@ -1613,7 +1617,7 @@ export const TEKSTEN = {
         // Alleen op een telefoon: het weer in het kort onder de datum (ui/weerkaart.js, weerregel).
         weerregel: { titel: "Het weer in het kort", tekst: "Onder de datum staat het weer in het kort: de temperatuur van nu, de laagste en de hoogste van vandaag en de kans op regen. Tik erop en je gaat naar het hele weerbericht onderaan." },
         // De kaart met het weerbericht (ui/weerkaart.js), naast de motivator; op een telefoon helemaal onderaan.
-        weer: { titel: "Het weer bij jou", tekst: "Hier staat het weer bij jou: bovenaan de temperatuur van nu, het weerbeeld en hoe het aanvoelt. Daaronder staan tien cijfers van vandaag, van regen en wind tot zon op en zon onder. Onderaan zie je de komende dagen. Waarschuwt het KMI, dan staat er Let op! bij." },
+        weer: { titel: "Het weer bij jou", tekst: "Hier staat het weer bij jou: bovenaan de temperatuur van nu, het weerbeeld, hoe het aanvoelt en wanneer er neerslag komt. Daaronder staan tien cijfers van vandaag, met de eerstvolgende zon op en zon onder, en de komende dagen. Waarschuwt het KMI, dan staat er Let op! bij." },
         dag: { titel: "Je dag in één blik", tekst: "Bovenaan staan tegels met hoe je dag ervoor staat: eten, drinken, je dagdoel en supplementen. Je hoeft er niets mee te doen: de cijfers tellen vanzelf mee. De zin eronder moedigt je aan en past bij je dag en bij het weer." },
         glas: { titel: "Een kan water erbij", tekst: "Tik op een drank om ze toe te voegen. Eén tik op Kan water voegt een kan van 800 ml toe, en met Laatste weghalen zet je een vergissing recht." },
         spuit: { titel: "Een spuit vandaag", tekst: "Staat er vandaag een spuit gepland, dan zie je ze als extra rij in de kaart Supplementen. Vink ze af als je ze zette, en tik nog eens om ze terug te zetten." },
