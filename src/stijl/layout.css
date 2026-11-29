@@ -76,7 +76,7 @@
 /* BESLISSING 504: de balk onderaan is een zwevend, afgerond vlak dat niet van rand tot rand loopt. Het element zelf houdt zijn plaats en maat (niets in de
    indeling verschuift); zijn achtergrond is doorzichtig en het zichtbare vlak is een afgeronde vorm erbinnen (::before). De tabs staan binnen dat vlak.
    Op een telefoon is de ruimte links en rechts zo groot als past: vijf labels op één regel vragen ongeveer 300 px (de zesde, Algemeen, staat
-   sinds 0.2.6 achter het tandwiel). De balk is daardoor smaller dan voorheen, en de labels houden nog altijd lucht tussen zich. */
+   sinds 0.2.6 achter het tandwiel). Het vlak is even breed als de kaarten erboven (zie de maten op :root verderop), en de labels houden lucht tussen zich. */
 #tabbalk { --tb-inzet: var(--s-3); background: transparent; border-top: 0; isolation: isolate; pointer-events: none; }
 #tabbalk > * { pointer-events: auto; }
 /* de tabs (en het vlak van de actieve tab) blijven binnen het afgeronde vlak: 2 px lucht boven en onder; een tab blijft 48 px hoog (tikdoel) */
@@ -187,9 +187,16 @@
   #tabbalk::before { background: var(--glas-vlak-vol); -webkit-backdrop-filter: none; backdrop-filter: none; }
   #tabbalk::after { display: none; }
 }
-/* De maten staan op :root, zodat een melding onderaan (.strokenhouder in componenten.css) precies even breed kan zijn als het vlak van de balk. */
+/* De maten staan op :root, zodat een melding onderaan (.strokenhouder in componenten.css) precies even breed kan zijn als het vlak van de balk.
+   Het vlak van de balk is op een telefoon even breed als de kaarten erboven en begint op dezelfde lijn (zoals op een tablet): de ruimte opzij is de
+   schermmarge (--s-5), en waar het scherm breder is dan de inhoud (boven 560 px) ook de ruimte naast de inhoud (--tb-rand). Alleen op een toestel
+   smaller dan 348 px blijft het vlak iets breder dan de kaarten, zodat de vijf labels op één regel blijven passen (ongeveer 300 px). */
 @media (max-width: 719.98px) {
-  :root { --tb-pad: clamp(5px, calc((100vw - 300px) / 2), 40px); --tb-inzet: calc(var(--tb-pad) - 4px); }
+  :root {
+    --tb-rand: max(var(--s-5), calc((100vw - var(--content-max)) / 2 + var(--s-5)));
+    --tb-pad: clamp(5px, calc((100vw - 300px) / 2), calc(var(--tb-rand) + 4px));
+    --tb-inzet: calc(var(--tb-pad) - 4px);
+  }
   #tabbalk { --tb-inzet: calc(var(--tb-pad) - 4px); padding-inline: var(--tb-pad); }
 }
 /* BESLISSING 505: de actieve tab heeft geen eigen achtergrondvlak; haar icoon licht op (iets groter met een zachte schaduw, zoals de iconen bij aanwijzen).
