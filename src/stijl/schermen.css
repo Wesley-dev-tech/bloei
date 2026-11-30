@@ -1603,3 +1603,164 @@ a.week__link { min-height: 48px; justify-content: center; }
    De drie lijsten zijn samen even breed als die rij knoppen (twee keer 9rem en de tussenruimte, zie .dialoog__acties) en staan er recht boven. */
 .geboortevraag__inhoud { display: flex; flex-direction: column; gap: var(--s-4); }
 .geboortevraag .verjaardag { width: min(100%, calc(9rem * 2 + var(--s-2))); margin-inline: auto; }
+
+/* ---------- De drankbaan (schermen/drankbaan.js): de dranktegels in bladzijden van zes, op Vandaag, Drinken, het Dagboek en Algemeen ---------- */
+/* De bladzijden staan naast elkaar en klikken vast bij het vegen; de kaart wordt er nooit hoger door. Geen schuifbalk: de teller toont waar je bent. */
+.drankbaan { display: flex; min-width: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; padding-block: 6px; margin-block: -6px; }
+.drankbaan::-webkit-scrollbar { display: none; }
+.drankbaan.drankbaan.drankbaan > :is(.drankrij, .dagdranken) { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.drankbaanhouder { display: flex; flex-direction: column; min-width: 0; }
+.drinkkaart__andere > .drankbaan { flex: 1; }
+.drankstippen { display: inline-flex; align-items: center; gap: var(--s-1); }
+.drankstippen:empty { display: none; }
+/* De teller (2 / 3): één regel van 8 px hoog, zodat geen kop of kaart er hoger door wordt. */
+.drankstippen__teller { font-size: var(--fs-small); line-height: 8px; color: var(--c-water-text); white-space: nowrap; }
+/* De pijltjes naast de teller: klein (20 px zichtbaar) met een tikvlak van 44 px, en ze maken de kop niet hoger. Aan het begin of het einde is er één flets. */
+.drankteller__pijl.icoonknop { position: relative; flex: none; width: 20px; height: 20px; min-width: 0; min-height: 0; margin-block: -6px; padding: 0; border: 0; background: none; color: var(--c-water-text); filter: none; box-shadow: none; }
+.drankteller__pijl.icoonknop .icoon { width: 12px; height: 12px; }
+.drankteller__pijl.icoonknop::after { content: ''; position: absolute; inset: -12px -6px; }
+.drankteller__pijl.icoonknop:disabled { opacity: .3; cursor: default; }
+.drinkkaart__anderekop { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-bottom: var(--s-3); }
+.drinkkaart__anderekop > .label { margin: 0; }
+/* Een naam staat altijd op één regel: een lange naam van een eigen drank krijgt drie puntjes, zodat geen enkele tegel (en dus geen kaart) hoger wordt. */
+.drankknop__naam, .dagdrank__naam { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* De laatste tegel, Drank toevoegen: twee regels in de letter van de naam, samen even hoog als de naam en de grootte van de andere tegels. */
+.drankknop .drankknop__naam--nieuw { white-space: normal; text-overflow: clip; }
+/* Het Dagboek, op elke breedte zoals op de telefoon (BESLISSING van de eigenaar, 29 november 2026): de tegels in twee rijen van drie, met de volledige naam
+   eronder, en de teller gecentreerd onder de tegels. Een bladzijde met minder dan zes tegels vult van links. */
+.dag__drinkkop { display: inline-flex; align-items: center; gap: var(--s-3); }
+.dag .dag__drinken .drankbaan--dag > .dagdranken { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3) 0; justify-content: stretch; align-content: start; }
+.dag .dag__drinken .drankbaan--dag > .dagdranken > .dagdrank { flex: none; width: 100%; align-items: center; }
+.dag .dag__drinken .drankbaan--dag > .dagdranken > .dagdrank .dagdrank__naam { text-align: center; }
+
+/* ---------- Het blad Eigen drank: opbouw en maten van het blad Weging noteren (Gewicht) ---------- */
+.eigendrank { gap: var(--s-4); }
+.eigendrank__naam.veld__invoer { width: calc(6.75rem + 80px + var(--s-2) * 2); max-width: 100%; height: 40px; min-height: 40px; padding: 0 var(--s-3); text-align: center; }
+.eigendrank__naam.veld__invoer::placeholder { font-size: var(--fs-small); }
+.eigendrank__regel { margin: 0; text-align: center; }
+.eigendrank__knoppen { justify-content: center; --rij-min: 7rem; }
+.eigendrankblad .maaltijd__acties .knop { position: relative; height: 40px; min-height: 40px; font-size: var(--fs-small); }
+.eigendrankblad .maaltijd__acties .knop::after { content: ''; position: absolute; inset: -3px 0; }
+
+/* ---------- Algemeen, Drinken: de lijst met groottes schuift binnenin, zodat de kaart even hoog blijft als voordien ---------- */
+.instellingen__groottes { position: relative; max-height: 346px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c-accent) 35%, transparent) transparent; padding-right: var(--s-3); margin-right: calc(var(--s-3) * -1); }
+/* De aanwijzing onderaan (vervaging en pijltje, zolang er rijen onder de rand staan) is .scrolhint, verderop. */
+.instellingen__groottes:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.instellingen__groottes > .rij:last-of-type { margin-bottom: var(--s-3); }
+.drinkvoorbeeld__baan { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.drinkvoorbeeld__baan > .drankstippen { align-self: center; }
+@media (max-width: 359.98px) {
+  .instelscherm .instellingen__groottes > .rij { flex-wrap: wrap; }
+  .instelscherm .instellingen__groottes > .rij > .rij__tekst { flex: 1 1 calc(100% - var(--tile-size) - var(--s-4)); }
+  .instelscherm .instellingen__groottes > .rij > .rij__eind { flex: 1 1 100%; justify-content: flex-end; margin-left: 0; }
+}
+/* De naam van een eigen drank is een knop (ze opent het blad om aan te passen of weg te halen), met een klein potlood erachter; de rij is verder gelijk aan de andere. */
+.eigenrij__naam { display: flex; flex-direction: row; align-items: center; gap: var(--s-2); min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.eigenrij__naam .rij__titel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eigenrij__naam .icoon { flex: none; color: var(--c-text-muted); }
+.eigenrij__naam:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: var(--r-sm); }
+/* De knop Eigen drank naast de titel van een drankkaart (schermen/drankbaan.js): de zachte knop van Bloei in het klein, in de kleur van Drinken.
+   Op elk scherm en elke breedte dezelfde: plusje en woord. Het vlak is 36 px hoog en het tikvlak 44 px; de kop wordt er niet hoger door. */
+.eigendrankknop.knop { position: relative; flex: none; height: 36px; min-height: 36px; min-width: 0; margin-block: -4px; padding: 0 var(--s-3) 0 10px; gap: 6px; border-color: transparent; border-radius: var(--r-pill); background: var(--tile-drink-bg); color: var(--c-water-text); font-size: var(--knop-klein-fs); font-weight: 500; white-space: nowrap; }
+.eigendrankknop.knop::after { content: ''; position: absolute; inset: -4px 0; }
+.eigendrankknop.knop .icoon { width: 14px; height: 14px; }
+.eigendrankknop.knop:disabled { opacity: .5; }
+.drankkop { display: inline-flex; align-items: center; gap: var(--s-3); }
+/* Vandaag: de kop van de kaart Drinken is een link; de knop staat daarom los boven de kop, rechts, op de hoogte van de tegel en het label. */
+.drinkkaart { position: relative; }
+.drinkkaart__kopknop { position: absolute; top: var(--s-5); right: var(--s-5); height: var(--tile-size); display: flex; align-items: center; }
+@media (min-width: 960px) { #scherm .drinkkaart__kopknop { top: var(--s-6); right: var(--s-6); } } /* vanaf hier is de binnenmarge van een kaart 24 px (#scherm .kaart) */
+/* Drinken op een telefoon: de stippen staan gecentreerd onder de tegels, omdat de kop er te smal is voor het label, de stippen en de knop. */
+.drankstippen-onder { display: flex; justify-content: center; margin-top: var(--s-3); }
+/* Dagboek: boven en onder de teller evenveel ruimte (18 px van letter tot tegel). */
+.dag .dag__drinken .drankstippen-onder { margin-top: 17px; }
+.drankstippen-onder:empty { display: none; }
+/* Telefoon: het potloodje van een eigen drank in de lijst van Algemeen, Drinken. */
+@media (max-width: 719.98px) {
+  /* Het potloodje staat hier niet achter de naam (daar is geen plaats naast de min en de plus) maar als klein rondje op de hoek van de tegel; een tik op de tegel of op de naam opent het blad. */
+  .eigenrij__naam .icoon { display: none; }
+  .instellingen__eigen .eigenrij__tegel { position: relative; overflow: visible; cursor: pointer; }
+  .instellingen__eigen .eigenrij__tegel::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--c-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%236F5D66' d='M362.7 19.3L314.3 67.7 444.3 197.7l48.4-48.4c25-25 25-65.5 0-90.5L453.3 19.3c-25-25-65.5-25-90.5 0zm-71 71L58.6 323.5c-10.4 10.4-18 23.3-22.2 37.4L1 481.2C-1.5 489.7 .8 498.8 7 505s15.3 8.5 23.7 6.1l120.3-35.4c14.1-4.2 27-11.8 37.4-22.2L421.7 220.3 291.7 90.3z'/%3E%3C/svg%3E") center / 11px 11px no-repeat; box-shadow: 0 0 0 1px var(--c-line), 0 1px 2px color-mix(in srgb, var(--c-text) 18%, transparent); }
+  /* Naast de min en de plus blijft er voor de naam weinig plaats: een lange naam van een eigen drank loopt er over twee regels in plaats van afgekapt te worden. De rij wordt er niet hoger door. */
+  .eigenrij__naam .rij__titel { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; font-size: 15px; line-height: 1.25; }
+}
+
+/* ---------- Drinken, Vandaag gedronken met veel soorten (met eigen dranken kunnen het er meer dan zes zijn) ---------- */
+/* Een lange naam van een eigen drank krijgt drie puntjes in plaats van over het kruisje te lopen. Vanaf zeven soorten (data-n="veel"): twee kolommen op een
+   smalle kaart en drie op een brede, met de naam boven de hoeveelheid. De laatste rij wordt gevuld: bij een rest van één staan de laatste vier per twee,
+   bij een rest van twee de laatste twee naast elkaar (schermen/drinken.js zet data-rest en data-oneven). */
+.drinken .soortblok__naam { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* Vanaf zeven soorten blijft de kaart even hoog als met zes (het meeste dat de app zonder eigen dranken kon tonen): de lijst schuift binnenin
+   (de aanwijzing onderaan is .scrolhint). Een rij is 56 px hoog: zes rijen onder elkaar, drie bij twee kolommen, twee bij drie. */
+.drinken .drinken__soorten[data-n="veel"] { max-height: 342px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c-water-text) 35%, transparent) transparent; overscroll-behavior: contain; }
+@container (min-width: 568px) and (max-width: 627.98px) { .drinken .drinken__soorten[data-n="veel"] { max-height: 174px; } }
+@container (min-width: 628px) { .drinken .drinken__soorten[data-n="veel"] { max-height: 118px; } }
+@container (min-width: 568px) and (max-width: 627.98px) {
+  .drinken .drinken__soorten[data-n="veel"] > .soortblok { grid-column: span 30; }
+  .drinken .drinken__soorten[data-n="veel"][data-oneven="1"] > .soortblok:last-child { grid-column: span 60; }
+}
+@container (min-width: 628px) {
+  .drinken .drinken__soorten[data-n="veel"] > .soortblok { grid-column: span 20; }
+  .drinken .drinken__soorten[data-n="veel"][data-rest="1"] > .soortblok:nth-last-child(-n+4),
+  .drinken .drinken__soorten[data-n="veel"][data-rest="2"] > .soortblok:nth-last-child(-n+2) { grid-column: span 30; }
+  .drinken .drinken__soorten[data-n="veel"] .soortblok__tekst { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- Drinken op een telefoon: onder de tegels (BESLISSING van de eigenaar, 29 november 2026) ---------- */
+/* De tegels, de teller, de zin en Laatste weghalen staan onder elkaar met dezelfde ruimte ertussen (19 px, van de tegel of de letter tot de volgende letter). De zin staat links, zoals Laatste weghalen.
+   De knop Laatste weghalen is 48 px hoog met haar woorden in het midden: ze schuift 2 px omhoog, zodat de zichtbare ruimte boven haar woorden klopt. */
+@media (max-width: 719px) {
+  .drinken .drinken__andere .drankstippen-onder { margin-top: 21px; } /* dezelfde zichtbare ruimte tussen de onderste tegels en de teller */
+  .drinken .drinken__andere .drinken__laatste { margin-top: var(--s-4); gap: 0; }
+  .drinken .drinken__andere .drinken__laatste .knop { margin-top: -2px; }
+}
+
+/* ---------- Dagboek, dag: een lange lijst van wat je dronk (BESLISSING van de eigenaar, 29 november 2026) ---------- */
+/* Onder 1100 px staat de kaart Drinken alleen in haar kolom: vanaf zeven soorten blijft ze even hoog als met zes en schuift de lijst binnenin (een rij is 49 px).
+   Vanaf 1100 px regelt scherm-dagboek-dag.css dat al: daar is de kaart nooit hoger dan de kaart Eten ernaast. */
+@media (max-width: 1099.98px) {
+  .dag .dag__drinken > .dagdranklijst { max-height: 293px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c-accent) 35%, transparent) transparent; }
+}
+
+/* ---------- De aanwijzing dat een lijst binnen haar kaart verder loopt (schermen/hulp.js, scrolAanwijzing) ---------- */
+/* Zolang er rijen onder de rand staan: de onderste 44 px vervagen naar de kleur van de kaart en er staat een pijltje naar beneden. Het vlak neemt zelf geen
+   plaats in (de negatieve marge), dus de lijst en de kaart worden er niet hoger door. Onderaan de lijst, of als alles past, is het weg. */
+.scrolhint.heeft-meer::after { content: ''; display: block; flex: none; grid-column: 1 / -1; position: sticky; bottom: 0; height: 44px; margin-top: -44px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M4 2l8 8 8-8' fill='none' stroke='%23857982' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center bottom 5px / 20px 10px no-repeat, linear-gradient(to bottom, transparent, var(--c-surface) 72%); }
+.drinken .drinken__soorten.scrolhint.heeft-meer::after { bottom: -6px; }
+
+/* ---------- Vandaag, Laatst gedronken: alle tikken van vandaag (BESLISSING van de eigenaar, 29 november 2026) ---------- */
+/* Het vak blijft precies zo groot als toen het twee of drie etiketten toonde, en de letter blijft even groot: wat niet past, bereik je door in het vak te schuiven.
+   Staan de etiketten onder elkaar, dan schuift het vak op en neer (drie etiketten hoog onder 960 px, twee erboven); staan ze naast elkaar, dan schuift het opzij.
+   Een etiket is één regel hoog met 4 px boven en onder; ertussen 8 px. */
+@media (min-width: 720px) {
+  .vandaag .drinkkaart .laatst .laatst__chips { --laatst-n: 3; font-size: var(--fs-small); max-height: calc(var(--laatst-n) * (1lh + var(--s-2)) + (var(--laatst-n) - 1) * var(--s-2)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .vandaag .drinkkaart .laatst .laatst__chips::-webkit-scrollbar { display: none; }
+  .vandaag .drinkkaart .laatst .laatst__chip.laatst__chip { display: inline-flex; flex: none; }
+  /* Onder elkaar: geen vervaging (twee of drie etiketten is te weinig om er één van te laten vervagen), wel het pijltje naar beneden, rechts van het onderste etiket. */
+  .vandaag .drinkkaart .laatst .laatst__chips.scrolhint.heeft-meer::after { height: 1lh; margin-top: calc(-1lh - var(--s-2) - var(--s-1)); justify-self: start; width: 196px; max-width: none; margin-right: -196px; background-size: 16px 8px, 0 0; background-position: right 4px center, 0 0; }
+}
+@media (min-width: 960px) { .vandaag .drinkkaart .laatst .laatst__chips { --laatst-n: 2; } }
+@media (min-width: 960px) and (max-width: 1439.98px) {
+  @container drink (min-width: 640px) and (max-width: 899.98px) {
+    .vandaag .drinkkaart .laatst .laatst__chips { flex-wrap: nowrap; max-height: none; overflow-x: auto; overflow-y: hidden; }
+  }
+}
+/* De aanwijzing voor een rij die opzij schuift: rechts vervaagt ze en staat er een pijltje. */
+.scrolhint.heeft-opzij::after { content: ''; flex: none; align-self: stretch; position: sticky; right: 0; width: 44px; margin-left: calc(-44px - var(--s-2)); pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 24'%3E%3Cpath d='M2 4l8 8-8 8' fill='none' stroke='%23857982' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 3px center / 9px 18px no-repeat, linear-gradient(to right, transparent, var(--c-surface) 65%); }
+
+/* ---------- Drinken: waar Laatste weghalen en de teller staan (BESLISSING van de eigenaar, 29 november 2026) ---------- */
+/* Het vakje onder de tegels bevat op een telefoon Laatste weghalen en op een breed scherm de teller; het gedraagt zich als zijn inhoud.
+   Breed scherm: Laatste weghalen staat in de kop van de kaart links, naast de titel. De knop houdt haar tikvlak maar maakt de kop niet hoger. */
+.drinken__laatsteslot { display: contents; }
+.drinken .drinkhoofd__laatste .knop--tekst { color: var(--c-water-text); margin-block: -8px; margin-right: calc(var(--s-3) * -1); }
+.drinken .drinkhoofd__laatste .knop--tekst:focus-visible { outline-color: var(--c-water-text); }
+.drinken .drinkhoofd > .kaartkop > .kaartkop__eind:has(> .drinkhoofd__laatste:empty) { display: none; }
+
+/* ---------- Drinken, Meest gedronken: alle soorten, in een blok dat niet groeit (BESLISSING van de eigenaar, 30 november 2026) ---------- */
+/* De legenda is nooit hoger dan twee regels, zoals met zes soorten; staan er meer, dan schuift ze binnenin. Zolang er regels onder de rand staan, is de aanwijzing
+   dezelfde als bij de andere lijsten, in het klein: de onderste regel vervaagt half en er staat een pijltje in het midden onderaan. */
+.verdeling__legenda { max-height: calc(2lh + var(--s-1)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.verdeling__legenda::-webkit-scrollbar { display: none; }
+.verdeling__legenda.scrolhint.heeft-meer::after { flex: 0 0 100%; height: 1lh; margin-top: calc(-1lh - var(--s-1)); background-size: 16px 8px, auto; background-position: center bottom 1px, 0 0; }

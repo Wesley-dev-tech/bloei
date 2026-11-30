@@ -44,6 +44,8 @@ export const ICONEN = {
     // De thermometer van de kaart Het weer en het teken van een waarschuwing van het KMI (0.7.0). De weerbeelden zelf zijn sinds 0.7.5
     // eigen tekeningen (src/iconen/eigen/weer-*.svg); de iconen van het weerbericht uit de set zijn daarom weg.
     'temperature-half', 'triangle-exclamation',
+    // De tegel Cocktail (0.8.0). De andere nieuwe dranken hebben eigen tekeningen (src/iconen/eigen).
+    'martini-glass-citrus',
   ],
   regular: ['heart', 'bell'],
 };

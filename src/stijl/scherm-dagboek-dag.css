@@ -100,3 +100,10 @@
 /* De zes dranken: "Kan water" en "Glas water" stonden op twee regels naast vier labels op één regel (labels van 12 px kleiner maken kan niet). Alle zes labels krijgen nu de hoogte van twee regels
    (met de breedte van hun tegel, ze raken elkaar niet): evenveel ruimte onder elke tegel. Vanaf 1440 px blijven de labels op één regel zoals ze waren. */
 
+
+/* Breed scherm: de kaart Drinken is nooit hoger dan de kaart Eten ernaast (dagboek-dag.js zet de grens); de lijst van wat je dronk schuift dan binnenin. */
+@media (min-width: 1100px) {
+  .dag .dag__raster .dag__drinken { display: flex; flex-direction: column; overflow: hidden; }
+  .dag .dag__raster .dag__drinken > * { flex: none; }
+  .dag .dag__raster .dag__drinken > .dagdranklijst { flex: 1 1 auto; min-height: calc(var(--tap-min) * 2); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c-accent) 35%, transparent) transparent; padding-right: var(--s-2); margin-right: calc(var(--s-2) * -1); }
+}

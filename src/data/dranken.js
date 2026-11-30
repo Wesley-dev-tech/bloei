@@ -6,7 +6,10 @@ import { legeDag } from './dagen.js';
 import { leesInstelling } from './instellingen.js';
 import { isPasGehaald } from '../logica/drinken.js';
 
-export const DRANKSOORTEN = ['water', 'thee', 'koffie', 'sap', 'frisdrank', 'anders'];
+// De zes tegels op de kaarten, en de dranken in het blad Meer dranken (schermen/meer-dranken.js).
+export const VASTE_DRANKEN = ['water', 'thee', 'koffie', 'sap', 'frisdrank', 'anders'];
+export const MEER_DRANKEN = ['chocomelk', 'bier', 'wijn', 'bubbels', 'cocktail'];
+export const DRANKSOORTEN = [...VASTE_DRANKEN, ...MEER_DRANKEN];
 
 async function standaardMl(soort) {
   if (soort === 'water') return leesInstelling('drinken.glasMl');
@@ -38,14 +41,17 @@ export async function totaalMl(datum) {
 }
 
 // Zonder ml: de ingestelde grootte voor die drank.
-export async function voegDrankToe(datum, soort = 'water', ml) {
-  if (!DRANKSOORTEN.includes(soort)) throw new Error('soort');
+export async function voegDrankToe(datum, soort = 'water', ml, naam) {
+  // Een eigen drank: vrije naam en eigen grootte, buiten de vaste lijst.
+  const eigenNaam = soort === 'eigen' ? String(naam ?? '').trim().slice(0, 40) : null;
+  if (soort === 'eigen' ? !eigenNaam : !DRANKSOORTEN.includes(soort)) throw new Error('soort');
   if (isToekomst(datum)) throw new Error('toekomst');
 
   const hoeveelheid = Math.round(ml ?? (await standaardMl(soort)));
   if (!(hoeveelheid > 0)) throw new Error('ml');
 
   const drank = { datum, tijdstip: tijdstipVoor(datum), soort, ml: hoeveelheid, voorbeeld: false };
+  if (eigenNaam) drank.naam = eigenNaam;
   await bewaarMetDoel(drank);
   return drank;
 }

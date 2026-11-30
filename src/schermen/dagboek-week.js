@@ -126,7 +126,7 @@ async function leesDagGegevens(d) {
   return {
     ...d,
     maaltijdLijst: MAALTIJDSOORTEN.map((soort) => ({ soort, ingevuld: isIngevuld(maaltijden[soort]), tekst: (maaltijden[soort]?.tekst ?? '').trim(), tijd: maaltijden[soort]?.tijd ?? '' })),
-    soorten: dranken.reduce((som, x) => ({ ...som, [x.soort]: (som[x.soort] ?? 0) + 1 }), {}),
+    soorten: dranken.reduce((som, x) => { const sleutel = x.soort === 'eigen' ? '~' + x.naam : x.soort; return { ...som, [sleutel]: (som[sleutel] ?? 0) + 1 }; }, {}), // een eigen drank telt per naam ('~' ervoor)
     tijdstippen,
     notitieVolledig: (dag.notitie ?? '').trim(),
     momenten,
@@ -166,7 +166,7 @@ const momentTeken = (m, tijdstippen = {}) =>
 function drankTekst(d, doel) {
   if (!(d.ml > 0)) return t('week.tip.drinkNiets');
   const kop = t(d.ml >= doel ? 'week.tip.drinkGehaald' : 'week.tip.drinkStand', { liter: opmaakLiter(d.ml), doel: opmaakLiter(doel) });
-  const soorten = Object.entries(d.soorten).map(([soort, n]) => `${t('drank.' + soort)} ${n}x`).join(', ');
+  const soorten = Object.entries(d.soorten).map(([soort, n]) => `${soort.startsWith('~') ? soort.slice(1) : t('drank.' + soort)} ${n}x`).join(', ');
   return soorten ? `${kop}\n${soorten}` : kop;
 }
 function drankStand(d, doel, toekomst) {

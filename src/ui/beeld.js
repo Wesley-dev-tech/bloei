@@ -24,6 +24,12 @@ export const DRANKICOON = {
   sap: 'lemon',
   frisdrank: 'bottle-water',
   anders: 'glass-water',
+  chocomelk: 'eigen/chocomelk',
+  bier: 'eigen/bier',
+  wijn: 'eigen/wijn',
+  bubbels: 'eigen/bubbels',
+  cocktail: 'martini-glass-citrus',
+  eigen: 'eigen/eigen-drank', // elke eigen drank: een fles met een glas, een beeld dat nergens anders voorkomt
 };
 
 // Maaltijdfoto in de kaart: 4:3, object-fit cover, radius --photo-radius, haarlijn --photo-ring.

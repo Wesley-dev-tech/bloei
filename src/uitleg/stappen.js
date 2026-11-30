@@ -59,6 +59,13 @@ export const STAPPEN = {
     { id: 'weer', doel: '.weerkaart', stukken: 'vandaag.weer' },
     // BESLISSINGEN 548 en 570: de hele kaart Drinken; past ze niet, dan verdeelt de rondleiding ze in afgeronde delen (zie STUKKEN).
     { id: 'glas', doel: '.drinkkaart', stukken: 'vandaag.glas' },
+    // De drankbaan: de tweede bladzijde, de laatste bladzijde met de tegel Eigen drank en het blad Eigen drank (de acties staan in schermen/vandaag.js).
+    { id: 'meerDranken', doel: '.drinkkaart .drankbaan', ook: '.drinkkaart .drankstippen', voor: 'toonMeerDranken', zelf: true },
+    { id: 'eigenTegel', doel: '.drinkkaart .drankknop--nieuw', voor: 'toonEigenTegel', zelf: true },
+    { id: 'eigenKnop', doel: '.drinkkaart .eigendrankknop', zelf: true },
+    { id: 'eigenBlad', doel: '.eigendrankblad .dialoog', voor: 'openEigenDrank', zelf: true },
+    // Aanpassen of verwijderen doe je onder Algemeen, Drinken: op een telefoon wijst de stap het tandwiel aan, op een breed scherm Algemeen in het menu.
+    { id: 'eigenBeheer', doel: '.begroeting__instellingen, #zijbalk [href="#/meer"], .drinkkaart', zelf: true },
     { id: 'afvinken', doel: '[data-uitleg="momenten"], .afvinklijst, .momentkop', stukken: 'vandaag.afvinken', zonderDeel: '.momentrij[data-moment="beurt"]' }, // zonderDeel: de spuit heeft een eigen stap
     { id: 'spuit', doel: '.suppmomenten .momentrij[data-moment="beurt"]' }, // alleen op de dag van een geplande spuit (of een ander periodiek supplement)
     // De tekst gaat over de hele kolom Eten: de hele kaart, met haar kop (BESLISSING 570); op een telefoon in delen.
@@ -97,8 +104,14 @@ export const STAPPEN = {
   ],
   drinken: [
     { id: 'voortgang', doel: '.drinkhoofd__stand, .drinkhoofd' },
-    { id: 'tegels', doel: '.drinken__andere .drankrij', ook: '.drinken__andere > .kaartkop', stukken: 'drinken.tegels' }, // de tegels zelf (eerste doel), met de kop Voeg toe (ook)
-    { id: 'laatste', doel: '.drinken__laatste' },
+    { id: 'tegels', doel: '.drinken__andere .drankbaan', ook: '.drinken__andere > .kaartkop', stukken: 'drinken.tegels' }, // de tegels zelf (eerste doel), met de kop Dranken (ook)
+    { id: 'bladzijden', doel: '.drinken__andere .drankstippen', ook: '.drinken__andere .drankbaan' }, // de teller met zijn pijltjes: er zijn meer dranken dan de eerste zes
+    { id: 'meerDranken', doel: '.drinken__andere .drankbaan', voor: 'toonMeerDranken', zelf: true },
+    { id: 'eigenTegel', doel: '.drinken__andere .drankknop--nieuw', voor: 'toonEigenTegel', zelf: true },
+    { id: 'eigenKnop', doel: '.drinken__andere .eigendrankknop', zelf: true },
+    { id: 'eigenBlad', doel: '.eigendrankblad .dialoog', voor: 'openEigenDrank', zelf: true },
+    { id: 'eigenBeheer', doel: '.drinken__weetjes' }, // aanpassen of verwijderen: via Dagdoel en groottes aanpassen, onder Goed om te weten
+    { id: 'laatste', doel: '.drinkhoofd__laatste .knop, .drinken__laatste .knop' }, // breed scherm: in de kop van de kaart links; telefoon: onder de tegels
     { id: 'lijst', doel: '.drinken__lijst', stukken: 'drinken.lijst' },
     { id: 'week', doel: '.drinken__week' },
     { id: 'cijfers', doel: '.drinken__cijferkaart', stukken: 'drinken.cijfers' }, // de kerncijfers en wat je het meest drinkt, onder de week
@@ -182,7 +195,8 @@ export const STAPPEN = {
   // kaart met haar kop op; past ze op een telefoon niet, dan verdeelt de rondleiding ze in delen met de teksten uit STUKKEN. De laatste stap zijn
   // de knoppen bovenaan, met een gedeelde tekst (tekstVan). Geen aanbod na afloop (AANBOD): het zou herhalen wat net getoond werd.
   'meer/instellingen': [
-    { id: 'kaart', doel: '.instellingen__drinken', stukken: 'meer/instellingen.kaart' },
+    { id: 'dagdoel', doel: '[data-uitleg="dagdoel-rij"]', ook: '.instellingen__drinken > .kaartkop', zelf: true },
+    { id: 'groottes', doel: '.instellingen__groottes', zelf: true }, // de lijst schuift binnenin: ze blijft één blok, zodat een rij die weggeschoven staat geen eigen stap krijgt
     { id: 'voorbeeld', doel: '.instel__voorbeeld', stukken: 'meer/instellingen.voorbeeld' },
     { id: 'weetjes', doel: '.instel__weetjes', stukken: 'meer/instellingen.weetjes' },
     { id: 'kop', doel: '.schermkop__acties', tekstVan: 'stap.kopSub' },
@@ -275,8 +289,14 @@ export const STAPPEN = {
   ],
   'h:drinken': [
     { id: 'tik', doel: '.drankknop' },
+    { id: 'bladzijden', doel: '.drankstippen', ook: '.drankbaan' },
+    { id: 'meerDranken', doel: '.drankbaan', voor: 'toonMeerDranken', zelf: true },
+    { id: 'eigenTegel', doel: '.drankknop--nieuw', voor: 'toonEigenTegel', zelf: true },
+    { id: 'eigenKnop', doel: '.eigendrankknop', zelf: true },
+    { id: 'eigenBlad', doel: '.eigendrankblad .dialoog', voor: 'openEigenDrank', zelf: true },
+    { id: 'eigenBeheer', doel: '.drinken__weetjes, .drinkkaart' }, // waar je een eigen drank aanpast of weghaalt: Algemeen, Drinken
     { id: 'melding', doel: '.strook', voor: 'toonOngedaanMelding' },
-    { id: 'laatste', doel: '.drinken__laatste, .drinkkaart__acties' },
+    { id: 'laatste', doel: '.drinkhoofd__laatste .knop, .drinken__laatste .knop, .drinkkaart__acties' },
     { id: 'regel', doel: '.drinken__lijst .drank__weg, .drinken__lijst', stukken: 'h:drinken.regel' },
     { id: 'doel', doel: '.drinkhoofd__stand, .drinkkaart' },
     { id: 'vorigeDag', doel: '.tabbalk__item--dagboek, .zijbalk__item--dagboek' }, // het tabblad Dagboek: vroeger een kaart zonder aanduiding
@@ -420,8 +440,9 @@ export const STUKKEN = {
     stukken: [
       { bij: '.drinkkaart > .kaartkop', eigen: true, titel: 'Drinken', tekst: 'De kaart Drinken heeft twee delen: wat je vandaag dronk en de dranken die je met één tik toevoegt.' },
       { bij: '.drinkkaart .drinkkaart__links', titel: 'Je drinken vandaag', tekst: 'Hier zie je hoeveel je vandaag dronk. Met Laatste weghalen zet je een vergissing recht.', kort: 'Zoveel dronk je vandaag. Laatste weghalen zet een vergissing recht.' },
-      { bij: '.drinkkaart .drankrij > :first-child', titel: 'Een kan water erbij', tekst: 'Tik op een drank om ze toe te voegen. Eén tik op Kan water voegt een kan van 800 ml toe.' },
+      { bij: '.drinkkaart .drankrij > :first-child', titel: 'Een drank erbij', tekst: 'Tik op een drank om ze toe te voegen. Onder elke tegel staat hoeveel één tik telt.' },
       { bij: '.drinkkaart .drankrij > :nth-child(4)', alleen: true, titel: 'Nog meer dranken', tekst: 'Ook sap, frisdrank en een glas water voeg je met één tik toe.' },
+      { bij: '.drinkkaart .drankstippen', titel: 'Meer dranken', tekst: 'Er zijn meer dranken dan je hier ziet. Veeg over de tegels naar links of tik op het pijltje naast de teller.' },
     ],
   },
   'vandaag.afvinken': {
@@ -471,8 +492,9 @@ export const STUKKEN = {
     stukken: [
       { bij: '.instellingen__drinken > .kaartkop', eigen: true, titel: 'Drinken instellen', tekst: 'In deze kaart stel je je dagdoel in en hoeveel elke drank telt.' },
       { bij: '[data-uitleg="dagdoel-rij"]', titel: 'Je dagdoel', tekst: 'Met min en plus stel je in hoeveel je per dag wil drinken: een richting, geen eis. Elke wijziging wordt vanzelf bewaard.' },
-      { bij: '[data-uitleg="groottes-groep"]', titel: 'Grootte per drank', tekst: 'Bij Water kies je hoeveel één tik op Kan water toevoegt, standaard 800 ml.' },
+      { bij: '[data-uitleg="groottes-groep"]', titel: 'Grootte per drank', tekst: 'Bij Water kies je met min en plus hoeveel één tik op Kan water toevoegt.' },
       { bij: '[data-uitleg="groottes-groep"] + .rij', titel: 'De andere dranken', tekst: 'Ook elke andere drank krijgt een eigen grootte: zoveel telt één tik op die tegel bij je dag.' },
+      { bij: '[data-uitleg="groottes-lijst"]', titel: 'Alle dranken en je eigen dranken', tekst: 'Je kan in de lijst scrollen naar de andere dranken. Je eigen dranken staan onderaan: tik op het potloodje bij je drank om ze te hernoemen of te verwijderen. Wat je al noteerde, blijft in je Dagboek.' },
     ],
     vervolg: { naam: '.rij__titel', maak: (n) => ({ titel: hoofdletter(opsomming(n.map(klein))), tekst: `Ook ${opsomming(n.map(klein))} ${n.length > 1 ? 'krijgen' : 'krijgt'} een eigen grootte. Wat je hier kiest, staat meteen op de tegels van Drinken en Vandaag.` }) },
   },
@@ -480,7 +502,7 @@ export const STUKKEN = {
     stukken: [
       { bij: '.drinkvoorbeeld > .kaartkop', eigen: true, titel: 'Zo ziet het eruit', tekst: 'Dit voorbeeld toont wat je instellingen doen op Drinken.' },
       { bij: '.drinkvoorbeeld__glasrij', titel: 'Je dagdoel in kannen', tekst: 'Hier zie je je dagdoel als kannen water. Pas je het dagdoel of de kan aan, dan rekent het meteen mee.' },
-      { bij: '.drinkvoorbeeld__dranken', titel: 'De tegels', tekst: 'Zo staan de tegels op Drinken, met de grootte die je koos. Hier tik je ze niet aan: het is alleen een voorbeeld.' },
+      { bij: '.drinkvoorbeeld__dranken', titel: 'De tegels', tekst: 'Zo staan de tegels op Drinken, met de grootte die je koos. Veeg over de tegels naar links of tik op het pijltje naast de teller voor de andere dranken. Hier tik je ze niet aan: het is alleen een voorbeeld.' },
       { bij: '.drinkvoorbeeld__week', titel: 'Je week', tekst: 'De staven tonen de dagen van deze week tegenover je dagdoel, zoals op Drinken. Verander je je dagdoel, dan schuiven ze mee.' },
     ],
   },
@@ -546,7 +568,8 @@ export const STUKKEN = {
   'dagboek.drinken': {
     stukken: [
       { bij: '.dag__drinken .dagdranken', titel: 'Drinken', tekst: 'Tik op een drank om er één bij te zetten.' },
-      { bij: '.dag__drinken .dagdranklijst', titel: 'Wat je dronk', tekst: 'Per soort zie je wat je dronk, en met het kruisje erbij haal je er één weg.' },
+      { bij: '.dag__drinken .drankstippen', titel: 'Meer dranken', tekst: 'Er zijn meer dranken dan je hier ziet. Veeg over de dranken naar links of tik op het pijltje naast de teller. Daar staan ook je eigen dranken en de tegel Drank toevoegen.' },
+      { bij: '.dag__drinken .dagdranklijst', titel: 'Wat je dronk', tekst: 'Per soort zie je wat je dronk. Met het kruisje haal je er één weg. In een lange lijst kan je scrollen.' },
     ],
   },
   'dagboek.weekcijfers': {
@@ -560,7 +583,7 @@ export const STUKKEN = {
   'drinken.cijfers': {
     stukken: [
       { bij: '.drinken__kern', titel: 'Je week in cijfers', tekst: 'Hier zie je hoeveel je gemiddeld dronk, hoe vaak je je dagdoel haalde, je beste dag en je reeks.' },
-      { bij: '.drinken__meest', titel: 'Wat je het meest drinkt', tekst: 'Onderaan zie je wat je die week het meest dronk.' },
+      { bij: '.drinken__meest', titel: 'Wat je het meest drinkt', tekst: 'Onderaan zie je wat je die week het meest dronk, van elke soort. Staan er veel soorten, dan kan je erin scrollen.' },
     ],
   },
   'supplementen.lijst': {
@@ -572,7 +595,7 @@ export const STUKKEN = {
   // ---- Een kleine telefoon (375 x 667): kaarten die daar in delen vallen, kregen voor hun vervolg de vultekst "Ook dit hoort erbij". Elk
   // vervolg heeft nu een eigen zin. Op een gewone telefoon past de kaart in een stap en geldt de tekst van de stap.
   'drinken.tegels': {
-    stukken: [{ bij: '.drinken__andere > .kaartkop', titel: 'Voeg toe', tekst: 'Elke tegel is één portie. Eén tik op Kan water voegt 800 ml toe, bij de andere dranken de grootte die je instelde.' }],
+    stukken: [{ bij: '.drinken__andere > .kaartkop', titel: 'Dranken', tekst: 'Elke tegel is één portie. Eén tik voegt die drank toe, met de grootte die onder de tegel staat.' }],
     vervolg: { naam: '.drankknop__naam', maak: (n) => ({ titel: hoofdletter(opsomming(n.map(klein))), tekst: `Ook ${opsomming(n.map(klein))} voeg je met één tik toe.` }) },
   },
   'drinken.lijst': {

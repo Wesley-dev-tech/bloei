@@ -252,7 +252,8 @@ describe('stappen en teksten', () => {
       expect(lijst.length, sleutel).toBeGreaterThanOrEqual(KORT.has(sleutel) ? 1 : 2);
       // Het Dagboek telt de stappen van drie weergaven (dag, week, maand); een gebruiker ziet er hoogstens negen tegelijk (de andere weergaven vallen weg).
       // Zestien sinds de maand een eigen stap De tekens heeft (BESLISSING 703); zeventien sinds de knop Dag openen een eigen stap heeft.
-      expect(lijst.length, sleutel).toBeLessThanOrEqual(17);
+      // Negentien sinds Vandaag ook de andere dranken en de eigen dranken toont (0.8.0).
+      expect(lijst.length, sleutel).toBeLessThanOrEqual(19);
       for (const s of lijst) {
         expect(s.titel.split(/\s+/).length, `${sleutel}.${s.id}: ${s.titel}`).toBeLessThanOrEqual(5);
         expect((s.tekst.match(/[.?]\s|[.?]$/g) || []).length, `${sleutel}.${s.id}`).toBeLessThanOrEqual(3);
@@ -307,11 +308,12 @@ describe('stappen en teksten', () => {
       expect(ONDERWERPEN.find((o) => o.id === id).sleutel, id).toBe(route); // de rij start de rondleiding van het scherm
       expect(STAPPEN['h:' + id], id).toBeUndefined();
       expect(TEKSTEN.uitleg.handeling[id], id).toBeUndefined();
-      expect(stappenVoor(route).map((s) => s.id), route).toEqual(['kaart', 'voorbeeld', 'weetjes', 'kop']);
+      // 0.8.0: bij Drinken is de kaart twee stappen, het dagdoel en de lijst met groottes (die lijst schuift binnenin).
+      expect(stappenVoor(route).map((s) => s.id), route).toEqual(id === 'instDrinken' ? ['dagdoel', 'groottes', 'voorbeeld', 'weetjes', 'kop'] : ['kaart', 'voorbeeld', 'weetjes', 'kop']);
     }
     expect(TEKSTEN.uitleg.handeling.kopSub).toBeUndefined();
     expect(Object.keys(TEKSTEN.uitleg.stap.profiel).sort()).toEqual(['kaart', 'voorbeeld', 'weetjes']);
-    expect(Object.keys(TEKSTEN.uitleg.stap.instDrinken).sort()).toEqual(['kaart', 'voorbeeld', 'weetjes']);
+    expect(Object.keys(TEKSTEN.uitleg.stap.instDrinken).sort()).toEqual(['dagdoel', 'groottes', 'voorbeeld', 'weetjes']);
     expect(Object.keys(TEKSTEN.uitleg.stap.instGewicht).sort()).toEqual(['kaart', 'voorbeeld', 'weetjes']);
     // Geen zin die in de rondleiding naar diezelfde rondleiding verwijst ("Met Toon het me start je de rondleiding van dit scherm").
     for (const route of Object.values(drie)) for (const s of stappenVoor(route)) expect(s.tekst, `${route}.${s.id}`).not.toMatch(/Toon het me start/);
@@ -332,10 +334,12 @@ describe('stappen en teksten', () => {
   });
 
   it('een stap die iets opent heeft een naam voor de actie, en alleen de handelingen openen iets', () => {
+    // 0.8.0, op vraag van de eigenaar: de rondleidingen van Vandaag en Drinken tonen ook de andere dranken en het blad Drank toevoegen.
+    const DRANKEN = ['toonMeerDranken', 'toonEigenTegel', 'openEigenDrank'];
     for (const [sleutel, lijst] of Object.entries(STAPPEN)) {
       for (const s of lijst) {
         if (s.voor) {
-          expect(sleutel.startsWith('h:'), sleutel + '.' + s.id).toBe(true);
+          expect(sleutel.startsWith('h:') || (['vandaag', 'drinken'].includes(sleutel) && DRANKEN.includes(s.voor)), sleutel + '.' + s.id).toBe(true);
           expect(s.voor, sleutel + '.' + s.id).toMatch(/^[a-z][A-Za-z]+$/);
         }
       }
@@ -350,7 +354,7 @@ describe('stappen en teksten', () => {
     stop();
     expect(vindActie('openMaaltijd')).toBeNull();
     const namen = new Set(Object.values(STAPPEN).flat().filter((s) => s.voor).map((s) => s.voor));
-    expect([...namen].sort()).toEqual(['openBewerkSupplement', 'openMaaltijd', 'openWeging', 'toonOngedaanMelding']);
+    expect([...namen].sort()).toEqual(['openBewerkSupplement', 'openEigenDrank', 'openMaaltijd', 'openWeging', 'toonEigenTegel', 'toonMeerDranken', 'toonOngedaanMelding']);
   });
 });
 
@@ -431,7 +435,8 @@ describe('de namen in de uitleg bestaan echt in de app', () => {
     (function loop(o) {
       for (const w of Object.values(o)) typeof w === 'string' ? teksten.push(w) : loop(w);
     })(TEKSTEN.uitleg);
-    for (const x of teksten) expect(/\bMeer\b/.test(x), x).toBe(false);
+    // "Meer dranken" is de titel van een stap over de andere dranken, niet de naam van het tabblad.
+    for (const x of teksten) expect(/\bMeer\b(?! dranken)/.test(x), x).toBe(false);
   });
 });
 

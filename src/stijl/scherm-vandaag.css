@@ -201,6 +201,8 @@
     .vandaag .drinkkaart .drinkkaart__gehaald { font-size: var(--fs-h2); }
     .vandaag .drinkkaart .laatst__chips { display: flex; flex-wrap: wrap; }
     .vandaag .drinkkaart .drankrij { grid-template-columns: repeat(3, clamp(96px, 13cqw, 120px)); column-gap: var(--s-3); }
+    /* De drankbaan (bladzijden van zes) is zo breed als die drie kolommen: de kolom van het raster is 'auto' en een schuifvak heeft uit zichzelf geen breedte. */
+    .vandaag .drinkkaart .drankbaan { width: calc(3 * clamp(96px, 13cqw, 120px) + 2 * var(--s-3)); }
     .vandaag .drinkkaart .drankrij .drankknop { --tile-size-groot: 64px; gap: 4px; }
   }
   /* Nog breder (binnenbreedte vanaf 900 px): "Laatst gedronken" staat rechts van de cijfers (twee etiketten onder elkaar), zodat de linkerhelft niet leeg loopt;

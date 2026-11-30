@@ -67,7 +67,9 @@ describe('huisstijl', () => {
         'align-left', 'box-archive', 'clipboard', 'envelope', 'file-circle-check', 'folder-open', 'handshake-simple', 'message', 'pen-clip', 'pen-fancy', 'pen-nib',
         'quote-left', 'scroll',
         // Toegevoegd op vraag van de eigenaar (0.7.0): de thermometer van de kaart Het weer, vorst, en de waarschuwing van het KMI.
-        'temperature-half', 'triangle-exclamation'],
+        'temperature-half', 'triangle-exclamation',
+        // Toegevoegd op vraag van de eigenaar (0.8.0): de tegel Cocktail.
+        'martini-glass-citrus'],
       regular: ['heart', 'bell'],
     };
     // BESLISSING 606: een eigen bestand, op vraag van de eigenaar: het teken voor Face ID; de gratis iconenset heeft er geen.
@@ -77,7 +79,9 @@ describe('huisstijl', () => {
     const WEER = ['bewolkt', 'buien', 'buien-licht', 'buien-licht-nacht', 'buien-nacht', 'buien-zwaar', 'buien-zwaar-nacht', 'half-bewolkt', 'half-bewolkt-nacht', 'helder',
       'ijzel', 'mist', 'motregen', 'onweer', 'onweer-hagel', 'onweer-hagel-zwaar', 'onweer-zwaar', 'regen', 'regen-licht', 'regen-zwaar', 'sneeuw', 'sneeuw-licht',
       'sneeuw-zwaar', 'sneeuwbuien', 'sneeuwbuien-nacht', 'sneeuwbuien-zwaar', 'sneeuwbuien-zwaar-nacht', 'storm', 'vorst', 'vrij-helder', 'vrij-zonnig', 'zonnig'].map((naam) => `weer-${naam}.svg`);
-    expect(readdirSync(join(src, 'iconen', 'eigen')).sort()).toEqual(['face-id.svg', 'kan-water.svg', ...WEER].sort());
+    // 0.8.0, op vraag van de eigenaar: chocomelk, bier, wijn en bubbels als eigen tekening, en een fles met een glas voor een eigen drank.
+    const DRANKEN = ['bier', 'bubbels', 'chocomelk', 'eigen-drank', 'wijn'].map((naam) => `${naam}.svg`);
+    expect(readdirSync(join(src, 'iconen', 'eigen')).sort()).toEqual(['face-id.svg', 'kan-water.svg', ...DRANKEN, ...WEER].sort());
     for (const [stijl, namen] of Object.entries(verwacht)) {
       const aanwezig = readdirSync(join(src, 'iconen', stijl)).map((f) => f.replace(/\.svg$/, '')).sort();
       expect(aanwezig).toEqual([...namen].sort());

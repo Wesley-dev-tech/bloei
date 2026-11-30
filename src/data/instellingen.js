@@ -20,7 +20,8 @@ export const STANDAARD = {
   'drinken.dagdoelOmgezet': false, // vlag: de oude standaard van 2000 ml is al één keer naar 2500 omgezet
   'drinken.glasMl': 800, // de grootte van één tik op Water: een kan van 800 ml (BESLISSING 270); de sleutel houdt zijn oude naam
   'drinken.kanOmgezet': false, // vlag: de oude standaard van 250 ml is al één keer naar een kan omgezet
-  'drinken.groottes': { thee: 200, koffie: 150, sap: 200, frisdrank: 330, anders: 250 },
+  'drinken.eigen': [], // eigen dranken: [{ id, naam, ml }], als tegels achter de vaste dranken (schermen/drankbaan.js)
+  'drinken.groottes': { thee: 200, koffie: 150, sap: 200, frisdrank: 330, anders: 200, chocomelk: 200, bier: 330, wijn: 125, bubbels: 125, cocktail: 200 },
   'gewicht.streefKg': null,
   'meldingen.dagboek': { aan: false, uur: '20:00' },
   // BESLISSINGEN 312 en 313: herinneringen voor drinken (tot 4 tijdstippen) en supplementen (tot 3) met elk eigen schakelaar en uur; de
@@ -73,6 +74,8 @@ const GELDIG = { 'drinken.dagdoelMl': binnen(GRENZEN.dagdoelMl) };
 export async function leesInstelling(sleutel) {
   const rij = await db.instellingen.get(sleutel);
   if (!rij || (GELDIG[sleutel] && !GELDIG[sleutel](rij.waarde))) return kopie(STANDAARD[sleutel]);
+  // Wie de groottes al aanpaste voor er dranken bijkwamen, krijgt voor de nieuwe dranken de standaardgrootte erbij.
+  if (sleutel === 'drinken.groottes') return { ...kopie(STANDAARD[sleutel]), ...rij.waarde };
   return rij.waarde;
 }
 

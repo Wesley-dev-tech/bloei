@@ -84,6 +84,8 @@ Geen emoji in de interface. Iconen 20px in lijsten, 24px in de tabbalk, kleur `c
 | Avondmaal | `solid/utensils` |
 | Late snack | `solid/moon` |
 | Drank kan water / glas water / thee / koffie / sap / frisdrank | `eigen/kan-water` / `glass-water` / `mug-hot` / `mug-saucer` / `lemon` / `bottle-water` |
+| Drank chocomelk / bier / wijn / bubbels / cocktail | `eigen/chocomelk` / `eigen/bier` / `eigen/wijn` / `eigen/bubbels` / `martini-glass-citrus` |
+| Eigen drank | `eigen/eigen-drank` |
 | Streak | `solid/seedling` |
 | Badge | `solid/award` |
 | Medailles | elke medaille een eigen icoon uit Font Awesome Free (solid), geen twee dezelfde; de lijst staat in `src/logica/badgeiconen.js` |

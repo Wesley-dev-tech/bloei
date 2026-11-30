@@ -10,10 +10,12 @@ import { leesAgenda, leesBeurtTijdstippen } from '../data/agenda.js';
 import { zetBeurt } from '../ui/beurt.js';
 import { watervulling } from '../ui/watervulling.js';
 import { DRANKICOON } from '../ui/beeld.js';
+import { drankbaan, eigenDrankKnop, openEigenDrank, PER_BLADZIJDE } from './drankbaan.js';
+import { DRANKSOORTEN } from '../data/dranken.js';
 import { maaltijdenRijen, eerstvolgendeOpen } from '../ui/maaltijdregel.js';
 import { haakUitleg } from '../ui/uitleghaken.js';
 import { registreerUitleg } from '../uitleg/rondleiding.js';
-import { dagBinder, beheerScherm, toonOngedaanMelding, drankErbij, laatsteWeghalen, drinkbaan } from './hulp.js';
+import { dagBinder, beheerScherm, toonOngedaanMelding, drankErbij, laatsteWeghalen, drinkbaan, scrolAanwijzing } from './hulp.js';
 import { isDagRond, kiesMotivatie } from '../logica/motivatie.js';
 import { voornaamVan, groetVoor } from '../logica/naam.js';
 import { schemaVanDag, zetMoment, zetInname, momentVanNu, innameTijdstippen } from '../data/supplementen.js';
@@ -81,6 +83,9 @@ const netMomentAf = new Set();
 // De schrijfacties van de momentrijen, na elkaar (R2-15).
 let momentSchrijfrij = Promise.resolve();
 
+let drankbaanEl = null; // de drankbaan van de kaart Drinken, voor de rondleiding
+let aantalDranktegels = 0;
+
 export function toon(houder) {
   // De begroeting beweegt alleen bij het openen van het scherm, niet bij elke hertekening na een tik.
   const staat = { animeer: true, klaar: null, zin: null, getoondDatum: null, getoondDeel: null, weerOpening: null, weerGroep: null };
@@ -116,7 +121,7 @@ export function toon(houder) {
     // BESLISSING 735: de tabellen voor reeks, week, kalender, "welkom terug" en badges worden per tekening één keer gelezen (elk een eigen korte
     // transactie) en daarna in het geheugen doorgerekend, in plaats van dezelfde tabellen vele keren apart te lezen.
     const opname = leesMomentopname();
-    const [naam, doel, glas, maaltijden, dag, ml, reeks, schema, status, sindsVorige, groottes, dranken, favorieten, week, tijdstippen, rijen] = await Promise.all([
+    const [naam, doel, glas, maaltijden, dag, ml, reeks, schema, status, sindsVorige, groottes, dranken, favorieten, week, tijdstippen, rijen, eigenDranken] = await Promise.all([
       leesInstelling('profiel.naam'),
       leesInstelling('drinken.dagdoelMl'),
       leesInstelling('drinken.glasMl'),
@@ -133,6 +138,7 @@ export function toon(houder) {
       opname.then((r) => leesWeekoverzicht(weekStart(datum), r)),
       innameTijdstippen(datum),
       opname,
+      leesInstelling('drinken.eigen'),
     ]);
 
     // De installatiestrook verschijnt alleen op een iPhone in Safari, buiten het beginscherm.
@@ -214,14 +220,14 @@ export function toon(houder) {
             { class: 'laatst' },
             h('p', { class: 'label' }, t('drinken.laatst')),
             dranken.length
-              ? h(
+              ? scrolAanwijzing(h(
                   'div',
                   { class: 'laatst__chips', role: 'list' },
-                  ...dranken
-                    .slice(-3)
+                  // Alle tikken van vandaag, de laatste eerst (BESLISSING van de eigenaar, 29 november 2026): het vak blijft even groot en schuift binnenin.
+                  ...[...dranken]
                     .reverse()
-                    .map((d) => h('span', { class: 'laatst__chip', role: 'listitem', title: t('drank.' + d.soort), 'aria-label': `${t('drank.' + d.soort)} ${nuAlsTijd(new Date(d.tijdstip))}, ${opmaakMl(d.ml)}` }, icoon(DRANKICOON[d.soort] ?? 'glass-water', { grootte: 16 }), h('span', { 'aria-hidden': 'true' }, `${nuAlsTijd(new Date(d.tijdstip))} · ${opmaakMl(d.ml)}`)))
-                )
+                    .map((d) => h('span', { class: 'laatst__chip', role: 'listitem', title: (d.naam ?? t('drank.' + d.soort)), 'aria-label': `${(d.naam ?? t('drank.' + d.soort))} ${nuAlsTijd(new Date(d.tijdstip))}, ${opmaakMl(d.ml)}` }, icoon(DRANKICOON[d.soort] ?? 'glass-water', { grootte: 16 }), h('span', { 'aria-hidden': 'true' }, `${nuAlsTijd(new Date(d.tijdstip))} · ${opmaakMl(d.ml)}`)))
+                ), { opzij: true })
               : h('p', { class: 'laatst__leeg t-cursief' }, t('drinken.laatstLeeg')),
           ),
         ),
@@ -231,36 +237,16 @@ export function toon(houder) {
     );
     // De andere dranken als tegels in dezelfde band (alleen vanaf 720 px in beeld): één tik voegt ze toe.
     const actiesEl = h('div', { class: 'drinkkaart__acties' }, ml > 0 ? knop(t('drinken.laatsteWeg'), { soort: 'tekst', icoon: ICOON.ongedaan.naam, opKlik: () => laatsteWeghalen(schrijfDag()) }) : null);
+    // De dranken staan in de drankbaan (schermen/drankbaan.js): bladzijden van zes waar je opzij door veegt, met de stippen naast het label.
+    const tegelBaan = drankbaan({ sleutel: 'vandaag', glas, groottes, eigen: eigenDranken, datum: schrijfDag, groot: true });
+    aantalDranktegels = DRANKSOORTEN.length + eigenDranken.length + 1;
+    drankbaanEl = tegelBaan.el;
     drinken.querySelector('.drinkkaart__rij').append(
-      h(
-        'div',
-        { class: 'drinkkaart__andere' },
-        h('p', { class: 'label' }, t('drinken.andere')),
-        h(
-          'div',
-          { class: 'drankrij' },
-          ...['water', 'thee', 'koffie', 'sap', 'frisdrank', 'anders'].map((soort) =>
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'drankknop licht-op-icoon',
-                dataset: { soort },
-                'aria-label': `${t(soort === 'water' ? 'drank.waterTegel' : 'drank.' + soort)}, ${opmaakMl(soort === 'water' ? glas : groottes[soort])}`,
-                onclick: () => {
-                  tril();
-                  drankErbij(schrijfDag(), soort);
-                },
-              },
-              icoontegel(DRANKICOON[soort], 'drank', { groot: true }),
-              h('span', { class: 'drankknop__naam' }, t(soort === 'water' ? 'drank.waterTegel' : 'drank.' + soort)),
-              h('span', { class: 'drankknop__ml cijfer' }, opmaakMl(soort === 'water' ? glas : groottes[soort])),
-            ),
-          ),
-        ),
-      ),
+      h('div', { class: 'drinkkaart__andere' }, h('div', { class: 'drinkkaart__anderekop' }, h('p', { class: 'label' }, t('drinken.andere')), tegelBaan.stippen), tegelBaan.el),
     );
     drinken.querySelector('.drinkkaart__links').append(actiesEl);
+    // Rechtstreeks een eigen drank toevoegen: de knop naast de titel van de kaart (BESLISSING van de eigenaar, 29 november 2026).
+    drinken.append(h('div', { class: 'drinkkaart__kopknop' }, eigenDrankKnop()));
     drinken.addEventListener('click', (e) => {
       if (e.target.closest('button, a')) return;
       tril();
@@ -687,7 +673,12 @@ export function toon(houder) {
     ],
   });
   // Kijkstand: de eerste maaltijdregel openen zonder te focussen of te bewaren; sluiten herstelt alles.
+  const wachtEven = (ms) => new Promise((klaar) => setTimeout(klaar, ms));
   const stopUitleg = registreerUitleg('vandaag', {
+    // De rondleiding toont de tweede bladzijde, de laatste bladzijde (met de tegel Eigen drank) en het blad Eigen drank, en zet daarna alles terug.
+    toonMeerDranken: async () => { drankbaanEl?.gaNaar(1); await wachtEven(450); return () => drankbaanEl?.gaNaar(0); },
+    toonEigenTegel: async () => { drankbaanEl?.gaNaar(Math.ceil(aantalDranktegels / PER_BLADZIJDE) - 1); await wachtEven(450); return () => drankbaanEl?.gaNaar(0); },
+    openEigenDrank: async () => { const b = openEigenDrank({ kijkstand: true }); return () => b.sluit(); },
     openMaaltijd: async () => {
       // BESLISSING 419: het invulvenster is een blad; de rondleiding opent het in kijkstand (zonder focus) en sluit het weer.
       const regel = houder.querySelector('.maaltijd');

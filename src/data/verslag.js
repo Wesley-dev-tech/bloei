@@ -97,8 +97,9 @@ export async function leesVerslag({ van, tot, onderdelen = {}, nu = vandaag(), k
       const perSoort = {};
       const aantalPerSoort = {};
       for (const d of drankenVanDag) {
-        perSoort[d.soort] = (perSoort[d.soort] ?? 0) + d.ml;
-        aantalPerSoort[d.soort] = (aantalPerSoort[d.soort] ?? 0) + 1;
+        const sleutel = d.soort === 'eigen' ? '~' + (d.naam ?? '') : d.soort; // een eigen drank telt per naam, met een tilde ervoor (zoals in de week van het Dagboek)
+        perSoort[sleutel] = (perSoort[sleutel] ?? 0) + d.ml;
+        aantalPerSoort[sleutel] = (aantalPerSoort[sleutel] ?? 0) + 1;
       }
       rij.drinken = { ml: drankenVanDag.reduce((som, d) => som + d.ml, 0), perSoort, aantalPerSoort };
     }

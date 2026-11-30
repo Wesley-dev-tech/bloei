@@ -9,6 +9,7 @@ import { luister } from '../kern/bus.js';
 import { fotoUrl } from '../data/fotos.js';
 import { t } from '../teksten.js';
 import { opmaakMl } from '../kern/getal.js';
+import { leesInstelling } from '../data/instellingen.js';
 import { naarDatum, naarSleutel, vandaag } from '../kern/datum.js';
 import { leesMaand } from '../data/statistiek.js';
 import { legInVangnet } from '../data/vangnet.js';
@@ -444,10 +445,10 @@ export function drinkbaan(vulling = 0, gehaald = false) {
 // ------------------------------------------------------------------ drinken: tikken en ongedaan maken
 
 // Eén drank erbij, met meteen een strook die precies die drank weer weghaalt.
-export async function drankErbij(datum, soort = 'water') {
-  const drank = await voegDrankToe(datum, soort);
+export async function drankErbij(datum, soort = 'water', eigen = {}) {
+  const drank = await voegDrankToe(datum, soort, eigen.ml, eigen.naam);
   const ml = opmaakMl(drank.ml);
-  strook(soort === 'water' ? t('drinken.toegevoegdWater', { ml }) : t('drinken.toegevoegd', { naam: t('drank.' + soort), ml }), {
+  strook(soort === 'water' ? t('drinken.toegevoegdWater', { ml }) : t('drinken.toegevoegd', { naam: drank.naam ?? t('drank.' + soort), ml }), {
     duur: 5000,
     actie: { label: t('drinken.ongedaan'), opKlik: () => verwijderDrank(drank.id) },
   });
@@ -455,8 +456,8 @@ export async function drankErbij(datum, soort = 'water') {
 }
 
 // Uitleg (BESLISSING 183): de melding met "Ongedaan maken" als voorbeeld, zonder een drank toe te voegen. Geeft de sluitfunctie terug.
-export function toonOngedaanMelding() {
-  strook(t('drinken.toegevoegdWater', { ml: opmaakMl(800) }), { duur: 0, actie: { label: t('drinken.ongedaan'), opKlik: () => {} } });
+export async function toonOngedaanMelding() {
+  strook(t('drinken.toegevoegdWater', { ml: opmaakMl(await leesInstelling('drinken.glasMl')) }), { duur: 0, actie: { label: t('drinken.ongedaan'), opKlik: () => {} } });
   return () => document.querySelector('.strokenhouder')?.replaceChildren();
 }
 
@@ -504,4 +505,24 @@ export function zetHashRecht(pad) {
   } catch {
     /* geen geschiedenis beschikbaar: de weergave klopt al, alleen de adresbalk niet */
   }
+}
+
+// Een lijst die binnen haar kaart schuift (Vandaag gedronken op Drinken, de dranklijst van het Dagboek, Laatst gedronken op Vandaag) toont onderaan een aanwijzing zolang er nog rijen
+// onder de rand staan: de lijst vervaagt er en er staat een pijltje naar beneden (stijl: .scrolhint in schermen.css). Sta je onderaan, of past alles,
+// dan is de aanwijzing weg. BESLISSING van de eigenaar, 29 november 2026.
+// opzij: het vak kan ook opzij schuiven (Laatst gedronken op Vandaag); alleen dan komt de aanwijzing rechts.
+export function scrolAanwijzing(el, { opzij = false } = {}) {
+  if (!el || el.dataset.scrolhint) return el;
+  el.dataset.scrolhint = '1';
+  el.classList.add('scrolhint');
+  // heeft-meer: er staat nog iets onder de rand; heeft-opzij: er staat nog iets rechts van de rand (een rij die opzij schuift).
+  const kijk = () => {
+    el.classList.toggle('heeft-meer', el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+    if (opzij) el.classList.toggle('heeft-opzij', el.scrollWidth - el.scrollLeft - el.clientWidth > 4);
+  };
+  el.addEventListener('scroll', kijk, { passive: true });
+  new ResizeObserver(kijk).observe(el);
+  new MutationObserver(kijk).observe(el, { childList: true });
+  requestAnimationFrame(kijk);
+  return el;
 }

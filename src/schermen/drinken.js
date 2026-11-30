@@ -3,25 +3,26 @@
 // Het glas blijft bestaan tussen twee tikken, zodat het water zacht stijgt en de viering bij een gehaald doel maar één keer speelt.
 import { h } from '../ui/dom.js';
 import { kaart, kaartkop, knop, icoonknop, icoontegel, strook, tril, schermkop, kerncijfer } from '../ui/componenten.js';
+import { drankbaan, eigenDrankKnop, lettertegel, openEigenDrank, PER_BLADZIJDE } from './drankbaan.js';
 import { watervulling } from '../ui/watervulling.js';
 import { ICOON, begripTegel, begripOpties, begripIcoon } from '../ui/iconenkaart.js';
 import { toonHetMe } from '../ui/weetjes.js';
 import { DRANKICOON } from '../ui/beeld.js';
 import { haakUitleg } from '../ui/uitleghaken.js';
 import { registreerUitleg } from '../uitleg/rondleiding.js';
-import { dagBinder, lichtOp, toonOngedaanMelding, drankErbij, laatsteWeghalen, geldigeDatum, zetHashRecht, drinkbaan } from './hulp.js';
+import { dagBinder, lichtOp, toonOngedaanMelding, drankErbij, laatsteWeghalen, geldigeDatum, zetHashRecht, drinkbaan, scrolAanwijzing } from './hulp.js';
 import { t } from '../teksten.js';
 import { luister } from '../kern/bus.js';
 import { isToekomst, opmaakDatum, plusDagen, vandaag, weekStart } from '../kern/datum.js';
 import { opmaakLiter, opmaakMl } from '../kern/getal.js';
 import { leesInstelling } from '../data/instellingen.js';
-import { leesDranken, leesDrankenBereik, verwijderDrank, zetDrankTerug } from '../data/dranken.js';
+import { leesDranken, leesDrankenBereik, verwijderDrank, zetDrankTerug, DRANKSOORTEN } from '../data/dranken.js';
 import { leesWeekoverzicht } from '../data/statistiek.js';
 import { drinkWeekKaart } from './weekkaart.js';
 import { drinkWeekCijfers, weekAanduiding, stapWeek, reeksVanaf, veegRichting, weekPeriodeTekst } from '../logica/drinken-week.js';
 import { eersteToon, komOp, telOp, bloeiOp } from '../ui/beweging.js';
 
-const ANDERE = ['water', 'thee', 'koffie', 'sap', 'frisdrank', 'anders'];
+const ANDERE = DRANKSOORTEN; // alle soorten, voor de volgorde in Vandaag gedronken en Meest gedronken
 const REEKS_DAGEN = 60; // zo ver terug kijkt de reeks van dagen op rij
 
 const twee = (n) => String(n).padStart(2, '0');
@@ -30,13 +31,18 @@ const twee = (n) => String(n).padStart(2, '0');
 function perSoort(dranken) {
   const kaartje = new Map();
   for (const d of dranken) {
-    const nu = kaartje.get(d.soort) ?? { soort: d.soort, aantal: 0, ml: 0 };
+    const sleutel = sleutelVan(d);
+    const nu = kaartje.get(sleutel) ?? { soort: d.soort, naam: d.naam, sleutel, aantal: 0, ml: 0 };
     nu.aantal += 1;
     nu.ml += d.ml;
-    kaartje.set(d.soort, nu);
+    kaartje.set(sleutel, nu);
   }
-  return ANDERE.filter((s) => kaartje.has(s)).map((s) => kaartje.get(s));
+  // Eerst de vaste soorten in hun volgorde, daarna de eigen dranken in de volgorde waarin ze voorkomen.
+  return [...ANDERE.filter((s) => kaartje.has(s)).map((s) => kaartje.get(s)), ...[...kaartje.values()].filter((g) => g.soort === 'eigen')];
 }
+// Een eigen drank telt per naam als een soort ("Smoothie"), de vaste dranken per soort.
+const sleutelVan = (d) => (d.soort === 'eigen' ? 'eigen:' + String(d.naam ?? '').toLowerCase() : d.soort);
+const naamVan = (g) => (g.soort === 'eigen' ? g.naam : t('drank.' + g.soort));
 
 const somMl = (dranken) => dranken.reduce((som, d) => som + d.ml, 0);
 
@@ -59,7 +65,9 @@ export function toon(houder, params = {}) {
   const gehaaldZin = h('p', { class: 'drinkhoofd__gehaald t-cursief', hidden: true }, t('drinken.doel'));
   const nogZin = h('p', { class: 'drinkhoofd__nog t-cursief' });
   const baan = drinkbaan();
-  const hoofdKop = kaartkop({ tegel: begripOpties('drinken'), label: eerder ? t('drinken.dagKop', { datum: opmaakDatum(datum, 'kort') }) : t('drinken.vandaagKop') });
+  // Op een breed scherm staat Laatste weghalen hier in de kop, naast de titel (zoals op Vandaag); op een telefoon onder de tegels (zie plaatsStippen).
+  const laatsteKop = h('span', { class: 'drinkhoofd__laatste' });
+  const hoofdKop = kaartkop({ tegel: begripOpties('drinken'), label: eerder ? t('drinken.dagKop', { datum: opmaakDatum(datum, 'kort') }) : t('drinken.vandaagKop'), eind: laatsteKop });
   const hoofd = kaart(
     { klasse: 'drinkhoofd stil-bloei' },
     hoofdKop,
@@ -67,28 +75,40 @@ export function toon(houder, params = {}) {
   );
 
   // ---- Rij 1 rechts: voeg toe. Eén tik voegt de drank toe in haar standaardgrootte.
-  const mlLabels = {};
-  const drankKnoppen = ANDERE.map((soort) => {
-    const ml = h('span', { class: 'drankknop__ml cijfer' });
-    mlLabels[soort] = ml;
-    return h(
-      'button',
-      { type: 'button', class: 'drankknop licht-op-icoon', disabled: toekomst, dataset: { soort }, onclick: () => { tril(); drankErbij(schrijfDag(), soort); } },
-      icoontegel(DRANKICOON[soort], 'drank'),
-      h('span', { class: 'drankknop__naam' }, t(soort === 'water' ? 'drank.waterTegel' : 'drank.' + soort)),
-      ml,
-    );
-  });
+  // De tegels staan in de drankbaan (schermen/drankbaan.js): bladzijden van zes waar je opzij door veegt, met een teller en twee pijltjes.
+  // Telefoon: de teller gecentreerd onder de tegels, dan de zin, dan Laatste weghalen. Breed scherm: de teller rechts naast de zin en Laatste weghalen
+  // in de kop van de kaart links (BESLISSINGEN van de eigenaar, 29 november 2026).
+  const baanHouder = h('div', { class: 'drankbaanhouder' });
+  const stippenOnder = h('div', { class: 'drankstippen-onder' });
+  const laatsteSlot = h('span', { class: 'drinken__laatsteslot' });
+  const smal = window.matchMedia('(max-width: 719.98px)');
+  const plaatsStippen = () => {
+    if (smal.matches) {
+      laatsteKop.replaceChildren();
+      laatsteSlot.replaceChildren(laatsteKnop);
+      if (tegelBaan) stippenOnder.replaceChildren(tegelBaan.stippen);
+    } else {
+      stippenOnder.replaceChildren();
+      laatsteKop.replaceChildren(laatsteKnop);
+      if (tegelBaan) laatsteSlot.replaceChildren(tegelBaan.stippen);
+    }
+  };
+  smal.addEventListener('change', plaatsStippen);
+  let tegelBaan = null;
+  let baanTeken = '';
+  let aantalTegels = 0;
   const laatsteKnop = knop(t('drinken.laatsteWeg'), { soort: 'tekst', icoon: ICOON.ongedaan.naam, uitgeschakeld: true, opKlik: () => laatsteWeghalen(schrijfDag()) });
   const andere = kaart(
     { klasse: 'drinken__andere' },
-    kaartkop({ tegel: begripOpties('drinken'), label: t('drinken.voegToe') }),
-    h('div', { class: 'drankrij' }, ...drankKnoppen),
-    h('div', { class: 'drinken__laatste' }, h('p', { class: 'drinken__hint t-klein t-gedempt' }, t('drinken.andereHint')), laatsteKnop),
+    kaartkop({ tegel: begripOpties('drinken'), label: t('drinken.voegToe'), eind: h('span', { class: 'drankkop' }, eigenDrankKnop({ uit: toekomst })) }),
+    baanHouder,
+    stippenOnder,
+    h('div', { class: 'drinken__laatste' }, h('p', { class: 'drinken__hint t-klein t-gedempt' }, t('drinken.andereHint')), laatsteSlot),
   );
+  plaatsStippen();
 
   // ---- Rij 2: de hele dag per soort, één blok per soort die ze dronk (geen onderscheid per moment van de dag)
-  const soortenEl = h('div', { class: 'drinken__soorten' });
+  const soortenEl = scrolAanwijzing(h('div', { class: 'drinken__soorten' })); // vanaf zeven soorten schuift de lijst binnenin, met een aanwijzing onderaan
   const totaalEl = h('span', {});
   const lijst = h(
     'div',
@@ -120,17 +140,21 @@ export function toon(houder, params = {}) {
       return;
     }
     const blokken = perSoort(dranken).map((g) => {
-      const laatste = [...dranken].reverse().find((d) => d.soort === g.soort);
-      const naam = t('drank.' + g.soort);
+      const laatste = [...dranken].reverse().find((d) => sleutelVan(d) === g.sleutel);
+      const naam = naamVan(g);
       return h(
         'div',
         { class: 'soortblok', role: 'group', 'aria-label': t('drinken.soortAlt', { naam, aantal: g.aantal }) + ', ' + hoeveelheid(g.ml), dataset: { soort: g.soort, aantal: String(g.aantal) } },
-        icoontegel(DRANKICOON[g.soort] ?? 'glass-water', 'drank'),
+        g.soort === 'eigen' ? lettertegel(g.naam) : icoontegel(DRANKICOON[g.soort] ?? 'glass-water', 'drank'),
         h('div', { class: 'soortblok__tekst' }, h('p', { class: 'soortblok__naam' }, naam), h('p', { class: 'soortblok__hoeveel cijfer' }, t('drinken.soortRegel', { aantal: g.aantal, hoeveelheid: hoeveelheid(g.ml) }))),
         h('button', { type: 'button', class: 'icoonknop drank__weg', 'aria-label': t('drinken.eenWeg', { naam: naam.toLowerCase() }), onclick: (e) => { tril(); haalWeg(laatste, e.currentTarget); } }, begripIcoon('weghalen', { grootte: 16 })),
       );
     });
-    soortenEl.dataset.n = String(blokken.length); // de indeling in kolommen volgt het aantal soorten (zie scherm-drinken.css)
+    // De indeling in kolommen volgt het aantal soorten (zie scherm-drinken.css). Vanaf zeven soorten (met eigen dranken kan dat) is de indeling
+    // "veel": drie kolommen, en de laatste rij wordt gevuld door de laatste blokken breder te maken (rest 1: de laatste vier per twee, rest 2: de laatste twee).
+    const veel = blokken.length > 6;
+    soortenEl.dataset.n = veel ? 'veel' : String(blokken.length);
+    if (veel) { soortenEl.dataset.rest = String(blokken.length % 3); soortenEl.dataset.oneven = String(blokken.length % 2); } else { delete soortenEl.dataset.rest; delete soortenEl.dataset.oneven; }
     soortenEl.replaceChildren(...blokken);
     herstelFocus();
   }
@@ -140,7 +164,7 @@ export function toon(houder, params = {}) {
     const actief = document.activeElement;
     if (actief && actief !== document.body && actief.isConnected) return; // de focus is al ergens, laat hem staan
     const wegKnoppen = soortenEl.querySelectorAll('.drank__weg');
-    const doel = wegKnoppen.length ? wegKnoppen[Math.min(focusNa, wegKnoppen.length - 1)] : drankKnoppen[0];
+    const doel = wegKnoppen.length ? wegKnoppen[Math.min(focusNa, wegKnoppen.length - 1)] : baanHouder.querySelector('.drankknop');
     focusNa = null;
     doel.focus({ preventScroll: true });
   }
@@ -190,21 +214,23 @@ export function toon(houder, params = {}) {
     if (!totaal) {
       verdeling = h('p', { class: 'drinken__meestleeg t-cursief t-gedempt' }, t(aanduiding.soort === 'deze' ? 'drinken.meestLeeg' : 'drinken.meestLeegEerder')); // een voorbije week kan niet meer gevuld worden
     } else {
+      // Elke soort krijgt een deel van de balk en een regel in de legenda (BESLISSING van de eigenaar, 30 november 2026: alle dranken, geen Overige).
+      // De legenda blijft twee regels hoog en schuift binnenin als er meer soorten zijn (zie .verdeling__legenda in schermen.css).
       const delen = groepen.map((g) => ({ ...g, procent: Math.round((g.ml / totaal) * 100) }));
       const balk = h(
         'div',
-        { class: 'verdeling', role: 'img', 'aria-label': t('drinken.verdelingAlt', { delen: delen.map((g) => `${t('drank.' + g.soort)} ${g.procent}%`).join(', ') }) },
+        { class: 'verdeling', role: 'img', 'aria-label': t('drinken.verdelingAlt', { delen: delen.map((g) => `${naamVan(g)} ${g.procent}%`).join(', ') }) },
         ...delen.map((g, i) => {
           const deel = h('span', { class: `verdeling__deel verdeling__deel--${Math.min(i, 5)}` });
           deel.style.setProperty('--deel', String(g.ml));
           return deel;
         }),
       );
-      const legenda = h(
+      const legenda = scrolAanwijzing(h(
         'ul',
         { class: 'verdeling__legenda' },
-        ...delen.map((g, i) => h('li', { class: 'verdeling__item' }, h('span', { class: `verdeling__stip verdeling__deel--${Math.min(i, 5)}`, 'aria-hidden': 'true' }), h('span', {}, t('drank.' + g.soort)), h('span', { class: 'cijfer t-gedempt' }, `${g.procent}%`))),
-      );
+        ...delen.map((g, i) => h('li', { class: 'verdeling__item' }, h('span', { class: `verdeling__stip verdeling__deel--${Math.min(i, 5)}`, 'aria-hidden': 'true' }), h('span', {}, naamVan(g)), h('span', { class: 'cijfer t-gedempt' }, `${g.procent}%`))),
+      ));
       verdeling = h('div', { class: 'verdeling__vak' }, balk, legenda);
     }
     cijfersEl.replaceChildren(
@@ -260,10 +286,11 @@ export function toon(houder, params = {}) {
     const weekEind = plusDagen(start, 6);
     const ref = start === weekStart(datum) ? datum : weekEind < vandaag() ? weekEind : vandaag();
     const eersteVanReeks = plusDagen(ref, -(REEKS_DAGEN - 1));
-    const [doel, glasMl, groottes, dranken, week, bereik] = await Promise.all([
+    const [doel, glasMl, groottes, eigen, dranken, week, bereik] = await Promise.all([
       leesInstelling('drinken.dagdoelMl'),
       leesInstelling('drinken.glasMl'),
       leesInstelling('drinken.groottes'),
+      leesInstelling('drinken.eigen'),
       leesDranken(datum),
       leesWeekoverzicht(start),
       leesDrankenBereik(eersteVanReeks < start ? eersteVanReeks : start, weekEind > datum ? weekEind : datum),
@@ -284,13 +311,16 @@ export function toon(houder, params = {}) {
     nogZin.textContent = rest <= 0 ? '' : nog === 1 ? t('drinken.nogEen') : nog > 1 ? t('drinken.nogKannen', { aantal: nog }) : t('drinken.nogLiter', { liter: opmaakLiter(rest) });
     const laatsteHadFocus = document.activeElement === laatsteKnop;
     laatsteKnop.disabled = dranken.length === 0 || toekomst;
-    if (laatsteHadFocus && laatsteKnop.disabled) drankKnoppen[0].focus({ preventScroll: true }); // een uitgeschakelde knop houdt de focus niet vast
+    if (laatsteHadFocus && laatsteKnop.disabled) baanHouder.querySelector('.drankknop')?.focus({ preventScroll: true }); // een uitgeschakelde knop houdt de focus niet vast
     baan.zet(doel > 0 ? ml / doel : 0, gehaald);
-    for (const soort of ANDERE) {
-      // Water gebruikt de ingestelde glasgrootte, de andere dranken hun eigen standaardgrootte.
-      const grootte = soort === 'water' ? glasMl : groottes[soort];
-      mlLabels[soort].textContent = opmaakMl(grootte);
-      mlLabels[soort].closest('button').setAttribute('aria-label', `${t(soort === 'water' ? 'drank.waterTegel' : 'drank.' + soort)},${opmaakMl(grootte)}`);
+    // De baan wordt alleen opnieuw getekend als een grootte of een eigen drank veranderde: een tik op een tegel laat ze staan.
+    const teken = JSON.stringify([glasMl, groottes, eigen, toekomst]);
+    if (teken !== baanTeken) {
+      baanTeken = teken;
+      aantalTegels = DRANKSOORTEN.length + eigen.length + 1;
+      tegelBaan = drankbaan({ sleutel: 'drinken', glas: glasMl, groottes, eigen, datum: schrijfDag, uit: toekomst });
+      baanHouder.replaceChildren(tegelBaan.el);
+      plaatsStippen();
     }
     tekenSoorten(dranken, doel);
     const dagen = week.dagen.map((d) => ({ datum: d.datum, ml: d.ml }));
@@ -371,10 +401,18 @@ export function toon(houder, params = {}) {
       ['.drinken__week', 'week'],
     ],
   });
-  const stopUitleg = registreerUitleg('drinken', { toonOngedaanMelding: async () => toonOngedaanMelding() });
+  const wacht = (ms) => new Promise((klaar) => setTimeout(klaar, ms));
+  const stopUitleg = registreerUitleg('drinken', {
+    toonOngedaanMelding: async () => toonOngedaanMelding(),
+    // De rondleiding toont de tweede bladzijde, de laatste bladzijde (met de tegel Eigen drank) en het blad Eigen drank, en zet daarna alles terug.
+    toonMeerDranken: async () => { tegelBaan?.el.gaNaar(1); await wacht(450); return () => tegelBaan?.el.gaNaar(0); },
+    toonEigenTegel: async () => { tegelBaan?.el.gaNaar(Math.ceil(aantalTegels / PER_BLADZIJDE) - 1); await wacht(450); return () => tegelBaan?.el.gaNaar(0); },
+    openEigenDrank: async () => { const b = openEigenDrank({ kijkstand: true }); return () => b.sluit(); },
+  });
 
   return () => {
     weg = true;
+    smal.removeEventListener('change', plaatsStippen);
     clearTimeout(timer);
     afmelders.forEach((af) => af());
     stopHaken();

@@ -8,6 +8,20 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.8.0',
+    datum: '2026-11-30',
+    tijd: '07:53',
+    punten: [
+      { begrip: 'drinken', tekst: 'Vijf dranken erbij: Chocomelk, Bier, Wijn, Bubbels en Cocktail. Blader met de pijltjes naast de teller.' },
+      { begrip: 'drinken', tekst: 'Met Drank toevoegen maak je een eigen drank, met een naam en een grootte. Zoveel als je wil.' },
+      { begrip: 'instellingen', tekst: 'Bij Algemeen, Drinken pas je elke grootte aan. Met het potloodje hernoem of verwijder je een eigen drank.' },
+      { begrip: 'drinken', tekst: 'Een glas water telt nu standaard 200 ml. Wat je zelf instelde, blijft.' },
+      { begrip: 'drinken', tekst: 'Laatst gedronken en Vandaag gedronken tonen alles van vandaag. Bij een lange lijst scrol je in het blok.' },
+      { begrip: 'drinken', tekst: 'Meest gedronken toont elke drank apart, ook je eigen dranken.' },
+      { begrip: 'uitleg', tekst: 'De rondleidingen en handleidingen leggen de nieuwe dranken uit.' },
+    ],
+  },
+  {
     versie: '0.7.9',
     datum: '2026-11-29',
     tijd: '09:42',

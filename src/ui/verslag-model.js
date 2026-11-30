@@ -16,10 +16,12 @@ import { voornaamVan } from '../logica/naam.js';
 import { opmaakDatum } from '../kern/datum.js';
 import { opmaakKg, opmaakLiter, opmaakMl, opmaakVerschil } from '../kern/getal.js';
 import { ICOON } from './iconenkaart.js';
+import { DRANKSOORTEN } from '../data/dranken.js';
 
 const MAALTIJDICOON = { ontbijt: 'mug-saucer', tussendoortje: 'apple-whole', middagmaal: 'bowl-food', vieruurtje: 'cookie-bite', avondmaal: 'utensils', latesnack: 'moon' };
-const DRANKICOON = { water: 'eigen/kan-water', thee: 'mug-hot', koffie: 'mug-saucer', sap: 'lemon', frisdrank: 'bottle-water', anders: 'glass-water' };
-const SOORTEN = ['water', 'thee', 'koffie', 'sap', 'frisdrank', 'anders'];
+// Elke soort die Bloei kent, in de volgorde van de tegels; daarna de eigen dranken van die dag (hun sleutel begint met een tilde, zie data/verslag.js).
+const soortenVan = (perSoort) => [...DRANKSOORTEN.filter((s) => perSoort[s]), ...Object.keys(perSoort).filter((s) => s.startsWith('~') && perSoort[s])];
+const drankNaam = (s) => (s.startsWith('~') ? s.slice(1) : t('drank.' + s));
 
 const STREEP = '-';
 const hoofdletter = (tekst) => tekst.charAt(0).toUpperCase() + tekst.slice(1);
@@ -41,8 +43,9 @@ function dagRijen(dag) {
     rijen.push({ soort: 'eten', maaltijd: m.soort, icoon: MAALTIJDICOON[m.soort] ?? 'utensils', titel: t('maaltijd.' + m.soort), tekst: m.tekst });
   }
   if (dag.drinken && dag.drinken.ml > 0) {
-    const detail = SOORTEN.filter((s) => dag.drinken.perSoort[s]).map((s) => `${t('drank.' + s)} ${opmaakMl(dag.drinken.perSoort[s])}`);
-    rijen.push({ soort: 'drinken', icoon: ICOON.drinken.naam, titel: t('tab.drinken'), tekst: opmaakLiter(dag.drinken.ml), detail: detail.length > 1 ? detail.join(' · ') : '', soorten: SOORTEN.filter((s) => dag.drinken.perSoort[s]).map((s) => ({ soort: s, naam: t('drank.' + s), ml: dag.drinken.perSoort[s], aantal: dag.drinken.aantalPerSoort?.[s] ?? 1, mlTekst: opmaakMl(dag.drinken.perSoort[s]) })) });
+    const soorten = soortenVan(dag.drinken.perSoort);
+    const detail = soorten.map((s) => `${drankNaam(s)} ${opmaakMl(dag.drinken.perSoort[s])}`);
+    rijen.push({ soort: 'drinken', icoon: ICOON.drinken.naam, titel: t('tab.drinken'), tekst: opmaakLiter(dag.drinken.ml), detail: detail.length > 1 ? detail.join(' · ') : '', soorten: soorten.map((s) => ({ soort: s.startsWith('~') ? 'eigen' : s, naam: drankNaam(s), ml: dag.drinken.perSoort[s], aantal: dag.drinken.aantalPerSoort?.[s] ?? 1, mlTekst: opmaakMl(dag.drinken.perSoort[s]) })) });
   }
   return rijen;
 }

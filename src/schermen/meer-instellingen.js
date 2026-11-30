@@ -2,7 +2,9 @@
 // (BESLISSING 164): links elke instelling één rij met de bediening rechts op één lijn, rechts "Zo ziet het eruit" dat meebeweegt.
 // Het streefgewicht staat in meer-gewicht.js. Elke wijziging bewaart zichzelf en is meteen zichtbaar op Vandaag, Drinken en Gewicht.
 import { h } from '../ui/dom.js';
-import { kaart, kaartkop, rij, stapper, icoontegel, schermkop } from '../ui/componenten.js';
+import { kaart, kaartkop, rij, stapper, schermkop } from '../ui/componenten.js';
+import { drankbaan, lettertegel, openEigenDrank } from './drankbaan.js';
+import { DRANKSOORTEN } from '../data/dranken.js';
 import { DRANKICOON } from '../ui/beeld.js';
 import { weetjesVoor } from '../ui/weetjes.js';
 import { drinkWeekKaart } from './weekkaart.js';
@@ -10,14 +12,14 @@ import { leesWeekoverzicht } from '../data/statistiek.js';
 import { vandaag, weekStart } from '../kern/datum.js';
 import { watervulling } from '../ui/watervulling.js';
 import { bloeiOp, eersteToon, komOp, telOp } from '../ui/beweging.js';
-import { beheerScherm, terugKnop, uitgesteldBewaren } from './hulp.js';
+import { beheerScherm, terugKnop, uitgesteldBewaren, scrolAanwijzing } from './hulp.js';
 import { t } from '../teksten.js';
 import { opmaakLiter, opmaakMl } from '../kern/getal.js';
 import { GRENZEN, STANDAARD, leesInstelling, zetInstelling } from '../data/instellingen.js';
-import { begripOpties } from '../ui/iconenkaart.js';
+import { begripIcoon, begripOpties } from '../ui/iconenkaart.js';
 import { haakUitleg } from '../ui/uitleghaken.js';
 
-const ANDERE = ['thee', 'koffie', 'sap', 'frisdrank', 'anders'];
+const ANDERE = DRANKSOORTEN.filter((soort) => soort !== 'water'); // elke drank behalve Water, dat zijn eigen rij met uitleg heeft
 
 export function toon(houder) {
   // Eén bewaarder per instelling; wat nog wacht wordt bij het verlaten van het scherm bewaard.
@@ -25,13 +27,14 @@ export function toon(houder) {
   const glasBewaarder = bewaarder('drinken.glasMl');
   const doelBewaarder = bewaarder('drinken.dagdoelMl');
   const groottesBewaarder = bewaarder('drinken.groottes');
+  const eigenBewaarder = bewaarder('drinken.eigen');
 
   // Geen automatische hertekening: de stappers houden hun eigen stand, de opslag volgt.
   const opruimScherm = beheerScherm(
     houder,
     async () => {
-      const [glas0, doel0, groottes, overzicht] = await Promise.all([leesInstelling('drinken.glasMl'), leesInstelling('drinken.dagdoelMl'), leesInstelling('drinken.groottes'), leesWeekoverzicht(weekStart(vandaag()))]);
-      const stand = { glas: glas0, doel: doel0, groottes: { ...groottes } };
+      const [glas0, doel0, groottes, overzicht, eigen0] = await Promise.all([leesInstelling('drinken.glasMl'), leesInstelling('drinken.dagdoelMl'), leesInstelling('drinken.groottes'), leesWeekoverzicht(weekStart(vandaag())), leesInstelling('drinken.eigen')]);
+      const stand = { glas: glas0, doel: doel0, groottes: { ...groottes }, eigen: eigen0.map((e) => ({ ...e })) };
       const opent = eersteToon('meer-instellingen');
 
       // ---- Zo ziet het eruit: het glas groot zoals op Drinken, de glazen van de dag en de zes dranktegels zoals ze daar staan
@@ -42,16 +45,19 @@ export function toon(houder) {
       const tegels = {};
       const dranksoorten = ['water', ...ANDERE];
       const huidigMl = (soort) => (soort === 'water' ? stand.glas : stand.groottes[soort]);
-      const drankRij = h(
-        'div',
-        { class: 'drankrij drinkvoorbeeld__dranken' },
-        ...dranksoorten.map((soort) => {
-          const ml = h('span', { class: 'drankknop__ml cijfer' }, opmaakMl(huidigMl(soort)));
-          mlLabels[soort] = { el: ml, waarde: huidigMl(soort) };
-          tegels[soort] = h('div', { class: 'drankknop drankknop--voorbeeld' }, icoontegel(DRANKICOON[soort], 'drank', { groot: true }), h('span', { class: 'drankknop__naam' }, t(soort === 'water' ? 'drank.waterTegel' : 'drank.' + soort)), ml);
-          return tegels[soort];
-        }),
-      );
+      // De tegels staan in de drankbaan, zoals op Vandaag en Drinken: bladzijden van zes, met de stippen erboven. Hier zijn ze geen bediening.
+      const baanHouder = h('div', { class: 'drinkvoorbeeld__baan' });
+      function tekenBaan() {
+        const baan = drankbaan({ sleutel: 'instellingen', glas: stand.glas, groottes: stand.groottes, eigen: stand.eigen, groot: true, voorbeeld: true });
+        for (const blz of baan.el.querySelectorAll('.drankrij')) blz.classList.add('drinkvoorbeeld__dranken');
+        baanHouder.replaceChildren(baan.stippen, baan.el);
+        for (const soort of dranksoorten) {
+          const tegel = baan.el.querySelector(`.drankknop[data-soort="${soort}"]`);
+          tegels[soort] = tegel;
+          mlLabels[soort] = { el: tegel.querySelector('.drankknop__ml'), waarde: huidigMl(soort) };
+        }
+      }
+      tekenBaan();
       // Een stapper links verandert hier meteen: de tegel die verandert bloeit kort op en het getal telt mee
       function tekenVoorbeeld(gewijzigd) {
         // Het dagdoel in kannen, op een halve kan afgerond ("ongeveer 2,5 kannen van 800 ml").
@@ -90,12 +96,56 @@ export function toon(houder) {
         kaart(
           { klasse: 'drinkvoorbeeld' },
           kaartkop({ tegel: begripOpties('drinken'), label: t('instellingen.zoZietHetEruit') }),
-          h('div', { class: 'instel__groei instel__voorbeeldinhoud' }, h('div', { class: 'drinkvoorbeeld__glasrij' }, glas, h('div', { class: 'drinkvoorbeeld__tekst' }, glazenTekst, glazenRij)), drankRij, weekHouder),
+          h('div', { class: 'instel__groei instel__voorbeeldinhoud' }, h('div', { class: 'drinkvoorbeeld__glasrij' }, glas, h('div', { class: 'drinkvoorbeeld__tekst' }, glazenTekst, glazenRij)), baanHouder, weekHouder),
         ),
       );
 
       // ---- De instellingen: één deel met twee groepen, elke instelling één rij met de bediening rechts
       const groep = (tekst) => h('p', { class: 'label instel__groep' }, tekst);
+      // Een eigen drank: dezelfde rij als elke andere drank (tegel, naam, min, grootte, plus), zodat alles onder elkaar staat. De naam is
+      // een knop: ze opent het blad Eigen drank, waar je de naam en de grootte aanpast of de drank weghaalt bij je tegels.
+      const bewaarEigen = () => eigenBewaarder.plan(stand.eigen.map((e) => ({ ...e })));
+      const naEigenBlad = (nieuw) => {
+        stand.eigen = nieuw.map((e) => ({ ...e }));
+        tekenEigenRijen();
+        tekenBaan();
+      };
+      const eigenRij = (e) => {
+        const el = rij({
+          tegel: lettertegel(e.naam),
+          titel: e.naam,
+          eind: stapper({
+            waarde: e.ml,
+            stap: GRENZEN.drankMl.stap,
+            min: GRENZEN.drankMl.min,
+            max: GRENZEN.drankMl.max,
+            // Zelfde regel als bij de vaste dranken: veelvouden van 50, met de eigen grootte van de drank als halte (bv. 330 ml).
+            raster: true,
+            stops: [e.ml],
+            opmaak: opmaakMl,
+            label: e.naam,
+            opWijzig: (n) => {
+              e.ml = n;
+              bewaarEigen();
+              tekenBaan();
+            },
+          }),
+        });
+        el.classList.add('instellingen__eigen');
+        const openBlad = () => openEigenDrank({ bewerk: e, lijst: stand.eigen, opKlaar: naEigenBlad });
+        // Op een telefoon is er naast de naam geen plaats voor het potloodje: daar staat het als klein rondje op de tegel, en een tik op de tegel opent het blad ook.
+        const tegelEl = el.querySelector('.tegel');
+        tegelEl?.classList.add('eigenrij__tegel');
+        tegelEl?.addEventListener('click', openBlad);
+        const naamKnop = h('button', { type: 'button', class: 'rij__tekst eigenrij__naam', 'aria-label': t('drinken.eigenBewerk', { naam: e.naam }), onclick: openBlad }, h('span', { class: 'rij__titel' }, e.naam), begripIcoon('bewerken', { grootte: 14 }));
+        el.querySelector('.rij__tekst').replaceWith(naamKnop);
+        return el;
+      };
+      function tekenEigenRijen() {
+        const houderEl = lijst.querySelector('.instellingen__groottes');
+        for (const oud of houderEl.querySelectorAll('.instellingen__eigen')) oud.remove();
+        houderEl.append(...stand.eigen.map(eigenRij));
+      }
       const lijst = kaart(
         { klasse: 'instellingen__drinken' },
         kaartkop({ tegel: begripOpties('drinken'), label: t('drinken.titel') }),
@@ -120,6 +170,8 @@ export function toon(houder) {
           }),
         }),
         groep(t('instellingen.dranken')),
+        // De lijst met groottes schuift binnenin: de kaart blijft even hoog als voordien, hoeveel dranken er ook bijkomen.
+        scrolAanwijzing(h('div', { class: 'instellingen__groottes', tabindex: '0', role: 'group', 'aria-label': t('instellingen.dranken') },
         rij({
           tegel: { naam: DRANKICOON.water, familie: 'drank' },
           titel: t('drank.water'),
@@ -161,6 +213,8 @@ export function toon(houder) {
             }),
           }),
         ),
+        ...stand.eigen.map(eigenRij),
+        )),
       );
 
       const kaarten = [lijst, voorbeeld.firstElementChild];
@@ -175,7 +229,7 @@ export function toon(houder) {
     },
     { events: [] },
   );
-  const stopHaken = haakUitleg(houder, { haken: [['.instellingen__drinken > .rij','dagdoel-rij',0],['.instellingen__drinken > .rij','groottes-groep',1],['.drinkvoorbeeld__glas','drinkvoorbeeld']], toonHet: 'meer/instellingen' });
+  const stopHaken = haakUitleg(houder, { haken: [['.instellingen__drinken > .rij','dagdoel-rij',0],['.instellingen__groottes > .rij','groottes-groep',0],['.instellingen__groottes','groottes-lijst',0],['.instellingen__eigen','eigen-rij',0],['.drinkvoorbeeld__baan','voorbeeld-baan',0],['.drinkvoorbeeld__glas','drinkvoorbeeld']], toonHet: 'meer/instellingen' });
   return () => {
     stopHaken();
     opruimScherm();

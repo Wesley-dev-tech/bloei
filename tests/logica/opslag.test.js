@@ -275,7 +275,9 @@ describe('dranken', () => {
 
   test('weigert de toekomst en een onbekende drank', async () => {
     await expect(voegDrankToe(MORGEN)).rejects.toThrow('toekomst');
-    await expect(voegDrankToe(VANDAAG, 'wijn')).rejects.toThrow('soort');
+    await expect(voegDrankToe(VANDAAG, 'melk')).rejects.toThrow('soort');
+    // Sinds 0.8.0 zijn chocomelk, bier, wijn, bubbels en cocktail gewone dranken.
+    await expect(voegDrankToe(VANDAAG, 'wijn')).resolves.toBeTruthy();
   });
 });
 
