@@ -511,7 +511,11 @@ export function zetHashRecht(pad) {
 // onder de rand staan: de lijst vervaagt er en er staat een pijltje naar beneden (stijl: .scrolhint in schermen.css). Sta je onderaan, of past alles,
 // dan is de aanwijzing weg. BESLISSING van de eigenaar, 29 november 2026.
 // opzij: het vak kan ook opzij schuiven (Laatst gedronken op Vandaag); alleen dan komt de aanwijzing rechts.
-export function scrolAanwijzing(el, { opzij = false } = {}) {
+// Het pijltje werkt ook (BESLISSING van de eigenaar, 30 november 2026): een tik erop schuift de lijst verder. Het pijltje is getekend door de
+// stijl en heeft geen eigen element, dus de lijst zelf vangt de tik op de plaats van het pijltje op: onderaan in het midden (of rechts, voor een
+// rij die opzij schuift). Wat eronder staat, half vervaagd, krijgt die tik dan niet. strook: de hele onderste strook telt (een vak zonder knoppen,
+// waar het pijltje niet in het midden staat).
+export function scrolAanwijzing(el, { opzij = false, strook = false } = {}) {
   if (!el || el.dataset.scrolhint) return el;
   el.dataset.scrolhint = '1';
   el.classList.add('scrolhint');
@@ -520,6 +524,35 @@ export function scrolAanwijzing(el, { opzij = false } = {}) {
     el.classList.toggle('heeft-meer', el.scrollHeight - el.scrollTop - el.clientHeight > 4);
     if (opzij) el.classList.toggle('heeft-opzij', el.scrollWidth - el.scrollLeft - el.clientWidth > 4);
   };
+  // Waar de tik viel: 'neer' op het pijltje onderaan, 'opzij' op het pijltje rechts, anders null.
+  const opPijl = (e) => {
+    const r = el.getBoundingClientRect();
+    if (el.classList.contains('heeft-meer')) {
+      const hoog = Math.min(40, r.height / 2);
+      const midden = r.left + el.clientLeft + el.clientWidth / 2;
+      if (e.clientY >= r.bottom - hoog && e.clientY <= r.bottom + 2 && e.clientX >= r.left && e.clientX <= r.right && (strook || Math.abs(e.clientX - midden) <= 28)) return 'neer';
+    }
+    if (opzij && el.classList.contains('heeft-opzij') && e.clientX >= r.right - 44 && e.clientX <= r.right + 2 && e.clientY >= r.top && e.clientY <= r.bottom) return 'opzij';
+    return null;
+  };
+  const rustig = () => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  el.addEventListener(
+    'click',
+    (e) => {
+      const waar = opPijl(e);
+      if (!waar) return;
+      e.preventDefault();
+      e.stopPropagation();
+      // Bijna een heel vak verder, zodat de laatste rij die je zag bovenaan blijft staan.
+      if (waar === 'neer') el.scrollBy({ top: Math.max(20, Math.round(el.clientHeight * 0.75)), behavior: rustig() });
+      else el.scrollBy({ left: Math.max(40, Math.round(el.clientWidth * 0.75)), behavior: rustig() });
+    },
+    true,
+  );
+  // Een knop onder het pijltje (min of plus, die al bij het indrukken telt) mag niets doen als de tik voor het pijltje is.
+  el.addEventListener('pointerdown', (e) => { if (opPijl(e)) e.stopPropagation(); }, true);
+  el.addEventListener('mousemove', (e) => el.classList.toggle('op-pijl', !!opPijl(e)));
+  el.addEventListener('mouseleave', () => el.classList.remove('op-pijl'));
   el.addEventListener('scroll', kijk, { passive: true });
   new ResizeObserver(kijk).observe(el);
   new MutationObserver(kijk).observe(el, { childList: true });

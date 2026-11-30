@@ -8,6 +8,18 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.8.2',
+    datum: '2026-11-30',
+    tijd: '08:56',
+    punten: [
+      { begrip: 'drinken', tekst: 'Het pijltje onder een lange lijst werkt nu ook: een tik schuift de lijst verder.' },
+      { begrip: 'dagboek', tekst: 'In het Dagboek toont Drinken drie rijen. Vanaf de vierde soort scrol je in het blok.' },
+      { begrip: 'drinken', tekst: 'De tegel Drank toevoegen staat op twee regels, zoals de andere tegels.' },
+      { begrip: 'drinken', tekst: 'De zin bij een dag zonder drank staat in het midden van de kaart.' },
+      { begrip: 'uitleg', tekst: 'De rondleiding licht de blokken met dranken weer volledig uit, zonder iets door te snijden.' },
+    ],
+  },
+  {
     versie: '0.8.1',
     datum: '2026-11-30',
     tijd: '07:59',

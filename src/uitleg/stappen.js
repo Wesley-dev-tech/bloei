@@ -60,7 +60,8 @@ export const STAPPEN = {
     // BESLISSINGEN 548 en 570: de hele kaart Drinken; past ze niet, dan verdeelt de rondleiding ze in afgeronde delen (zie STUKKEN).
     { id: 'glas', doel: '.drinkkaart', stukken: 'vandaag.glas' },
     // De drankbaan: de tweede bladzijde, de laatste bladzijde met de tegel Eigen drank en het blad Eigen drank (de acties staan in schermen/vandaag.js).
-    { id: 'meerDranken', doel: '.drinkkaart .drankbaan', ook: '.drinkkaart .drankstippen', voor: 'toonMeerDranken', zelf: true },
+    // Het hele blok Dranken: het kopje, de teller en de tegels. Alleen de tegels en de teller sneed het kopje DRANKEN door (melding van de eigenaar, 30 november 2026).
+    { id: 'meerDranken', doel: '.drinkkaart .drinkkaart__andere', voor: 'toonMeerDranken', zelf: true },
     { id: 'eigenTegel', doel: '.drinkkaart .drankknop--nieuw', voor: 'toonEigenTegel', zelf: true },
     { id: 'eigenKnop', doel: '.drinkkaart .eigendrankknop', zelf: true },
     { id: 'eigenBlad', doel: '.eigendrankblad .dialoog', voor: 'openEigenDrank', zelf: true },
@@ -196,7 +197,7 @@ export const STAPPEN = {
   // de knoppen bovenaan, met een gedeelde tekst (tekstVan). Geen aanbod na afloop (AANBOD): het zou herhalen wat net getoond werd.
   'meer/instellingen': [
     { id: 'dagdoel', doel: '[data-uitleg="dagdoel-rij"]', ook: '.instellingen__drinken > .kaartkop', zelf: true },
-    { id: 'groottes', doel: '.instellingen__groottes', zelf: true }, // de lijst schuift binnenin: ze blijft één blok, zodat een rij die weggeschoven staat geen eigen stap krijgt
+    { id: 'groottes', doel: '.instellingen__groottes', ook: '.instel__groep:has(+ .instellingen__groottes)', zelf: true }, // de lijst schuift binnenin: ze blijft één blok, zodat een rij die weggeschoven staat geen eigen stap krijgt
     { id: 'voorbeeld', doel: '.instel__voorbeeld', stukken: 'meer/instellingen.voorbeeld' },
     { id: 'weetjes', doel: '.instel__weetjes', stukken: 'meer/instellingen.weetjes' },
     { id: 'kop', doel: '.schermkop__acties', tekstVan: 'stap.kopSub' },

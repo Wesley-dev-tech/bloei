@@ -1626,6 +1626,9 @@ a.week__link { min-height: 48px; justify-content: center; }
 .drankknop__naam, .dagdrank__naam { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* De laatste tegel, Drank toevoegen: twee regels in de letter van de naam, samen even hoog als de naam en de grootte van de andere tegels. */
 .drankknop .drankknop__naam--nieuw { white-space: normal; text-overflow: clip; }
+/* De tegel Drank toevoegen op twee regels, zoals de andere tegels met hun naam en hun grootte (keuze van de eigenaar, 30 november 2026): Drank
+   boven, toevoegen eronder. In het Dagboek hebben de tegels maar één regel; daar blijft de naam op één regel (.dagdrank). */
+.drankknop.drankknop--nieuw .drankknop__naam--nieuw { width: min-content; margin-inline: auto; text-align: center; white-space: normal; }
 /* Het Dagboek, op elke breedte zoals op de telefoon (BESLISSING van de eigenaar, 29 november 2026): de tegels in twee rijen van drie, met de volledige naam
    eronder, en de teller gecentreerd onder de tegels. Een bladzijde met minder dan zes tegels vult van links. */
 .dag__drinkkop { display: inline-flex; align-items: center; gap: var(--s-3); }
@@ -1646,6 +1649,9 @@ a.week__link { min-height: 48px; justify-content: center; }
 .instellingen__groottes { position: relative; max-height: 346px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c-accent) 35%, transparent) transparent; padding-right: var(--s-3); margin-right: calc(var(--s-3) * -1); }
 /* De aanwijzing onderaan (vervaging en pijltje, zolang er rijen onder de rand staan) is .scrolhint, verderop. */
 .instellingen__groottes:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+/* De lijst is een eigen vlak in de kleur van de kaart, met links dezelfde ruimte als rechts: zo licht de rondleiding het hele blok uit, met het
+   pijltje onderaan erbij, en staat het aan beide kanten even ver van de rand (melding van de eigenaar, 30 november 2026). */
+.instellingen__groottes { background: var(--c-surface); padding-left: var(--s-3); margin-left: calc(var(--s-3) * -1); overflow-x: hidden; }
 .instellingen__groottes > .rij:last-of-type { margin-bottom: var(--s-3); }
 .drinkvoorbeeld__baan { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
 .drinkvoorbeeld__baan > .drankstippen { align-self: center; }
@@ -1716,10 +1722,14 @@ a.week__link { min-height: 48px; justify-content: center; }
 }
 
 /* ---------- Dagboek, dag: een lange lijst van wat je dronk (BESLISSING van de eigenaar, 29 november 2026) ---------- */
-/* Onder 1100 px staat de kaart Drinken alleen in haar kolom: vanaf zeven soorten blijft ze even hoog als met zes en schuift de lijst binnenin (een rij is 49 px).
+/* Onder 1100 px staat de kaart Drinken alleen in haar kolom: de lijst toont drie rijen en het begin van de vierde, half vervaagd (de lijst in deze app deed vroeger
+   al zoiets: schermen.css, .dagdranklijst, 3,5 rijen). Vanaf vier soorten groeit de kaart dus niet meer en schuift de lijst binnenin (BESLISSING van de eigenaar,
+   30 november 2026: zes soorten onder elkaar was geen vaste kaart). Een rij is 49 px: 48 px tikvlak en 1 px lijn.
    Vanaf 1100 px regelt scherm-dagboek-dag.css dat al: daar is de kaart nooit hoger dan de kaart Eten ernaast. */
+/* overflow-x: hidden hoort erbij: zo weet de rondleiding dat wat in de lijst weggeschoven staat niet te zien is (rondleiding.js, afgeknipt). Zonder
+   dat telde de kaart als hoger dan ze is, toonde de rondleiding ze op een telefoon niet meer in delen en sneed het vak een rij door. */
 @media (max-width: 1099.98px) {
-  .dag .dag__drinken > .dagdranklijst { max-height: 293px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c-accent) 35%, transparent) transparent; }
+  .dag .dag__drinken > .dagdranklijst { max-height: calc((var(--tap-min) + var(--dag-rek, 0px) + 1px) * 3 + 34px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c-accent) 35%, transparent) transparent; }
 }
 
 /* ---------- De aanwijzing dat een lijst binnen haar kaart verder loopt (schermen/hulp.js, scrolAanwijzing) ---------- */
@@ -1728,6 +1738,10 @@ a.week__link { min-height: 48px; justify-content: center; }
 .scrolhint.heeft-meer::after { content: ''; display: block; flex: none; grid-column: 1 / -1; position: sticky; bottom: 0; height: 44px; margin-top: -44px; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M4 2l8 8 8-8' fill='none' stroke='%23857982' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center bottom 5px / 20px 10px no-repeat, linear-gradient(to bottom, transparent, var(--c-surface) 72%); }
 .drinken .drinken__soorten.scrolhint.heeft-meer::after { bottom: -6px; }
+/* In het Dagboek is een rij lager (49 px): een lagere vervaging, zodat van de laatste, halve rij de bovenkant van de letters te zien blijft. */
+.dag .dagdranklijst.scrolhint.heeft-meer::after { height: 30px; margin-top: -30px; background-position: center bottom 3px, 0 0; }
+/* Het pijltje is aantikbaar: de lijst schuift dan verder (hulp.js). Met een muis toont de aanwijzer dat. */
+.scrolhint.op-pijl { cursor: pointer; }
 
 /* ---------- Vandaag, Laatst gedronken: alle tikken van vandaag (BESLISSING van de eigenaar, 29 november 2026) ---------- */
 /* Het vak blijft precies zo groot als toen het twee of drie etiketten toonde, en de letter blijft even groot: wat niet past, bereik je door in het vak te schuiven.
@@ -1764,3 +1778,8 @@ a.week__link { min-height: 48px; justify-content: center; }
 .verdeling__legenda { max-height: calc(2lh + var(--s-1)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .verdeling__legenda::-webkit-scrollbar { display: none; }
 .verdeling__legenda.scrolhint.heeft-meer::after { flex: 0 0 100%; height: 1lh; margin-top: calc(-1lh - var(--s-1)); background-size: 16px 8px, auto; background-position: center bottom 1px, 0 0; }
+
+/* ---------- Drinken, een dag zonder drank: de zin staat in het midden van de kaart (keuze van de eigenaar, 30 november 2026) ---------- */
+/* Links en rechts in het midden, en met evenveel ruimte boven de zin als eronder. */
+/* (.drinken__lijst erbij: scherm-drinken.css komt later en zet de marge van deze zin met dezelfde kracht.) */
+.drinken .drinken__lijst .drinken__soorten > .drinken__nog-niets { align-items: center; text-align: center; margin: 10px auto 0; }

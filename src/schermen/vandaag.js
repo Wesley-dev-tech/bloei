@@ -227,7 +227,7 @@ export function toon(houder) {
                   ...[...dranken]
                     .reverse()
                     .map((d) => h('span', { class: 'laatst__chip', role: 'listitem', title: (d.naam ?? t('drank.' + d.soort)), 'aria-label': `${(d.naam ?? t('drank.' + d.soort))} ${nuAlsTijd(new Date(d.tijdstip))}, ${opmaakMl(d.ml)}` }, icoon(DRANKICOON[d.soort] ?? 'glass-water', { grootte: 16 }), h('span', { 'aria-hidden': 'true' }, `${nuAlsTijd(new Date(d.tijdstip))} · ${opmaakMl(d.ml)}`)))
-                ), { opzij: true })
+                ), { opzij: true, strook: true })
               : h('p', { class: 'laatst__leeg t-cursief' }, t('drinken.laatstLeeg')),
           ),
         ),
