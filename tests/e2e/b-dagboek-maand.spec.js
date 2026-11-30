@@ -432,13 +432,12 @@ test('Maand: bladeren naar de vorige en volgende maand en terug naar deze maand'
   await page.locator('.bladerkop button').first().click();
   await expect(page).toHaveURL(/#\/dagboek\/maand\/2026-10$/);
   await expect(page.locator('.mk__dag')).toHaveCount(31);
-  // ook de toekomst, en terug met "Naar deze maand"
+  // ook de toekomst; 0.8.6: daar staat geen knop "Naar deze maand" meer (op de telefoon liep hij over de maandnaam)
   await page.goto('./#/dagboek/maand/2031-05');
   await expect(page.locator('.mk__dag')).toHaveCount(31);
   await expect(page.locator('.maand__overzicht .maand__kc')).toHaveCount(8);
-  await page.getByRole('button', { name: 'Naar deze maand' }).click();
-  await expect(page.locator('.mk__dag.is-vandaag')).toHaveCount(1);
-  await expect(page.locator('.mk__dag.is-gekozen')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Naar deze maand' })).toHaveCount(0);
+  await expect(page.locator('.maand .dag__naarvandaag')).toHaveCount(0);
 });
 
 // BESLISSING 666: de lege ruimte die de kalender met opzet vrijhoudt: de rijen van de ontbrekende weken en de regels van de legenda voor paren die deze maand niet voorkomen.
@@ -544,7 +543,7 @@ for (const breedte of [1690, 1280]) {
   });
 }
 
-// Geen lege band boven de overzichtskaart: "Naar deze maand" neemt geen hoogte in. De afstand bladerkop tot de eerste kaart is dezelfde als tussen de kaarten
+// Geen lege band boven de overzichtskaart. De afstand bladerkop tot de eerste kaart is dezelfde als tussen de kaarten
 // onderling, in de huidige maand en in een andere maand.
 test('Maand: de afstand van de bladerkop tot de overzichtskaart is gelijk aan die tussen de kaarten, in de huidige en in een andere maand', async ({ page }) => {
   await page.setViewportSize({ width: 1690, height: 1230 });
@@ -563,7 +562,7 @@ test('Maand: de afstand van de bladerkop tot de overzichtskaart is gelijk aan di
       return { boven: r('.maand__cijferkaart').top - r('.bladerkop').bottom, tussen: r('.maand__kalkaart').top - r('.maand__cijferkaart').bottom };
     });
     expect(Math.abs(m.boven - m.tussen), `${maand}: ${m.boven} tegen ${m.tussen}`).toBeLessThanOrEqual(1);
-    if (maand !== nu) await expect(page.getByRole('button', { name: 'Naar deze maand' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Naar deze maand' })).toHaveCount(0);
   }
 });
 

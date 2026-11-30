@@ -289,8 +289,7 @@ export function toon(houder, params = {}) {
         opVolgende: () => ga(`#/dagboek/maand/${volgende}`),
         volgendeUit: false,
       }),
-      // Zweeft binnen de ruimte van de bladerkop en neemt dus nooit hoogte in: de kalender verspringt niet bij het bladeren (in de huidige maand onzichtbaar)
-      h('div', { class: ['dag__naarvandaag', vandaag().startsWith(jaarMaand) && 'is-stil'] }, knop(t('maand.naarDezeMaand'), { soort: 'tekst', opKlik: () => ga('#/dagboek/maand/' + vandaag().slice(0, 7)) })),
+      // 0.8.6: geen knop "Naar deze maand" meer; op de telefoon liep hij over de maandnaam. Terug gaat met de pijlen of vegen.
       h('div', { class: 'maand__kolommen' }, cijferkaart, kalkaart, dagkaart, gepkaart),
     );
     if (params.bladeren) vervaag(inhoud);

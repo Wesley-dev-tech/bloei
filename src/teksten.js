@@ -216,7 +216,6 @@ export const TEKSTEN = {
     nietsGenoteerd: 'Niets genoteerd',
     nietsGedronken: 'Niets gedronken',
     legenda: 'Wat de kleuren betekenen',
-    naarDezeMaand: 'Naar deze maand',
     ariaVandaag: 'vandaag',
     ariaMaaltijden: '{aantal} van {totaal} maaltijden',
     ariaDrinkdoel: 'drinkdoel gehaald',

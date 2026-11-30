@@ -32,14 +32,6 @@
    De ene uitzondering: een tikvlak is minstens 44 px hoog (BESLISSING 524). Op telefoons smaller dan 390 px zijn de vakjes smaller dan 44 px
    (34,9 px op 320, 40,6 px op 360) en dus 44 px hoog. */
 .maand { position: relative; gap: var(--s-4); }
-/* "Naar deze maand" zweeft naast de maandnaam in de bladerkop en neemt zelf geen hoogte in */
-.maand .dag__naarvandaag { position: absolute; top: 0; right: calc(var(--tap-min, 48px) + var(--s-3)); margin: 0; height: 44px; display: flex; align-items: center; }
-.maand .dag__naarvandaag .knop { height: 32px; min-height: 32px; }
-@media (max-width: 719px) {
-  .maand .dag__naarvandaag { right: auto; left: 0; top: 24px; width: 100%; height: 20px; justify-content: center; pointer-events: none; }
-  .maand .dag__naarvandaag .knop { height: 20px; min-height: 20px; padding: 0 var(--s-2); font-size: var(--fs-label); pointer-events: auto; }
-}
-.maand .dag__naarvandaag.is-stil { visibility: hidden; }
 /* BESLISSING 372: de regel met "Delen" heeft in de maand dezelfde afstand boven en onder als in de week en de dag (daar is de tussenruimte van het scherm 24 px, hier 16 px) */
 .mk { --mk-kolomtus: var(--s-1); --mk-rij: max(44px, calc((100cqw - 6 * var(--mk-kolomtus)) / 7)); flex: none; justify-content: flex-start; gap: var(--s-1); height: calc(24px + 6 * var(--mk-rij) + 6 * var(--s-1)); }
 .mk__week { column-gap: var(--mk-kolomtus); }
