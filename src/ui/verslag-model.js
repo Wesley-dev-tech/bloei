@@ -75,10 +75,16 @@ export function bouwVerslagModel(verslag, naam = '', nu = new Date()) {
       datumJaar: datumKortMetJaar(dag.datum), // ma 9 november 2026
       drinkenMl: dag.drinken ? dag.drinken.ml : null, // de totale hoeveelheid van die dag (null als Drinken niet in het verslag zit)
       aantalMaaltijden: (dag.eten ?? []).length,
-      // de samenvatting rechts in de dagband: "4 maaltijden · 2,98 l gedronken" (alleen wat er is en wat gekozen is)
+      // de samenvatting rechts in de dagband: "4 maaltijden · 2,98 l van 2 l gedronken · dagdoel gehaald" (alleen wat er is en wat gekozen is;
+      // zonder dagdoel "2,98 l gedronken")
       bandTekst: [
         verslag.onderdelen?.eten && (dag.eten ?? []).length ? t((dag.eten ?? []).length === 1 ? 'delen.pdfEenMaaltijd' : 'delen.pdfAantalMaaltijden', { n: (dag.eten ?? []).length }) : '',
-        verslag.onderdelen?.drinken && dag.drinken?.ml > 0 ? t('delen.pdfGedronkenSom', { liter: opmaakLiter(dag.drinken.ml) }) : '',
+        verslag.onderdelen?.drinken && dag.drinken?.ml > 0
+          ? (s.dagdoelMl ?? 0) > 0
+            ? t('delen.pdfGedronkenVanDoel', { liter: opmaakLiter(dag.drinken.ml), doel: opmaakLiter(s.dagdoelMl) })
+            : t('delen.pdfGedronkenSom', { liter: opmaakLiter(dag.drinken.ml) })
+          : '',
+        verslag.onderdelen?.drinken && (s.dagdoelMl ?? 0) > 0 && dag.drinken?.ml >= s.dagdoelMl ? t('delen.pdfDoelGehaald') : '',
       ]
         .filter(Boolean)
         .join(' · '),

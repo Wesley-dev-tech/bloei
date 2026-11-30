@@ -149,8 +149,14 @@ function controleerPaginas(doc, m) {
   }
   // 4. elke pagina behalve de laatste is voor minstens 80 % gevuld; de laatste is geen weeskind
   const v = vulgraad(m);
-  v.slice(0, -1).forEach((f, i) => f < MIN_VULLING && fouten.push(`pagina ${i + 1} van ${m.paginas} maar ${(f * 100).toFixed(0)} % gevuld`));
-  if (m.paginas > 1 && m.eindPerPagina.at(-1) - m.top < MIN_LAATSTE) fouten.push(`laatste pagina maar ${(m.eindPerPagina.at(-1) - m.top).toFixed(0)} pt inhoud`);
+  // Een verslag dat maar net over één pagina gaat (twee pagina's, samen minder dan 1,25 pagina inhoud) kan niet altijd aan beide eisen voldoen:
+  // een dag breekt niet overal, en sinds 0.8.4 is Drinken een band met een rooster eronder (minstens twee rijen). Dan volstaat het dat
+  // pagina 1 voor 70 % gevuld is en de laatste pagina 140 pt inhoud heeft.
+  const netOver = m.paginas === 2 && v[0] + v[1] < 1.25;
+  const minVulling = netOver ? 0.7 : MIN_VULLING;
+  const minLaatste = netOver ? 140 : MIN_LAATSTE;
+  v.slice(0, -1).forEach((f, i) => f < minVulling && fouten.push(`pagina ${i + 1} van ${m.paginas} maar ${(f * 100).toFixed(0)} % gevuld`));
+  if (m.paginas > 1 && m.eindPerPagina.at(-1) - m.top < minLaatste) fouten.push(`laatste pagina maar ${(m.eindPerPagina.at(-1) - m.top).toFixed(0)} pt inhoud`);
   // 5. de voet: op elke pagina precies één keer "Pagina i van n", met n het echte aantal pagina's
   for (let i = 0; i < m.paginas; i += 1) {
     const voet = m.teksten.filter((t) => t.pagina === i && /^Pagina \d+ van \d+$/.test(t.tekst));

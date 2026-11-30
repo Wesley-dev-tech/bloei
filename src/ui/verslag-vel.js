@@ -3,7 +3,7 @@
 // Geen style-attributen (de CSP in de build): alle opmaak staat in scherm-algemeen.css; de Poeder-tokens gaan via el.style.setProperty.
 import { h } from './dom.js';
 import { beeldmerk, icoontegel } from './componenten.js';
-import { MAALTIJDICOON } from './beeld.js';
+import { DRANKICOON, MAALTIJDICOON } from './beeld.js';
 import { zetPoeder } from './pdf-tokens.js';
 import { ICOON } from './iconenkaart.js';
 import { opmaakLiter } from '../kern/getal.js';
@@ -22,28 +22,35 @@ function rij({ tegel, label, wat, klasse = null }) {
   );
 }
 
-// Het drinken van één dag, de afgescheiden voetrij van de tabel: het totaal tegenover het dagdoel, "· dagdoel gehaald" en rechts een dunne balk,
-// en op een tweede regel de soorten.
-function drinkRij(dag, doel, kort = false) {
+// ---- het drinken van één dag (0.8.4): één blok onder de maaltijden, over de volle breedte van de dagtabel. Dezelfde opbouw en volgorde als in de
+// pdf (verslag-pdf.js, drinkRij):
+//  - een band "Drinken": alleen de titel. Het totaal tegenover het dagdoel en "dagdoel gehaald" staan in de dagband (verslag-model.js,
+//    bandTekst), bij één dag in de kerncijfers (BESLISSING 333);
+//  - daaronder de dranken in een rooster, gevuld van links naar rechts zoals de tegels in de app: per vak het icoon van de tegel, de naam, hoe
+//    vaak en hoeveel. Drie kolommen op een breed vel, twee op een smal vel en een telefoon, één op een kleine telefoon (de stijl beslist).
+const drankTegel = (soort) => icoontegel(DRANKICOON[soort] ?? DRANKICOON.eigen, 'delen');
+
+function drinkRij(dag) {
   const r = dag.rijen.find((q) => q.soort === 'drinken');
   const tegel = icoontegel(ICOON.drinken.naam, 'delen');
-  if (!r) return rij({ tegel, label: t('tab.drinken'), klasse: 'verslagvel__rij--drinken', wat: gedempt(STREEP) });
-  // BESLISSING 333: bij één dag staan totaal, doel en "gehaald" in de kerncijfers; in de tabel alleen de verdeling per drank (zonder balk)
-  if (kort) return rij({ tegel, label: t('tab.drinken'), klasse: 'verslagvel__rij--drinken', wat: r.soorten.length > 1 ? r.soorten.map((q) => `${q.naam} ${opmaakLiter(q.ml)}`).join(' · ') : r.soorten[0]?.naam ?? STREEP });
-  const ml = dag.drinkenMl ?? 0;
-  const gehaald = doel > 0 && ml >= doel;
-  const hoofd = doel > 0 ? t('delen.pdfVanDoel', { ml: opmaakLiter(ml), doel: opmaakLiter(doel) }) : opmaakLiter(ml);
-  const soorten = r.soorten.length > 1 ? r.soorten.map((q) => `${q.naam} ${opmaakLiter(q.ml)}`).join(' · ') : '';
-  return rij({
-    tegel,
-    label: t('tab.drinken'),
-    klasse: 'verslagvel__rij--drinken',
-    wat: [
-      h('span', { class: 'verslagvel__drinktekst' }, h('span', { class: 'verslagvel__hoofd' }, hoofd), gehaald ? ' ' : null, gehaald ? h('span', { class: 'verslagvel__gehaald' }, `· ${t('delen.pdfDoelGehaald')}`) : null),
-      h('progress', { class: 'verslagvel__balk', max: doel > 0 ? doel : 1, value: doel > 0 ? Math.min(ml, doel) : 0, 'aria-hidden': 'true' }),
-      soorten ? h('span', { class: 'verslagvel__soorten' }, soorten) : null,
-    ],
-  });
+  if (!r) return [rij({ tegel, label: t('tab.drinken'), klasse: 'verslagvel__rij--drinken', wat: gedempt(STREEP) })];
+  // De titel van het blok: alleen het icoon en "Drinken".
+  const band = h('div', { class: 'verslagvel__drinkband', role: 'row' }, h('span', { class: 'verslagvel__onderdeel', role: 'cell' }, tegel, h('span', { class: 'verslagvel__naam' }, t('tab.drinken'))));
+  const rooster = h(
+    'div',
+    { class: 'verslagvel__drankrooster', role: 'list' },
+    ...r.soorten.map((q) =>
+      h(
+        'span',
+        { class: 'verslagvel__drank', role: 'listitem' },
+        drankTegel(q.soort),
+        h('span', { class: 'verslagvel__dranknaam' }, q.naam),
+        h('span', { class: 'verslagvel__drankaantal' }, `${q.aantal ?? 1}x`),
+        h('span', { class: 'verslagvel__drankml' }, opmaakLiter(q.ml)),
+      ),
+    ),
+  );
+  return [band, rooster];
 }
 
 // Eén dag: een band met de datum en rechts het aantal maaltijden (of "Niets genoteerd"), en daaronder de tabel. Een lege dag is alleen de band.
@@ -59,7 +66,7 @@ function dag(doc, d, metBand) {
       }
     }
     if (o.notities && d.notitie) rijen.push(rij({ tegel: icoontegel(ICOON.notitie.naam, 'delen'), label: t('dag.notitieTitel'), wat: h('span', { class: 'verslagvel__notitie' }, d.notitie) }));
-    if (o.drinken) rijen.push(drinkRij(d, doc.dagdoelMl, doc.modus === 'dag'));
+    if (o.drinken) rijen.push(...drinkRij(d));
   }
   // Een dag zonder gegevens: de band en één rij "Niets genoteerd", in hetzelfde kader
   const leeg = !rijen.length;

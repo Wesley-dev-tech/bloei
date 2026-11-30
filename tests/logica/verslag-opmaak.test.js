@@ -395,8 +395,9 @@ describe('de inhoud van de pdf (BESLISSING 284 en 285)', () => {
     // de band van een dag zegt hoeveel maaltijden en hoeveel er gedronken is
     expect(tekst.filter((x) => x.startsWith('3 maaltijden · '))).toHaveLength(5);
     expect(tekst.filter((x) => x === 'Niets genoteerd')).toHaveLength(2);
-    // het drinken tegenover het dagdoel
-    expect(tekst).toEqual(expect.arrayContaining(['2,5 l van 2,5 l', '3 l van 2,5 l', '1 l van 2,5 l']));
+    // het drinken tegenover het dagdoel staat in de dagband (0.8.4), met "dagdoel gehaald" als het gehaald is
+    const banden = tekst.filter((x) => x.startsWith('3 maaltijden · '));
+    for (const stuk of [/\s2,5\sl van 2,5\sl gedronken\s·\sdagdoel gehaald$/, /\s3\sl van 2,5\sl gedronken\s·\sdagdoel gehaald$/, /\s1\sl van 2,5\sl gedronken$/]) expect(banden.some((x) => stuk.test(x)), String(stuk)).toBe(true);
     expect(tekst.filter((x) => x.endsWith('dagdoel gehaald'))).toHaveLength(3);
   });
 
@@ -453,7 +454,9 @@ describe('structuur: elk gegeven op zijn eigen plek, in vaste kolommen', () => {
     const pdf = maakPdf(await model(dag(0), dag(0)), fonts(), { meet: true });
     uitvoer('vandaag-gewoon', pdf);
     const rijen = pdf.meting.cellen.filter((c) => c.soort === 'rij' && c.kolom === 0);
-    expect(rijen.map((c) => c.tekst)).toEqual(['Ontbijt', 'Tussendoortje', 'Middagmaal', 'Vieruurtje', 'Avondmaal', 'Late snack', 'Notitie', 'Drinken']); // Drinken is de voetrij van de tabel
+    // Drinken sluit de tabel af: de band met de titel en daaronder het rooster met de dranken (0.8.4); een rij van het rooster heeft geen eigen label
+    expect(rijen.map((c) => c.tekst).filter((x) => x !== '')).toEqual(['Ontbijt', 'Tussendoortje', 'Middagmaal', 'Vieruurtje', 'Avondmaal', 'Late snack', 'Notitie', 'Drinken']);
+    expect(rijen.at(-1).tekst, 'het rooster met de dranken staat onder de band Drinken').toBe('');
     expect(new Set(rijen.map((c) => c.y.toFixed(1))).size).toBe(rijen.length);
     expect(pdf.meting.teksten.filter((x) => tweeUren.test(x.tekst))).toEqual([]);
     // een dag zonder band: de titel van de pagina is de datum
@@ -471,7 +474,9 @@ describe('structuur: elk gegeven op zijn eigen plek, in vaste kolommen', () => {
     await db.maaltijden.clear();
     await voegDrankToe(dag(0), 'water', 500);
     const drank = maakPdf(await model(dag(0), dag(0)), fonts(), { meet: true });
-    expect(drank.meting.cellen.filter((c) => c.soort === 'rij' && c.kolom === 0).map((c) => c.tekst)).toEqual(['Eten', 'Drinken']);
+    // onder de band Drinken staat het rooster met de dranken: een rij zonder eigen label (0.8.4)
+    expect(drank.meting.cellen.filter((c) => c.soort === 'rij' && c.kolom === 0).map((c) => c.tekst)).toEqual(['Eten', 'Drinken', '']);
+    expect(drank.meting.cellen.filter((c) => c.soort === 'drank').map((c) => c.tekst.replace(/\s/g, ' '))).toEqual(['Water 1x 0,5 l']);
   });
 
   test('een volle week met lange teksten gaat verder op een volgende pagina met dezelfde kop, en niets valt buiten zijn vak', async () => {
@@ -607,8 +612,8 @@ describe('de kerncijfers, het gewicht en de dagtabellen', () => {
     // Notitie staat in dezelfde kolom Wat als de andere rijen (geen lege middencel) en Drinken is de laatste rij van de dag
     expect(new Set(cellen.filter((c) => c.soort === 'rij' && c.kolom === 1).map((c) => c.x.toFixed(2))).size).toBe(1);
     expect(cellen.filter((c) => c.soort === 'rij' && c.kolom === 2)).toEqual([]);
-    // de band zegt het aantal maaltijden en het gedronken totaal
-    expect(teksten.some((x) => /^3 maaltijden · [\d,]+ l gedronken$/.test(gewoon(x.tekst).replace(/ /g, ' ')))).toBe(true);
+    // de band zegt het aantal maaltijden en het gedronken totaal tegenover het dagdoel (0.8.4), met "dagdoel gehaald" als het gehaald is
+    expect(teksten.some((x) => /^3 maaltijden · [\d,]+ l van [\d,]+ l gedronken( · dagdoel gehaald)?$/.test(gewoon(x.tekst).replace(/\s/g, ' ')))).toBe(true);
   });
 
   test('een dagtabel die over een pagina loopt, begint op de volgende pagina opnieuw met band (vervolg) en kolomkop', async () => {
@@ -632,7 +637,8 @@ describe('de kerncijfers, het gewicht en de dagtabellen', () => {
     const band = pdf.meting.cellen.find((c) => c.soort === 'dagkop' && c.tekst.startsWith('Woensdag 11') || c.tekst === 'Woensdag 11 november 2026');
     expect(alleTeksten(pdf.meting).filter((x) => x === 'Niets genoteerd')).toHaveLength(1);
     expect(band).toBeTruthy();
-    expect(pdf.meting.cellen.filter((c) => c.soort === 'kop' && c.kolom === 0)).toHaveLength(6);
+    // zes dagtabellen met een kolomkop (een dag die over twee pagina's loopt, herhaalt haar kop: die telt niet dubbel)
+    expect(new Set(pdf.meting.cellen.filter((c) => c.soort === 'kop' && c.kolom === 0).map((c) => c.tabelId)).size).toBe(6);
   });
 });
 
@@ -680,8 +686,9 @@ describe('één kleur (BESLISSING 373): lavendel, naast de tekst, het gedempte g
         }
       }
     }
-    // niet leeg: de lavendeltinten komen echt voor (tegels, dagband, balk)
-    for (const l of [k.lavendel.vol, k.lavendel.zacht, k.lavendel.donker]) expect(gezien.some((c) => dicht(c, l))).toBe(true);
+    // niet leeg: de lavendeltinten komen echt voor (tegels, dagband, band Drinken). Sinds 0.8.4 is er geen balk meer, dus het volle lavendel
+    // van de vulling hoeft niet meer voor te komen (het blijft wel toegestaan).
+    for (const l of [k.lavendel.zacht, k.lavendel.donker]) expect(gezien.some((c) => dicht(c, l))).toBe(true);
   });
 
   test('lavendel: icoon donker op zacht en tekst op zacht minstens 4,5:1; in zwart-wit blijft de balk te onderscheiden van haar spoor', () => {

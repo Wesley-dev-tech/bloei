@@ -408,6 +408,25 @@ export function toon(houder, params = {}) {
       const velHouder = h('div', { class: 'delen__velhouder' }, vel);
       const bijwerkFade = () => velHouder.classList.toggle('kan-verder', vel.scrollHeight - vel.scrollTop - vel.clientHeight > 2);
       vel.addEventListener('scroll', bijwerkFade, { passive: true });
+      // Het pijltje onderaan (getekend door de stijl, zolang het vel verder loopt) werkt ook: een tik erop schuift het vel verder.
+      const opVelPijl = (e) => {
+        if (!velHouder.classList.contains('kan-verder')) return false;
+        const r = vel.getBoundingClientRect();
+        return e.clientY >= r.bottom - 44 && e.clientY <= r.bottom + 2 && Math.abs(e.clientX - (r.left + r.width / 2)) <= 28;
+      };
+      velHouder.addEventListener(
+        'click',
+        (e) => {
+          if (!opVelPijl(e)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const rustig = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+          vel.scrollBy({ top: Math.max(20, Math.round(vel.clientHeight * 0.75)), behavior: rustig });
+        },
+        true,
+      );
+      velHouder.addEventListener('mousemove', (e) => velHouder.classList.toggle('op-pijl', opVelPijl(e)));
+      velHouder.addEventListener('mouseleave', () => velHouder.classList.remove('op-pijl'));
       if (typeof ResizeObserver === 'function') {
         const waarnemer = new ResizeObserver(bijwerkFade);
         waarnemer.observe(vel);

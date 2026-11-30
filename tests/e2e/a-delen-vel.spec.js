@@ -415,8 +415,9 @@ test('Delen: een lange tekst breekt binnen de kolom Wat en het vel toont geen wo
   expect(await vel.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(papier);
 });
 
-// BESLISSING 373: het vel heeft één accentkleur, lavendel: alle icoontegels, de dagband en de balk komen uit de lavendelfamilie, in elk thema.
-test('Delen: icoontegels, dagbanden en drinkbalken van het vel zijn lavendel, in Poeder en in Nacht', async ({ page }) => {
+// BESLISSING 373: het vel heeft één accentkleur, lavendel: alle icoontegels, de dagband en de band Drinken komen uit de lavendelfamilie, in elk thema.
+// Sinds 0.8.4 heeft Drinken geen balk meer: de band is alleen de titel, het totaal tegenover het dagdoel staat in de dagband.
+test('Delen: icoontegels, dagbanden en de banden Drinken van het vel zijn lavendel, in Poeder en in Nacht', async ({ page }) => {
   await vul(page);
   await page.goto('./#/delen');
   await page.getByRole('button', { name: 'Twee weken', exact: true }).click();
@@ -443,9 +444,8 @@ test('Delen: icoontegels, dagbanden en drinkbalken van het vel zijn lavendel, in
         donker: rgb('--c-share'),
         tegels: [...vel.querySelectorAll('.tegel')].map((t) => [stijl(t).backgroundColor, stijl(t).color]),
         banden: [...vel.querySelectorAll('.verslagvel__band')].map((b) => stijl(b).backgroundColor),
-        balken: [...vel.querySelectorAll('.verslagvel__balk')].map((b) => stijl(b).backgroundColor),
-        // de vulling van de balk is een pseudo-element dat getComputedStyle niet geeft: de regel zelf lezen
-        vulling: [...document.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.selectorText === '.verslagvel__balk::-webkit-progress-value').map((r) => r.style.getPropertyValue('background').trim()),
+        drinkbanden: [...vel.querySelectorAll('.verslagvel__drinkband')].map((b) => stijl(b).backgroundColor),
+        balken: vel.querySelectorAll('.verslagvel__balk, progress').length,
       };
     });
     expect(kleuren.tegels.length).toBeGreaterThan(10);
@@ -455,9 +455,9 @@ test('Delen: icoontegels, dagbanden en drinkbalken van het vel zijn lavendel, in
     }
     expect(kleuren.banden.length).toBeGreaterThan(5);
     for (const bg of kleuren.banden) expect(bg, thema).toBe(kleuren.zacht);
-    expect(kleuren.balken.length).toBeGreaterThan(5);
-    for (const spoor of kleuren.balken) expect(spoor, thema).toBe(kleuren.zacht);
-    expect(kleuren.vulling, thema).toEqual(['var(--c-share-licht)']);
+    expect(kleuren.drinkbanden.length).toBeGreaterThan(5);
+    for (const bg of kleuren.drinkbanden) expect(bg, thema).toBe(kleuren.zacht);
+    expect(kleuren.balken, 'geen voortgangsbalk meer in het vel').toBe(0);
   }
 });
 

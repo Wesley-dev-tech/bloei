@@ -16,7 +16,7 @@ import serifSchuinUrl from '../../node_modules/@fontsource/cormorant-garamond/fi
 import sansUrl from '../../node_modules/@fontsource/jost/files/jost-latin-400-normal.woff?url';
 import sansMediumUrl from '../../node_modules/@fontsource/jost/files/jost-latin-500-normal.woff?url';
 import { ICOON } from './iconenkaart.js';
-import { MAALTIJDICOON } from './beeld.js';
+import { DRANKICOON, MAALTIJDICOON } from './beeld.js';
 import { opmaakLiter } from '../kern/getal.js';
 
 const B = 595.28; // A4 staand
@@ -401,7 +401,8 @@ function maakRij(tk, kol, { icoon = null, label = '', regels, extra = null, tabe
       tk.cel('rij', breed ? 2 : 1, xTekst, y, wTekst, h, lijst.map((r) => r.tekst).join(' '));
       if (icoon) tk.tegel(icoon.naam, kol.x0, top + (LH - 12) / 2, 12, icoon.stijl ?? 'solid', Boolean(icoon.rond));
       if (label) tk.tekst('sansMedium', MAAT.tekst, kol.x0 + 17, basis, label, k.tekst, 0, vak(kol.x0 + 17, y, labelB, h));
-      lijst.forEach((r, i) => tk.tekst(r.font ?? 'sans', MAAT.tekst, xTekst, basis + i * LH, r.tekst, r.kleur ?? k.tekst, 0, vak(xTekst, y, wTekst, h)));
+      // stil: de regel telt mee voor de hoogte en voor de tekst van de cel, maar extra() tekent ze zelf (de getallen van een drank)
+      lijst.forEach((r, i) => !r.stil && tk.tekst(r.font ?? 'sans', MAAT.tekst, xTekst, basis + i * LH, r.tekst, r.kleur ?? k.tekst, 0, vak(xTekst, y, wTekst, h)));
       extra?.(y, h);
       if (!breed) kolomLijnen(tk, kol, y, y + h);
       if (voet && eerste) tk.lijn(kol.xr0, y, kol.xr1, k.lijnSterk, 0.9);
@@ -411,48 +412,81 @@ function maakRij(tk, kol, { icoon = null, label = '', regels, extra = null, tabe
   };
 }
 
-// Het drinken van één dag: het totaal tegenover het dagdoel, een dunne balk, en per soort als er meer dan één is.
-function drinkRij(tk, kol, dag, doel, tabel, tabelId, kort = false) {
+// ---- het drinken van één dag (0.8.4, meldingen van de eigenaar: de opsomming met puntjes had geen structuur, zeker niet met veel dranken, en
+// ook de regel met het totaal en het dagdoel moest anders)
+//
+// Eén blok onder de maaltijden, over de volle breedte van de dagtabel:
+//  - een band "Drinken": alleen de titel, zonder balk of cijfers. Het totaal tegenover het dagdoel en "dagdoel gehaald" staan in de dagband
+//    (verslag-model.js, bandTekst), bij één dag in de kerncijfers (BESLISSING 333);
+//  - daaronder de dranken in een rooster van drie kolommen, gevuld van links naar rechts zoals de tegels in de app: per vak het icoon van de
+//    tegel, de naam, hoe vaak en hoeveel. De getallen staan in elke kolom rechts onder elkaar. Vijftien dranken zijn zo vijf rijen.
+const drankIcoon = (soort) => {
+  const naam = DRANKICOON[soort] ?? DRANKICOON.eigen;
+  return naam.startsWith('eigen/') ? { naam: naam.slice(6), stijl: 'eigen' } : { naam, stijl: 'solid' };
+};
+const rechtsUit = (tk, font, grootte, x, basis, tekst, kleur, v) => tk.tekst(font, grootte, x - tk.tb(font, grootte, tekst), basis, tekst, kleur, 0, v);
+const DRANK_KOLOMMEN = 3;
+
+function drinkRij(tk, kol, dag, tabel, tabelId) {
   const k = tk.k;
+  const g = MAAT.tekst;
   const icoon = ICOON.drinken;
   const r = dag.rijen.find((q) => q.soort === 'drinken');
-  if (!r) return maakRij(tk, kol, { icoon, label: t('tab.drinken'), regels: [{ tekst: STREEP, kleur: k.gedempt }], tabel, tabelId, voet: true });
-  // BESLISSING 333: bij één dag staan totaal, doel en "gehaald" in de kerncijfers; in de tabel alleen de verdeling per drank (zonder balk)
-  if (kort) {
-    const verdeling = r.soorten.length > 1 ? r.soorten.map((q) => `${q.naam} ${opmaakLiter(q.ml)}`).join('  ·  ') : r.soorten[0]?.naam ?? STREEP;
-    return maakRij(tk, kol, { icoon, label: t('tab.drinken'), regels: tk.breek('sans', MAAT.tekst, verdeling, kol.wWat).map((tekst) => ({ tekst })), tabel, tabelId, voet: true });
-  }
-  const ml = dag.drinkenMl ?? 0;
-  const gehaald = doel > 0 && ml >= doel;
-  const hoofd = doel > 0 ? t('delen.pdfVanDoel', { ml: opmaakLiter(ml), doel: opmaakLiter(doel) }) : opmaakLiter(ml);
-  const balk = 96;
-  const hoofdB = tk.tb('sansMedium', MAAT.tekst, hoofd);
-  // Op de eerste regel staat het totaal, daarna (als het past) "· dagdoel gehaald" en rechts de balk; op de tweede regel de soorten als opsomming.
-  const soorten = r.soorten.length > 1 ? r.soorten.map((q) => `${q.naam} ${opmaakLiter(q.ml)}`).join('  ·  ') : '';
-  const gehaaldTekst = gehaald ? t('delen.pdfDoelGehaald') : '';
-  const ruimte = kol.wWat - balk - 12 - hoofdB - 12; // naast het totaal, links van de balk
-  let naast = '';
-  let tweede = soorten;
-  if (gehaaldTekst) {
-    if (tk.tb('sans', MAAT.tekst, `·  ${gehaaldTekst}`) <= ruimte) naast = `·  ${gehaaldTekst}`;
-    else tweede = [gehaaldTekst, soorten].filter(Boolean).join('  ·  ');
-  }
-  const eronder = tweede ? tk.breek('sans', MAAT.tekst, tweede, kol.wWat) : [];
-  return maakRij(tk, kol, {
-    icoon,
-    label: t('tab.drinken'),
-    regels: [{ tekst: hoofd, font: 'sansMedium' }, ...eronder.map((tekst) => ({ tekst }))],
+  if (!r) return [maakRij(tk, kol, { icoon, label: t('tab.drinken'), regels: [{ tekst: STREEP, kleur: k.gedempt }], tabel, tabelId, voet: true })];
+  const RIJ = LH + 2 * PAD;
+  const band = {
+    h: RIJ,
+    keepNext: true,
     tabel,
     tabelId,
-    voet: true,
-    extra(y) {
-      const top = y + PAD + (LH - 4.5) / 2;
-      if (naast) tk.tekst('sans', MAAT.tekst, kol.xWat + hoofdB + 10, y + PAD + regelBasis(MAAT.tekst), naast, k.tekst, 0, vak(kol.xWat + hoofdB + 10, y, ruimte + 2, LH + 2 * PAD));
-      tk.vlak(kol.x1 - balk, top, balk, 4.5, k.lavendel.zacht, false, 2.25);
-      if (doel > 0 && ml > 0) tk.vlak(kol.x1 - balk, top, Math.max(4.5, balk * Math.min(1, ml / doel)), 4.5, k.lavendel.vol, false, 2.25);
-      tk.kader(kol.x1 - balk, top, balk, 4.5, k.lijnSterk, 2.25, 0.5);
+    teken(y, ctx) {
+      const basis = y + PAD + regelBasis(g);
+      const v = vak(kol.x0, y, kol.x1 - kol.x0, RIJ);
+      tk.vlak(kol.xr0, y, kol.xr1 - kol.xr0, RIJ, k.lavendel.zacht);
+      // de band is een rij van de dagtabel, met haar label in de eerste kolom (zoals maakRij)
+      tk.cel('rij', 0, kol.x0, y, kol.xA - kol.x0, RIJ, t('tab.drinken'));
+      tk.tegel(icoon.naam, kol.x0, y + PAD + (LH - 12) / 2, 12, icoon.stijl ?? 'solid');
+      tk.tekst('sansMedium', g, kol.x0 + 17, basis, t('tab.drinken'), k.tekst, 0, v);
+      tk.lijn(kol.xr0, y, kol.xr1, k.lijnSterk, 0.9);
+      tk.lijn(kol.xr0, y + RIJ, kol.xr1, k.lijnSterk, 0.5);
+      kaderRand(tk, kol, y, RIJ, ctx);
     },
-  });
+  };
+  // Het rooster: drie even brede kolommen. In elk vak: icoon, naam, en rechts het aantal en de hoeveelheid, op een vaste plaats in de kolom.
+  const W = (kol.xr1 - kol.xr0) / DRANK_KOLOMMEN;
+  const wMl = Math.max(...r.soorten.map((q) => tk.tb('sans', g, opmaakLiter(q.ml))));
+  const wAantal = Math.max(...r.soorten.map((q) => tk.tb('sans', g, `${q.aantal ?? 1}x`)));
+  const naamB = W - 6 - 17 - 8 - wAantal - 7 - wMl - 6; // wat er voor de naam overblijft
+  const items = [band];
+  for (let i = 0; i < r.soorten.length; i += DRANK_KOLOMMEN) {
+    const vakken = r.soorten.slice(i, i + DRANK_KOLOMMEN).map((q) => ({ q, naam: tk.breek('sansMedium', g, q.naam, naamB), ic: drankIcoon(q.soort) }));
+    const h = Math.max(...vakken.map((x) => x.naam.length)) * LH + 2 * PAD;
+    items.push({
+      h,
+      tabel,
+      tabelId,
+      keepNext: i + DRANK_KOLOMMEN < r.soorten.length, // het blok Drinken blijft bij elkaar: een rooster breekt niet over twee pagina's
+      teken(y, ctx) {
+        const basis = y + PAD + regelBasis(g);
+        // een rij van het rooster is een rij van de dagtabel zonder eigen label (zoals het vervolg van een lange notitie)
+        tk.cel('rij', 0, kol.x0, y, kol.xA - kol.x0, h, '');
+        vakken.forEach(({ q, naam, ic }, c) => {
+          const links = kol.xr0 + c * W + 6;
+          const eind = kol.xr0 + (c + 1) * W - 6;
+          const v = vak(links, y, eind - links, h);
+          tk.cel('drank', c, links, y, eind - links, h, `${q.naam} ${q.aantal ?? 1}x ${opmaakLiter(q.ml)}`);
+          tk.tegel(ic.naam, links, y + PAD + (LH - 12) / 2, 12, ic.stijl);
+          naam.forEach((regel, n) => tk.tekst('sansMedium', g, links + 17, basis + n * LH, regel, k.tekst, 0, v));
+          rechtsUit(tk, 'sans', g, eind - wMl - 7, basis, `${q.aantal ?? 1}x`, k.gedempt, v);
+          rechtsUit(tk, 'sans', g, eind, basis, opmaakLiter(q.ml), k.tekst, v);
+        });
+        for (let c = 1; c < DRANK_KOLOMMEN; c += 1) tk.verticaal(kol.xr0 + c * W, y, y + h, k.lijnSterk, 0.5);
+        tk.lijn(kol.xr0, y + h, kol.xr1, k.lijnSterk, 0.35);
+        kaderRand(tk, kol, y, h, ctx);
+      },
+    });
+  }
+  return items;
 }
 
 // Eén dag: een band met de datum en de rijen eronder. Een lege dag is alleen de band.
@@ -492,7 +526,7 @@ function dagGroep(tk, doc, dag, kol, index, voor, metBand = true) {
       );
     }
     // Drinken is de afgescheiden voetrij van de tabel
-    if (o.drinken) rijen.push(drinkRij(tk, kol, dag, doc.dagdoelMl, vervolg, id, doc.modus === 'dag'));
+    if (o.drinken) rijen.push(...drinkRij(tk, kol, dag, vervolg, id));
   }
   // Een dag zonder gegevens: de band en één rij "Niets genoteerd", in hetzelfde kader
   if (!rijen.length) {

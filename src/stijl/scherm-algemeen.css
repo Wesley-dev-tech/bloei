@@ -141,6 +141,9 @@
 .delen .delen__velhouder .verslagvel { position: static; max-height: 60dvh; overflow: auto; overscroll-behavior: contain; }
 .delen .delen__velhouder .verslagvel.verslagvel--leeg { min-height: 20rem; }
 .delen .delen__velhouder.kan-verder .verslagvel { -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 64px), transparent); mask-image: linear-gradient(to bottom, black calc(100% - 64px), transparent); }
+/* Het pijltje onderaan in het midden, zolang het vel verder loopt (zelfde pijltje als .scrolhint); een tik erop schuift het vel verder (delen.js). */
+.delen .delen__velhouder.kan-verder::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M4 2l8 8 8-8' fill='none' stroke='%23857982' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center bottom 6px / 20px 10px no-repeat; }
+.delen .delen__velhouder.op-pijl { cursor: pointer; }
 .delen .verslagvel--leeg { display: flex; align-items: center; justify-content: center; text-align: center; }
 .delen .verslagvel .verslag__leeg { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); padding: 0; }
 .delen .verslagvel .verslag__leegtekst { margin: 0; font-family: var(--font-display); font-style: italic; font-size: var(--fs-h2); color: var(--c-text); }
@@ -191,9 +194,10 @@
 .verslagvel__rij--leeg > span { border-left: 0 !important; }
 .verslagvel__dag { margin-top: var(--s-4); break-inside: avoid; }
 .verslagvel__dagen > .verslagvel__dag:first-child { margin-top: 0; }
-.verslagvel__band { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); padding: 6px var(--s-2); background: var(--c-share-soft); border-bottom: 1px solid var(--vel-lijn); break-after: avoid; }
+.verslagvel__band { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--s-3); padding: 6px var(--s-2); background: var(--c-share-soft); border-bottom: 1px solid var(--vel-lijn); break-after: avoid; }
 .verslagvel__dagtitel { margin: 0; } /* BESLISSING 459: de dagkop is een label (.label) */
-.verslagvel__bandeind { flex: none; font-size: var(--fs-label); font-weight: 500; color: var(--c-text-muted); }
+/* past de samenvatting niet naast de datum, dan komt ze eronder en breekt ze op een spatie */
+.verslagvel__bandeind { flex: 0 1 auto; min-width: 0; font-size: var(--fs-label); font-weight: 500; color: var(--c-text-muted); }
 .verslagvel__rij--leeg > .verslagvel__wat--breed { grid-column: 1 / -1; }
 .verslagvel__onderdeel { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
 .verslagvel__naam { min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
@@ -203,13 +207,20 @@
 .verslagvel__notitie { white-space: pre-line; }
 .verslagvel__rij--drinken { box-shadow: inset 0 1px 0 var(--vel-lijn); }
 .verslagvel__rij--drinken .verslagvel__wat { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; column-gap: var(--s-3); align-items: start; }
-.verslagvel__soorten { grid-column: 1 / -1; }
-.verslagvel__gehaald { white-space: nowrap; }
-.verslagvel__hoofd { font-weight: 500; }
-.verslagvel__balk { appearance: none; box-sizing: border-box; width: 100%; height: 6px; margin-top: 7px; border: 1px solid var(--vel-lijn); border-radius: 3px; background: var(--c-share-soft); overflow: hidden; }
-.verslagvel__balk::-webkit-progress-bar { background: var(--c-share-soft); }
-.verslagvel__balk::-webkit-progress-value { background: var(--c-share-licht); }
-.verslagvel__balk::-moz-progress-bar { background: var(--c-share-licht); }
+/* Het drinken van een dag (0.8.4): één blok onder de maaltijden, over de volle breedte van de dagtabel.
+   De band is alleen de titel: het icoon en "Drinken". Het totaal en het dagdoel staan er niet in. */
+.verslagvel__drinkband { display: flex; align-items: center; padding: calc(4px + var(--vel-rij, 0px) / 2) var(--s-2); background: var(--c-share-soft); border-top: 1px solid var(--vel-lijn); border-bottom: 1px solid var(--vel-lijn); }
+.verslagvel__drinkband .verslagvel__onderdeel { align-items: center; }
+/* Het rooster: één kolom op een kleine telefoon, twee op een telefoon en een middelbreed vel, drie op een breed (zie verderop). Per vak: icoon, naam, aantal en
+   hoeveelheid, elk op een vaste plaats, zodat de getallen in elke kolom rechts onder elkaar staan. De lijnen zijn de randen van de vakken; de
+   buitenste vallen weg achter het kader van de dag. Een naam breekt op een spatie; alleen een woord dat echt niet past, breekt binnenin. */
+.verslagvel__drankrooster { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 -1px -1px 0; }
+.verslagvel__drank { display: grid; grid-template-columns: auto minmax(0, 1fr) 1.6em 3.1em; column-gap: 6px; align-items: start; min-width: 0; padding: calc(4px + var(--vel-rij, 0px) / 2) var(--s-2); border-right: 1px solid var(--vel-lijn); border-bottom: 1px solid var(--vel-lijn); }
+.verslagvel__drank > .tegel { grid-column: 1; }
+.verslagvel__dranknaam { grid-column: 2; min-width: 0; font-weight: 500; overflow-wrap: break-word; }
+.verslagvel__drankaantal { grid-column: 3; color: var(--c-text-muted); }
+.verslagvel__drankml { grid-column: 4; }
+.verslagvel__drankaantal, .verslagvel__drankml { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .verslagvel__geen { margin: var(--s-5) 0 0; color: var(--c-text-muted); }
 .verslagvel__voet { margin-top: calc(var(--s-6) + var(--vel-voet, 0px)); padding-top: var(--s-3); border-top: 1px solid var(--vel-lijn); font-size: var(--fs-label); color: var(--c-text-muted); }
 /* Kerncijfers per breedte van het vel: 5 in één rij vanaf 44rem, daaronder 3 + 2 (elke rij loopt tot de rechterrand: zes kolommen, drie keer twee en twee keer drie),
@@ -221,6 +232,13 @@
 }
 @container vel (min-width: 28rem) { .verslagvel__cijfers--n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .verslagvel__cijfers--n3 .verslagvel__cijfer:last-child { grid-column: auto; } }
 @container vel (min-width: 40rem) { .verslagvel__cijfers--n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Het drinken op een breed vel: de band op één regel (naam in de kolom van de maaltijden, het totaal onder de kolom Wat, dan de balk en
+   "dagdoel gehaald" rechts) en het rooster in drie kolommen, zoals in de pdf. */
+/* Het rooster van de dranken volgt de breedte van het vel: onder 17rem (een kleine telefoon) één kolom, vanaf 17rem twee, vanaf 39rem drie.
+   Tot 22rem is de letter in het rooster kleiner en zijn de kolommen voor het aantal en de hoeveelheid smal, zodat de naam plaats houdt
+   (de regel staat verderop, na de smalle kolommen zonder tegeltje). */
+@container vel (min-width: 17rem) { .verslagvel__drankrooster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container vel (min-width: 39rem) { .verslagvel__drankrooster { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @container vel (min-width: 42rem) { .verslagvel__cijfers--n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } .verslagvel__cijfers--n5 .verslagvel__cijfer, .verslagvel__cijfers--n5 .verslagvel__cijfer:nth-child(n + 4) { grid-column: auto; } }
 @media (max-width: 559px) { .verslagvel { padding: var(--s-4) var(--s-3); } }
 @container vel (max-width: 34rem) {
@@ -234,6 +252,11 @@
   .verslagvel__kolomkop, .verslagvel__rij { grid-template-columns: 6.25rem minmax(0, 1fr); }
   .verslagvel__kolomkop > span, .verslagvel__rij > span, .verslagvel__gewichtrij { padding-inline: var(--s-2); }
   .verslagvel .tegel { display: none; }
+  /* zonder tegeltje begint de naam van een drank op de rand van het vak, onder Drinken */
+  .verslagvel__drank { grid-template-columns: minmax(0, 1fr) 1.6em 3.1em; }
+  .verslagvel__dranknaam { grid-column: 1; }
+  .verslagvel__drankaantal { grid-column: 2; }
+  .verslagvel__drankml { grid-column: 3; }
   .verslagvel__rij--drinken .verslagvel__wat { grid-template-columns: minmax(0, 1fr) 3.5rem; column-gap: var(--s-2); }
   /* het gewicht: korte koppen (Vorige, Eerste), de tekst blijft in de pagina */
   .verslagvel__gewichtrij { grid-template-columns: 28% 20% 26% 26%; padding-inline: var(--s-1); font-size: 0.75rem; }
@@ -241,6 +264,9 @@
   .verslagvel__gewichtrij--kop > [data-kort] { font-size: 0; letter-spacing: 0; }
   .verslagvel__gewichtrij--kop > [data-kort]::after { content: attr(data-kort); font-size: 0.625rem; letter-spacing: 0.04em; }
 }
+/* Een telefoon: twee vakken naast elkaar met een kleinere letter. Een kleine telefoon (onder 17rem): de dranken onder elkaar, met lage regels. */
+@container vel (min-width: 17rem) and (max-width: 21.99rem) { .verslagvel__drank { grid-template-columns: minmax(0, 1fr) 1.3em 2.7em; column-gap: 4px; padding-inline: 5px; font-size: 0.75rem; } }
+@container vel (max-width: 16.99rem) { .verslagvel__drank { padding-block: 3px; } }
 /* Op een telefoon is een blok te smal voor drie in een rij: elk kerncijfer op een eigen regel, label met onderregel links en het cijfer rechts. */
 @container vel (max-width: 20.99rem) {
   .verslagvel__cijfers { grid-template-columns: minmax(0, 1fr); }
@@ -297,6 +323,7 @@
   .delen .delen__kolommen { display: block !important; }
   .delen .delen__verslag, .delen .delen__rechts { contain: none !important; }
   .delen .delen__velhouder { position: static !important; height: auto !important; }
+  .delen .delen__velhouder::after { display: none !important; }
   .delen .delen__velhouder .verslagvel { position: static; overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; }
   .delen .delen__weetjes { display: none !important; }
   .verslagvel { padding: 0; }
