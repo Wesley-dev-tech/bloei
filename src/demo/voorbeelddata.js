@@ -20,7 +20,7 @@ const WEGINGEN_KG = [71.4, 71.0, 70.9, 70.5]; // oudste eerst
 
 const SOORTEN = ['ontbijt', 'tussendoortje', 'middagmaal', 'vieruurtje', 'avondmaal', 'latesnack'];
 const STANDAARD_UUR = { ontbijt: [8, 0], tussendoortje: [10, 0], middagmaal: [12, 30], vieruurtje: [16, 0], avondmaal: [18, 30], latesnack: [21, 0] };
-const ML = { water: 800, thee: 200, koffie: 150, sap: 200, frisdrank: 330, anders: 250 };
+const ML = { water: 800, thee: 200, koffie: 150, sap: 200, frisdrank: 330, anders: 200 };
 
 // Korte gewone namen: ze passen ook op 360 px zonder af te kappen.
 const MENU = {
@@ -144,7 +144,7 @@ export function bouwDemo(nu = new Date()) {
     // ---- drinken
     let lijst;
     if (isVandaag) {
-      lijst = ['water', 'thee', 'sap', 'anders']; // 1450 ml: de kan is bijna voor de helft vol
+      lijst = ['water', 'thee', 'sap', 'anders']; // 1400 ml: de kan is bijna voor de helft vol
     } else {
       const doel = DRINK_DOEL[i];
       const kannen = doel >= 2800 ? 3 : 2;

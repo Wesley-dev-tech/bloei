@@ -137,7 +137,7 @@ test.describe('de demo blijft de demo', { tag: '@demo' }, () => {
     await vasteKlok(nieuw);
     await open(nieuw);
     await expect(nieuw.locator('.vandaag h1')).toHaveText(/^Goeie(morgen|middag|navond), Sofie$/);
-    await expect(nieuw.locator('.vandaag')).toContainText('1,45');
+    await expect(nieuw.locator('.vandaag')).toContainText('1,4');
     expect(await instelling(nieuw, 'profiel.naam')).toBe('Sofie');
   });
 
@@ -181,9 +181,9 @@ test.describe('de demo blijft de demo', { tag: '@demo' }, () => {
     await tweede.clock.runFor(2000);
     await expect.poll(() => instelling(page, 'profiel.naam')).toBe('Sofie');
     await expect(page.locator('.vandaag h1')).toHaveText(/^Goeie(morgen|middag|navond), Sofie$/);
-    await expect(page.locator('.vandaag')).toContainText('1,45');
+    await expect(page.locator('.vandaag')).toContainText('1,4');
     await expect(tweede.locator('.vandaag h1')).toHaveText(/^Goeie(morgen|middag|navond), Sofie$/);
-    await expect(tweede.locator('.vandaag')).toContainText('1,45');
+    await expect(tweede.locator('.vandaag')).toContainText('1,4');
     expect(await instelling(tweede, 'profiel.naam')).toBe('Sofie');
     // niet dubbel gevuld: een maal de dranken van de demo
     const dranken = await aantal(page, 'dranken');
@@ -217,6 +217,6 @@ test.describe('de demo blijft de demo', { tag: '@demo' }, () => {
     await Promise.all([page.waitForEvent('load', { timeout: 20000 }), page.locator('.demo-balk').getByRole('button', { name: 'Ja' }).click()]);
     await expect(page).toHaveURL(/#\/vandaag$/);
     await expect(page.locator('.vandaag h1')).toContainText('Sofie');
-    await expect(page.locator('.vandaag')).toContainText('1,45');
+    await expect(page.locator('.vandaag')).toContainText('1,4');
   });
 });

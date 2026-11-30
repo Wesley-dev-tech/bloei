@@ -58,7 +58,7 @@ async function drankToevoegen(page) {
 // ============================================================ de demo
 test.describe('demo', { tag: '@demo' }, () => {
   test.use({ storageState: LEEG });
-  // De voorbeeldgegevens worden rond "nu" gezaaid (3 van 6, 1,45 l): een vaste dag en een vast uur (BESLISSING 408).
+  // De voorbeeldgegevens worden rond "nu" gezaaid (3 van 6, 1,4 l): een vaste dag en een vast uur (BESLISSING 408).
   test.beforeEach(async ({ page }) => {
     await vasteKlok(page);
   });
@@ -70,7 +70,7 @@ test.describe('demo', { tag: '@demo' }, () => {
     await open(page);
     await expect(page.locator('.vandaag h1')).toHaveText(/^Goeie(morgen|middag|navond), Sofie$/);
     await expect(page.locator('.vandaag')).toContainText('3 van 6');
-    await expect(page.locator('.vandaag')).toContainText('1,45');
+    await expect(page.locator('.vandaag')).toContainText('1,4');
     await expect(page.locator('.vandaag')).toContainText('1 van 3');
     await expect(page.locator('.leeg')).toHaveCount(0);
     for (const pad of TABBLADEN) {
@@ -120,7 +120,7 @@ test.describe('demo', { tag: '@demo' }, () => {
     await page.getByRole('button', { name: /Opnieuw beginnen/ }).click();
     await page.getByRole('button', { name: 'Ja' }).click();
     await page.waitForURL(/#\/vandaag$/);
-    await expect(page.locator('.vandaag')).toContainText('1,45');
+    await expect(page.locator('.vandaag')).toContainText('1,4');
     await expect(page.locator('.vandaag')).toContainText('3 van 6');
     await expect(page.locator('.vandaag h1')).toContainText('Sofie');
     await expect(page.getByText('Eigen vieruurtje van de test')).toHaveCount(0);

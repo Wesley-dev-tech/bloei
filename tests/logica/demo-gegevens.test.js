@@ -73,7 +73,7 @@ describe('de rijen', () => {
     for (const m of r.maaltijden.filter((x) => x.datum !== DAG && x.soort === 'avondmaal')) expect(m.tijd >= '18:00' && m.tijd <= '19:30').toBe(true);
   });
 
-  test('drinken: de zes soorten komen voor, dagen rond, boven en onder het doel, vandaag 1450 ml', () => {
+  test('drinken: de zes soorten komen voor, dagen rond, boven en onder het doel, vandaag 1400 ml', () => {
     const ml = new Map();
     for (const d of r.dranken) {
       expect(DRANKSOORTEN).toContain(d.soort);
@@ -81,7 +81,7 @@ describe('de rijen', () => {
       ml.set(d.datum, (ml.get(d.datum) ?? 0) + d.ml);
     }
     expect(new Set(r.dranken.map((d) => d.soort)).size).toBeGreaterThanOrEqual(5);
-    expect(ml.get(DAG)).toBe(1450);
+    expect(ml.get(DAG)).toBe(1400); // kan 800, thee 200, sap 200 en een glas water van 200 (0.8.1: het glas telt 200 ml, zoals in de app)
     const eerder = r.dagen.slice(0, 27).map((d) => ml.get(d.datum) ?? 0);
     expect(eerder.filter((x) => x >= DOEL_ML).length).toBeGreaterThanOrEqual(15);
     expect(eerder.filter((x) => x < DOEL_ML).length).toBeGreaterThanOrEqual(4);

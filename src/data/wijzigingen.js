@@ -8,6 +8,14 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.8.1',
+    datum: '2026-11-30',
+    tijd: '07:59',
+    punten: [
+      { begrip: 'uitleg', tekst: 'De uitleg bij Meer dranken is korter verwoord.' },
+    ],
+  },
+  {
     versie: '0.8.0',
     datum: '2026-11-30',
     tijd: '07:53',
