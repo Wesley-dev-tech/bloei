@@ -211,6 +211,40 @@
   .mk__tekens .kalender__spuit.mk__spuit .icoon { width: 12px; height: 12px; }
 }
 
+/* 0.8.5: in de kleine vakjes (telefoon) liep het spuitje van vandaag tegen het rondje van vandaag, tegen het bolletje en tegen de rand van de gekozen dag.
+   Het rondje (26 px) is groter dan het nummer (20 px) en de gekozen rand neemt 2 px aan elke kant; in een vakje van 44 tot 63 px was er geen plaats voor alles.
+   Nu blijft er overal lucht: het rondje (24 px, onder 52 px 22 px) staat 4 px vrij van de gekozen rand (BESLISSING 295), minstens 2 px boven de tekens
+   (vanaf 46 px 4 px), het bolletje staat 3 px naast het spuitje en de tekens 2 tot 3 px boven de gekozen rand. Het icoon past binnen zijn pilletje
+   (voordien was het even hoog als het pilletje zelf). */
+@container vak (max-width: 63.98px) {
+  .mk__dag { padding: 8px 2px 5px; }
+  .mk__tekens { gap: 3px; min-height: 14px; }
+  .mk__plek { height: 14px; }
+  .mk__plek--bol { width: 10px; }
+  .mk__plek--spuit { width: 24px; }
+  .mk__klaar { width: 10px; height: 10px; }
+  .mk__tekens .kalender__spuit.mk__spuit { width: 24px; height: 14px; }
+  .mk__tekens .kalender__spuit.mk__spuit .icoon { width: 11px; height: 11px; }
+  .mk .mk__cel .mk__dag.is-vandaag .mk__nr::before { width: 24px; height: 24px; } /* één klasse meer: de regel van het rondje staat verder in dit bestand */
+}
+@container vak (max-width: 51.98px) {
+  .mk__dag { padding: 7px 2px 4px; }
+  .mk__tekens { gap: 3px; min-height: 10px; }
+  .mk__plek { height: 10px; }
+  .mk__plek--bol { width: 8px; }
+  .mk__plek--spuit { width: 18px; }
+  .mk__klaar { width: 8px; height: 8px; }
+  .mk__tekens .kalender__spuit.mk__spuit { width: 18px; height: 10px; }
+  .mk__tekens .kalender__spuit.mk__spuit .icoon { width: 9px; height: 9px; }
+  .mk .mk__cel .mk__dag.is-vandaag .mk__nr::before { width: 22px; height: 22px; }
+}
+/* Een telefoon van 320 tot 340 px: het vakje is maar 35 tot 39 px breed, het groepje wordt iets smaller zodat het niet tegen de zijranden komt */
+@container vak (max-width: 39.98px) {
+  .mk__tekens { gap: 2px; }
+  .mk__plek--spuit { width: 16px; }
+  .mk__tekens .kalender__spuit.mk__spuit { width: 16px; }
+}
+
 /* BESLISSING 292: vandaag in de maand is hetzelfde paarse rondje als op Vandaag (26 px, --knop-bg / --knop-fg). Het rondje is een laag achter het cijfer:
    het cijfer behoudt zijn eigen maat en regelhoogte, dus er verspringt niets. */
 .mk .mk__dag.is-vandaag .mk__nr { position: relative; isolation: isolate; background: transparent; color: var(--knop-fg); font-size: 0.8125rem; font-weight: 600; }

@@ -739,11 +739,18 @@ for (const breedte of [1690, 1280, 390]) {
       const x = nr.left + nr.width / 2;
       const y = nr.top + nr.height / 2;
       const rand = dag.classList.contains('is-gekozen') ? 2 : 1;
-      return { links: x - 13 - c.left - rand, boven: y - 13 - c.top - rand, rechts: c.right - rand - (x + 13), onder: c.bottom - rand - (y + 13), gekozen: dag.classList.contains('is-gekozen') };
+      const r = parseFloat(getComputedStyle(dag.querySelector('.mk__nr'), '::before').width) / 2; // 0.8.5: in kleine vakjes is het rondje 24 of 22 px
+      const tekens = [...dag.querySelectorAll('.mk__klaar, .mk__spuit')].map((e) => e.getBoundingClientRect());
+      const tekenTop = tekens.length ? Math.min(...tekens.map((e) => e.top)) : null;
+      const tekenOnder = tekens.length ? Math.max(...tekens.map((e) => e.bottom)) : null;
+      return { links: x - r - c.left - rand, boven: y - r - c.top - rand, rechts: c.right - rand - (x + r), onder: c.bottom - rand - (y + r), gekozen: dag.classList.contains('is-gekozen'), rondjeTekens: tekenTop === null ? null : tekenTop - (y + r), tekensRand: tekenOnder === null ? null : c.bottom - rand - tekenOnder };
     });
     const tekst = JSON.stringify(m);
     expect(m.gekozen, tekst).toBe(true);
     for (const k of ['links', 'boven', 'rechts', 'onder']) expect(m[k], `${k}: ${tekst}`).toBeGreaterThanOrEqual(4);
+    // 0.8.5: het spuitje en het bolletje van vandaag lopen niet tegen het rondje of tegen de gekozen rand
+    if (m.rondjeTekens !== null) expect(m.rondjeTekens, `rondje en tekens: ${tekst}`).toBeGreaterThanOrEqual(2);
+    if (m.tekensRand !== null) expect(m.tekensRand, `tekens en gekozen rand: ${tekst}`).toBeGreaterThanOrEqual(2);
   });
 }
 
