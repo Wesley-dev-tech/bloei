@@ -64,14 +64,17 @@ export const KWARTIEREN = 16; // de komende vier uur per kwartier: daarmee weet 
 //   per uur      hetzelfde, voor de komende 168 uur;
 //   per kwartier alleen de weercode, voor de komende vier uur (0.7.9): zo weet de kaart op het kwartier wanneer er neerslag begint.
 //                kwartieren: false laat dat deel weg (het vangnet van data/weer.js als de dienst die vraag niet aanneemt);
+//   per uur ook  (0.8.3) de kans op neerslag, de hoeveelheid en de sneeuw: de voorspelling per uur, voor de vakken Regen en Neerslag.
+//                neerslagPerUur: false laat ook dat weg; samen met kwartieren: false is het precies de vraag van 0.7.8 (het vangnet);
 //   per dag      vijftien dagen vanaf vandaag: het weerbeeld, de laagste en de hoogste temperatuur, de kans op neerslag en hoeveel er
 //                verwacht wordt, de sterkste windstoot, zonsopgang en zonsondergang en de uv-index (daarvoor wil de dienst een tijdzone:
 //                'auto' is die van de plaats).
 const NU = 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day';
-export function weerAdres(breedte, lengte, { kwartieren = true } = {}) {
+const UUR = NU + ',precipitation_probability,precipitation,snowfall';
+export function weerAdres(breedte, lengte, { kwartieren = true, neerslagPerUur = true } = {}) {
   if (!geldigePlek(breedte, lengte)) return null;
   const dag = 'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max,precipitation_sum,snowfall_sum,wind_gusts_10m_max,sunrise,sunset,uv_index_max';
-  return `${WEER_ORIGIN}/v1/forecast?latitude=${graad(breedte)}&longitude=${graad(lengte)}&current=${NU}&hourly=${NU}&forecast_hours=${BEWAARUREN}${kwartieren ? `&minutely_15=weather_code&forecast_minutely_15=${KWARTIEREN}` : ''}&daily=${dag}&forecast_days=${BEWAARDAGEN}&timezone=auto`;
+  return `${WEER_ORIGIN}/v1/forecast?latitude=${graad(breedte)}&longitude=${graad(lengte)}&current=${NU}&hourly=${neerslagPerUur ? UUR : NU}&forecast_hours=${BEWAARUREN}${kwartieren ? `&minutely_15=weather_code&forecast_minutely_15=${KWARTIEREN}` : ''}&daily=${dag}&forecast_days=${BEWAARDAGEN}&timezone=auto`;
 }
 
 const getal = (w, laag, hoog) => (typeof w === 'number' && Number.isFinite(w) && w >= laag && w <= hoog ? w : null);
@@ -124,7 +127,9 @@ export function leesAntwoord(json) {
   const u = json.hourly && typeof json.hourly === 'object' ? json.hourly : {};
   const uren = (Array.isArray(u.time) ? u.time : [])
     .slice(0, BEWAARUREN)
-    .map((t, i) => (typeof t === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:00$/.test(t) ? { uur: t, ...ogenblik(u, i) } : null))
+    // Per uur ook de voorspelde neerslag (0.8.3): kans in procent, mm en cm sneeuw. De dienst geeft die voor het uur dat op dit tijdstip
+    // afloopt (het cijfer bij 11:00 gaat over 10:00 tot 11:00), zie neerslagDitUur.
+    .map((t, i) => (typeof t === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:00$/.test(t) ? { uur: t, ...ogenblik(u, i), kans: heel(op(u.precipitation_probability, i), 0, 100), mm: tiende(op(u.precipitation, i), 500), sneeuw: tiende(op(u.snowfall, i), 300) } : null))
     .filter((x) => x && x.code != null);
   const k = json.minutely_15 && typeof json.minutely_15 === 'object' ? json.minutely_15 : {};
   const kwartieren = (Array.isArray(k.time) ? k.time : [])
@@ -152,7 +157,9 @@ export function weerVoorNu(weer, nu = new Date()) {
   const { uur: _uur, ...vanNu } = ditUur;
   // De uren en kwartieren die nog komen gaan mee: daarmee weet de kaart welke neerslag er volgt en wanneer (volgendeNeerslag).
   const vanaf = weer.uren.indexOf(ditUur);
-  return { ...vanNu, ...vanVandaag, dagen, uren: weer.uren.slice(vanaf, vanaf + 48), kwartieren: Array.isArray(weer.kwartieren) ? weer.kwartieren : [] };
+  // Bovenaan blijven kans, mm en sneeuw die van de dag (vanVandaag); die van het uur staan in de uren zelf (neerslagDitUur).
+  const { kans: _kans, mm: _mm, sneeuw: _sneeuw, ...ogenblikNu } = vanNu;
+  return { ...ogenblikNu, ...vanVandaag, dagen, uren: weer.uren.slice(vanaf, vanaf + 48), kwartieren: Array.isArray(weer.kwartieren) ? weer.kwartieren : [] };
 }
 
 // ---- Vooruit kijken (zoals de weer-app van Apple): een vak toont nooit iets wat al voorbij is ----
@@ -203,12 +210,25 @@ export function verwachtingTekst(v, nu = new Date()) {
   return { sleutel: v.om.slice(0, 10) === dagSleutel(nu) ? 'om' : 'omMorgen', naam: v.naam, uur: v.om.slice(11, 16) };
 }
 
-// De vakken van de kaart die vooruit kijken: { zonOp, zonOnder, uv, verwachting }.
+// De voorspelde neerslag van het lopende uur (eigenaar 30 november 2026): { kans, mm, sneeuw }, of null zonder cijfers van de dienst.
+// De dienst geeft per uur "de kans en de hoeveelheid van het voorbije uur": het cijfer bij 11:00 gaat over 10:00 tot 11:00. Om 10:20
+// is dat dus het cijfer bij 11:00. Klokslag 11:00 hoort al bij het volgende uur. Er wordt niets opgeteld of afgeteld: het is het
+// cijfer van de dienst zelf, en het verspringt elk uur.
+export function neerslagDitUur(weer, nu = new Date()) {
+  const eind = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate(), nu.getHours() + 1);
+  const sleutel = `${dagSleutel(eind)}T${p2(eind.getHours())}:00`;
+  const u = (Array.isArray(weer?.uren) ? weer.uren : []).find((x) => x?.uur === sleutel);
+  if (!u || (!Number.isFinite(u.kans) && !Number.isFinite(u.mm))) return null;
+  return { kans: Number.isFinite(u.kans) ? u.kans : null, mm: Number.isFinite(u.mm) ? u.mm : null, sneeuw: Number.isFinite(u.sneeuw) ? u.sneeuw : null };
+}
+
+// De vakken van de kaart die met de klok meegaan: { zonOp, zonOnder, uv, verwachting, kans, mm, sneeuw, perUur }.
 //   zonOp, zonOnder   de eerstvolgende (volgendeZon): zodra die van vandaag bereikt is, die van morgen
 //   uv                de uv-index van vandaag; is de zon onder, dan die van morgen
 //   verwachting       welke neerslag er volgt en wanneer (volgendeNeerslag)
-// De kans op neerslag en de hoeveelheid horen hier niet bij: dat blijft de voorspelling van de dienst voor vandaag (weer.kans, weer.mm,
-// weer.sneeuw), de hele dag hetzelfde cijfer. Er wordt niet afgeteld wat er al gevallen is (eigenaar 29 november 2026).
+//   kans, mm, sneeuw  de voorspelling van het lopende uur (neerslagDitUur); perUur: true. Gaf de dienst geen cijfers per uur (het
+//                     vangnet, een bewaard weerbericht van voor 0.8.3), dan de voorspelling van de dag; perUur: false.
+// Er wordt nooit afgeteld wat er al gevallen is (eigenaar 29 november 2026).
 export function vooruit(weer, nu = new Date()) {
   if (!weer) return null;
   const vandaag = dagSleutel(nu);
@@ -216,7 +236,9 @@ export function vooruit(weer, nu = new Date()) {
   const d = dagen.findIndex((x) => x?.datum === vandaag);
   const onder = d >= 0 && dagen[d].zonOnder ? `${vandaag}T${dagen[d].zonOnder}` : null;
   const uv = onder && minuutSleutel(nu) >= onder ? (dagen[d + 1]?.uv ?? weer.uv ?? null) : (weer.uv ?? null);
-  return { zonOp: volgendeZon(weer, 'zonOp', nu), zonOnder: volgendeZon(weer, 'zonOnder', nu), uv, verwachting: volgendeNeerslag(weer, nu) };
+  const uur = neerslagDitUur(weer, nu);
+  const neerslag = uur ? { ...uur, perUur: true } : { kans: weer.kans ?? null, mm: weer.mm ?? null, sneeuw: weer.sneeuw ?? null, perUur: false };
+  return { zonOp: volgendeZon(weer, 'zonOp', nu), zonOnder: volgendeZon(weer, 'zonOnder', nu), uv, verwachting: volgendeNeerslag(weer, nu), ...neerslag };
 }
 
 // De windkracht op de schaal van Beaufort (0 tot 12) bij een windsnelheid in km per uur, of null.
@@ -389,6 +411,10 @@ export function voorbeeldWeer(datumSleutel) {
         uur: `${dagen[i].datum}T${String(u).padStart(2, '0')}:00`,
         code: natUur ? bron.code : nat(w.code) ? 3 : w.code,
         temp: w.temp, gevoel: w.temp - 2, vocht: Math.min(95, 60 + Math.round(w.kans / 3)), wind: 12, richting: 225, stoot: null, dag: u * 60 >= op + i && u * 60 < onder - i,
+        // de voorspelling van dit uur (0.8.3): in een nat uur de kans van die dag en een deel van wat er valt, anders bijna niets
+        kans: natUur ? bron.kans : Math.min(w.kans, 10),
+        mm: natUur ? Math.max(0.1, Math.round((bron.mm / (i === 0 && valt ? 12 : 5)) * 10) / 10) : 0,
+        sneeuw: natUur && bron.sneeuw ? Math.max(0.1, Math.round((bron.sneeuw / (i === 0 && valt ? 12 : 5)) * 10) / 10) : 0,
       });
     }
   }

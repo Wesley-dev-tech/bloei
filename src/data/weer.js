@@ -181,9 +181,9 @@ async function haalWeer(breedte, lengte) {
   const vraag = { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' };
   if (typeof AbortSignal?.timeout === 'function') vraag.signal = AbortSignal.timeout(8000);
   let antwoord = await fetch(weerAdres(breedte, lengte), vraag);
-  // Vangnet (0.7.9): neemt de dienst de vraag met kwartieren niet aan, dan dezelfde vraag zonder. Het weer staat er altijd; alleen de
-  // neerslag naast "Voelt als" rekent dan per uur in plaats van per kwartier.
-  if (!antwoord.ok) antwoord = await fetch(weerAdres(breedte, lengte, { kwartieren: false }), vraag);
+  // Vangnet (0.7.9, 0.8.3): neemt de dienst de vraag met kwartieren en met de neerslag per uur niet aan, dan de vraag van 0.7.8. Het
+  // weer staat er altijd; de neerslag naast "Voelt als" rekent dan per uur, en Regen en Neerslag tonen de voorspelling van de dag.
+  if (!antwoord.ok) antwoord = await fetch(weerAdres(breedte, lengte, { kwartieren: false, neerslagPerUur: false }), vraag);
   if (!antwoord.ok) return null;
   return leesAntwoord(await antwoord.json());
 }

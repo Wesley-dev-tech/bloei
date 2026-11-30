@@ -25,6 +25,7 @@ import {
   WEER_EXTREEM,
   isHittegolf,
   KWARTIEREN,
+  neerslagDitUur,
   verwachtingTekst,
   volgendeNeerslag,
   volgendeZon,
@@ -105,7 +106,8 @@ describe('wat er naar de weerdienst gaat', () => {
     expect(BEWAARDAGEN).toBe(15); // vandaag en de zeven dagen erna, ook met een weerbericht van een week oud (0.6.4)
     expect(url.searchParams.get('forecast_hours')).toBe(String(BEWAARUREN));
     expect(BEWAARUREN).toBe(168);
-    expect(url.searchParams.get('hourly')).toBe(url.searchParams.get('current'));
+    // 0.8.3: per uur hetzelfde als voor nu, met de voorspelde neerslag erbij (kans, hoeveelheid, sneeuw).
+    expect(url.searchParams.get('hourly')).toBe(url.searchParams.get('current') + ',precipitation_probability,precipitation,snowfall');
     expect(url.searchParams.get('timezone')).toBe('auto');
     expect(url.searchParams.get('current').split(',')).toEqual(['temperature_2m', 'apparent_temperature', 'relative_humidity_2m', 'weather_code', 'wind_speed_10m', 'wind_direction_10m', 'wind_gusts_10m', 'is_day']);
     // Hoe het minimum en het maximum aanvoelen, staat niet op de kaart en wordt dus niet gevraagd.
@@ -177,7 +179,8 @@ describe('het bewaarde weerbericht, voor nu', () => {
   test('het antwoord houdt vijftien dagen en 168 uren bij', () => {
     expect(weer.dagen).toHaveLength(15);
     expect(weer.uren).toHaveLength(168);
-    expect(weer.uren[0]).toEqual({ uur: '2026-11-25T20:00', code: 61, temp: 10, gevoel: 8, vocht: 80, wind: 12, richting: 225, stoot: null, dag: false });
+    // kans, mm en sneeuw per uur (0.8.3): dit antwoord heeft ze niet, dus null.
+    expect(weer.uren[0]).toEqual({ uur: '2026-11-25T20:00', code: 61, temp: 10, gevoel: 8, vocht: 80, wind: 12, richting: 225, stoot: null, dag: false, kans: null, mm: null, sneeuw: null });
   });
 
   test('hetzelfde uur: het weer van dat uur, van vandaag en van de zeven dagen erna (0.6.4)', () => {
@@ -260,11 +263,59 @@ describe('vooruit kijken', () => {
     expect(vooruit(null)).toBe(null);
   });
 
-  test('de kans op neerslag en de hoeveelheid tellen niet af: vooruit verandert ze niet', () => {
-    for (const [u, m] of [[7, 45], [10, 0], [12, 30], [17, 0]]) {
-      const v = vooruit(weerOm(om(u, m)), om(u, m));
-      expect(Object.keys(v).sort()).toEqual(['uv', 'verwachting', 'zonOnder', 'zonOp']);
-    }
+  // 0.8.3 (eigenaar 30 november 2026): Regen en Neerslag tonen de voorspelling van het lopende uur. De dienst geeft per uur de kans en
+  // de hoeveelheid "van het voorbije uur": het cijfer bij 11:00 gaat over 10:00 tot 11:00.
+  test('de kans op neerslag en de hoeveelheid: de voorspelling van het lopende uur, die elk uur verspringt', () => {
+    const weer = weerOm(om(9, 0));
+    // Wat de dienst gaf: 09-10 uur 70% en 1,2 mm, 10-11 uur 85% en 1,6 mm, 11-12 uur 40% en 0,3 mm, daarna droog.
+    const perUur = { '2026-11-29T10:00': [70, 1.2, 0], '2026-11-29T11:00': [85, 1.6, 0], '2026-11-29T12:00': [40, 0.3, 0] };
+    for (const x of weer.uren) [x.kans, x.mm, x.sneeuw] = perUur[x.uur] ?? [5, 0, 0];
+    expect(neerslagDitUur(weer, om(9, 0))).toEqual({ kans: 70, mm: 1.2, sneeuw: 0 });
+    expect(neerslagDitUur(weer, om(9, 59))).toEqual({ kans: 70, mm: 1.2, sneeuw: 0 }); // het hele uur hetzelfde cijfer: er wordt niet afgeteld
+    expect(neerslagDitUur(weer, om(10, 0))).toEqual({ kans: 85, mm: 1.6, sneeuw: 0 }); // klokslag 10 uur: het volgende uur
+    expect(neerslagDitUur(weer, om(10, 20))).toEqual({ kans: 85, mm: 1.6, sneeuw: 0 });
+    expect(neerslagDitUur(weer, om(11, 30))).toEqual({ kans: 40, mm: 0.3, sneeuw: 0 });
+    expect(neerslagDitUur(weer, om(12, 0))).toEqual({ kans: 5, mm: 0, sneeuw: 0 });
+    // De kaart krijgt die cijfers via vooruit; de voorspelling van de dag (85% en 4,1 mm) blijft bovenaan in het weer staan.
+    expect(vooruit(weer, om(10, 20))).toMatchObject({ kans: 85, mm: 1.6, sneeuw: 0, perUur: true });
+    expect(vooruit(weer, om(12, 0))).toMatchObject({ kans: 5, mm: 0, sneeuw: 0, perUur: true });
+    expect(weer.kans).toBe(85);
+    expect(weer.mm).toBe(4.1);
+    // Over middernacht heen: om 23:30 is het lopende uur dat van 23 tot 0 uur, het cijfer bij 00:00 van de volgende dag.
+    const nacht = weerOm(om(23, 30));
+    for (const x of nacht.uren) [x.kans, x.mm, x.sneeuw] = x.uur === '2026-11-30T00:00' ? [60, 0.8, 0.4] : [5, 0, 0];
+    expect(neerslagDitUur(nacht, om(23, 30))).toEqual({ kans: 60, mm: 0.8, sneeuw: 0.4 });
+  });
+
+  test('zonder cijfers per uur (het vangnet, een ouder bewaard weerbericht): de voorspelling van de dag', () => {
+    const weer = weerOm(om(10, 20)); // uren zonder kans en mm
+    expect(neerslagDitUur(weer, om(10, 20))).toBe(null);
+    expect(vooruit(weer, om(10, 20))).toMatchObject({ kans: 85, mm: 4.1, sneeuw: 0, perUur: false });
+    for (const leeg of [null, {}, { uren: [] }]) expect(neerslagDitUur(leeg, om(10, 20))).toBe(null);
+    expect(Object.keys(vooruit(weer, om(10, 20))).sort()).toEqual(['kans', 'mm', 'perUur', 'sneeuw', 'uv', 'verwachting', 'zonOnder', 'zonOp']);
+    for (const sleutel of ['labelKansRegenUur', 'labelKansSneeuwUur', 'labelVerwachtRegenUur', 'labelVerwachtSneeuwUur', 'labelKansRegen', 'labelKansSneeuw', 'labelVerwachtRegen', 'labelVerwachtSneeuw']) expect(typeof TEKSTEN.weer[sleutel], sleutel).toBe('string');
+  });
+
+  test('het antwoord van de dienst: de neerslag per uur wordt gelezen, en het bewaarde weerbericht houdt de dag bovenaan', () => {
+    const rij = (lengte, f) => Array.from({ length: lengte }, (_, i) => f(i));
+    const start = om(20, 0);
+    const antwoord = {
+      current: { temperature_2m: 6, weather_code: 61, is_day: 0 },
+      hourly: { time: rij(168, (i) => uur(new Date(start.getTime() + i * 3600000))), temperature_2m: rij(168, () => 6), weather_code: rij(168, () => 61), precipitation_probability: rij(168, (i) => [90, 75.4, 30][i] ?? 0), precipitation: rij(168, (i) => [2, 1.44, 0.2][i] ?? 0), snowfall: rij(168, (i) => (i === 1 ? 0.35 : 0)) },
+      daily: { time: rij(15, dag), weather_code: rij(15, () => 61), temperature_2m_min: rij(15, () => 3), temperature_2m_max: rij(15, () => 8), precipitation_probability_max: rij(15, () => 95), precipitation_sum: rij(15, () => 9.9), snowfall_sum: rij(15, () => 0) },
+    };
+    const weer = leesAntwoord(antwoord);
+    expect(weer.uren[1]).toMatchObject({ uur: '2026-11-29T21:00', kans: 75, mm: 1.4, sneeuw: 0.4 });
+    expect(vooruit(weer, om(20, 10))).toMatchObject({ kans: 75, mm: 1.4, sneeuw: 0.4, perUur: true });
+    // Onzin van de dienst (een kans boven 100, een negatieve hoeveelheid) wordt null; dan telt de dag.
+    const fout = leesAntwoord({ ...antwoord, hourly: { ...antwoord.hourly, precipitation_probability: rij(168, () => 140), precipitation: rij(168, () => -1) } });
+    expect(fout.uren[1]).toMatchObject({ kans: null, mm: null });
+    expect(vooruit(fout, om(20, 10))).toMatchObject({ kans: 95, mm: 9.9, perUur: false });
+    // Een uur later uit de bewaring: bovenaan blijven kans en mm die van de dag, het lopende uur komt uit de uren.
+    const later = weerVoorNu(weer, om(21, 5));
+    expect(later.kans).toBe(95);
+    expect(later.mm).toBe(9.9);
+    expect(vooruit(later, om(21, 5))).toMatchObject({ kans: 30, mm: 0.2, perUur: true });
   });
 
   test('de neerslag die volgt: de naam van het weerbeeld en wanneer, op het kwartier', () => {
@@ -358,11 +409,12 @@ describe('vooruit kijken', () => {
     expect(volgendeNeerslag(later, om(21, 5))).toEqual({ naam: 'lichteRegen', om: '2026-11-29T21:30', minuten: 25 });
   });
 
-  test('het vangnet: zonder kwartieren is het adres precies de vraag van voor 0.7.9', () => {
-    const url = new URL(weerAdres(51.16, 5.18, { kwartieren: false }));
+  test('het vangnet: zonder kwartieren en zonder neerslag per uur is het adres precies de vraag van 0.7.8', () => {
+    const url = new URL(weerAdres(51.16, 5.18, { kwartieren: false, neerslagPerUur: false }));
     expect([...url.searchParams.keys()].sort()).toEqual(['current', 'daily', 'forecast_days', 'forecast_hours', 'hourly', 'latitude', 'longitude', 'timezone']);
     const bron = readFileSync('src/data/weer.js', 'utf8');
-    expect(bron).toMatch(/if \(!antwoord\.ok\) antwoord = await fetch\(weerAdres\(breedte, lengte, \{ kwartieren: false \}\), vraag\);/);
+    expect(url.searchParams.get('hourly')).toBe(url.searchParams.get('current'));
+    expect(bron).toMatch(/if \(!antwoord\.ok\) antwoord = await fetch\(weerAdres\(breedte, lengte, \{ kwartieren: false, neerslagPerUur: false \}\), vraag\);/);
   });
 });
 
@@ -439,9 +491,12 @@ describe('de demo', () => {
       // 0.7.9: de demo kijkt ook vooruit. Elke dag heeft zon op en zon onder, en er zijn uren voor drie dagen.
       for (const dag of weer.dagen) expect(dag.zonOp + ' ' + dag.zonOnder, sleutel).toMatch(/^\d\d:\d\d \d\d:\d\d$/);
       expect(weer.uren, sleutel).toHaveLength(72);
+      // 0.8.3: ook de demo heeft de neerslag per uur, zodat ze doet wat de echte app doet.
+      for (const x of weer.uren) expect(Number.isFinite(x.kans) && Number.isFinite(x.mm) && Number.isFinite(x.sneeuw), sleutel + ' ' + x.uur).toBe(true);
       const middag = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0);
       // De verwachting naast "Voelt als": een weerbeeld met neerslag dat de kaart kent, of niets als er 24 uur geen neerslag komt.
       const v = vooruit(weer, middag);
+      expect(v.perUur, sleutel).toBe(true);
       if (v.verwachting) {
         expect(WEERNAMEN, sleutel).toContain(v.verwachting.naam);
         expect(verwachtingTekst(v.verwachting, middag).sleutel, sleutel).toMatch(/^(overMin|overUur|om|omMorgen)$/);

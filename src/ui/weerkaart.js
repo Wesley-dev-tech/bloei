@@ -77,9 +77,12 @@ export function weerregel(stand, { naar } = {}) {
     const w = s.fase === 'klaar' && weerBeeld(s.weer) ? s.weer : null;
     const beeld = w ? weerBeeld(w) : null; // dezelfde naam als op de kaart: wat de weerdienst meldt (de weercode), geen eigen regels
     const naam = beeld ? t('weer.' + beeld.naam) : null;
-    const sneeuw = !!w && Number.isFinite(w.sneeuw) && w.sneeuw > 0;
-    const hoeveelheid = w ? (sneeuw ? w.sneeuw : w.mm) : null;
+    // De kans op neerslag en de hoeveelheid: de voorspelling van het lopende uur (logica/weer.js, vooruit), dezelfde cijfers als in de kaart.
+    const v = w ? vooruit(w, new Date()) : null;
+    const sneeuw = !!v && Number.isFinite(v.sneeuw) && v.sneeuw > 0;
+    const hoeveelheid = v ? (sneeuw ? v.sneeuw : v.mm) : null;
     const heeftHoeveel = Number.isFinite(hoeveelheid);
+    const uurOfDag = v?.perUur ? 'Uur' : '';
     const wa = w ? (s.waarschuwing ?? null) : null;
     el.dataset.fase = w ? 'klaar' : 'laden';
     zetData(pil, 'niveau', wa?.niveau);
@@ -91,8 +94,8 @@ export function weerregel(stand, { naar } = {}) {
             waarschuwingZin(wa),
             t('weer.label', { naam, aantal: w.temp }),
             w.min != null && w.max != null && t('weer.labelBereik', { min: w.min, max: w.max }),
-            w.kans != null && t(sneeuw ? 'weer.labelKansSneeuw' : 'weer.labelKansRegen', { aantal: w.kans }),
-            heeftHoeveel && t(sneeuw ? 'weer.labelVerwachtSneeuw' : 'weer.labelVerwachtRegen', { aantal: hoeveel(hoeveelheid) }),
+            v.kans != null && t((sneeuw ? 'weer.labelKansSneeuw' : 'weer.labelKansRegen') + uurOfDag, { aantal: v.kans }),
+            heeftHoeveel && t((sneeuw ? 'weer.labelVerwachtSneeuw' : 'weer.labelVerwachtRegen') + uurOfDag, { aantal: hoeveel(hoeveelheid) }),
             t('weer.naarKaart'),
           ]
         : [t('weer.laden'), t('weer.naarKaart')]
@@ -109,7 +112,7 @@ export function weerregel(stand, { naar } = {}) {
       vak(woord(t('weer.min')), getal(w?.min != null ? graden(w.min) : null)),
       punt(),
       vak(woord(t('weer.max')), getal(w?.max != null ? graden(w.max) : null)),
-      w?.kans != null ? [punt(), vak(woord(t(sneeuw ? 'weer.sneeuw' : 'weer.regen')), getal(t('weer.procent', { aantal: w.kans })))] : null,
+      v?.kans != null ? [punt(), vak(woord(t(sneeuw ? 'weer.sneeuw' : 'weer.regen')), getal(t('weer.procent', { aantal: v.kans })))] : null,
       heeftHoeveel ? [punt(), h('span', { class: 'weerregel__vak weerregel__vak--eenheid' }, getal(hoeveel(hoeveelheid)), woord(t(sneeuw ? 'weer.eenheidCm' : 'weer.eenheidMm')))] : null,
     ];
     pil.replaceChildren(...vakken.flat().filter(Boolean));
@@ -166,12 +169,13 @@ export function weerkaart(stand) {
 
     // ---- vandaag: acht vakken
     // Valt er vandaag sneeuw, dan gaat het vak over sneeuw (met de centimeters); anders over regen (met de millimeters).
-    // De kans en de hoeveelheid zijn de voorspelling van vandaag: de hele dag hetzelfde cijfer, er wordt niet afgeteld.
-    const sneeuw = !!w && Number.isFinite(w.sneeuw) && w.sneeuw > 0;
-    const hoeveelheid = w ? (sneeuw ? w.sneeuw : w.mm) : null;
-    // Wat vooruit kijkt (logica/weer.js, vooruit): zon op, zon onder en de uv-index tonen de eerstvolgende, en de verwachting zegt wanneer.
+    // Wat met de klok meegaat (logica/weer.js, vooruit): zon op, zon onder en de uv-index tonen de eerstvolgende, de verwachting zegt
+    // wanneer er neerslag komt, en de kans en de hoeveelheid zijn de voorspelling van het lopende uur. Er wordt niet afgeteld.
     const nu = new Date();
     const v = w ? vooruit(w, nu) : null;
+    const sneeuw = !!v && Number.isFinite(v.sneeuw) && v.sneeuw > 0;
+    const hoeveelheid = v ? (sneeuw ? v.sneeuw : v.mm) : null;
+    const uurOfDag = v?.perUur ? 'Uur' : '';
     const kracht = w ? windkracht(w.wind) : null;
     const streek = w ? windrichting(w.richting) : null;
     const uv = v ? uvWoord(v.uv) : null;
@@ -186,7 +190,7 @@ export function weerkaart(stand) {
       { class: 'weerkaart__cijfers', 'aria-hidden': 'true' },
       vak('min', t('weer.min'), w?.min != null ? graden(w.min) : null),
       vak('max', t('weer.max'), w?.max != null ? graden(w.max) : null),
-      vak('regen', t(sneeuw ? 'weer.sneeuw' : 'weer.regen'), w?.kans != null ? t('weer.procent', { aantal: w.kans }) : null),
+      vak('regen', t(sneeuw ? 'weer.sneeuw' : 'weer.regen'), v?.kans != null ? t('weer.procent', { aantal: v.kans }) : null),
       vak('neerslag', t('weer.neerslag'), w ? hoeveelTekst : null),
       vak('wind', t('weer.wind'), kracht != null ? [t('weer.bft', { aantal: kracht }), streek].filter(Boolean).join(' ') : null),
       vak('snelheid', t('weer.snelheid'), w?.wind != null ? t('weer.kmu', { aantal: w.wind }) : null),
@@ -249,8 +253,8 @@ export function weerkaart(stand) {
       w.gevoel != null && t('weer.labelVoelt', { aantal: w.gevoel }),
       w.min != null && w.max != null && t('weer.labelBereik', { min: w.min, max: w.max }),
       verwacht && t('weer.labelVerwacht', { tekst: verwacht }),
-      w.kans != null && t(sneeuw ? 'weer.labelKansSneeuw' : 'weer.labelKansRegen', { aantal: w.kans }),
-      Number.isFinite(hoeveelheid) && t(sneeuw ? 'weer.labelVerwachtSneeuw' : 'weer.labelVerwachtRegen', { aantal: hoeveel(hoeveelheid) }),
+      v.kans != null && t((sneeuw ? 'weer.labelKansSneeuw' : 'weer.labelKansRegen') + uurOfDag, { aantal: v.kans }),
+      Number.isFinite(hoeveelheid) && t((sneeuw ? 'weer.labelVerwachtSneeuw' : 'weer.labelVerwachtRegen') + uurOfDag, { aantal: hoeveel(hoeveelheid) }),
       kracht != null && t('weer.labelWind', { aantal: kracht, kmu: w.wind }),
       v.zonOp && v.zonOnder && t('weer.labelZon', { op: v.zonOp, onder: v.zonOnder }),
       v.uv != null && uv && t('weer.labelUv', { aantal: v.uv, woord: t('weer.' + uv) }),
