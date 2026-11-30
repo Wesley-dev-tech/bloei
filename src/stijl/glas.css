@@ -35,7 +35,8 @@
   }
   .schermkop__acties .icoonknop + .icoonknop { margin-left: var(--s-1); } /* 8 px zichtbaar tussen twee cirkels */
   .schermkop__acties .icoonknop:active:not(:disabled) { transform: scale(.94); }
-  .schermkop__acties .icoonknop .icoon { width: 20px; height: 20px; }
+  /* 0.8.7: het icoon is op elk tabblad even groot als op Vandaag (16 px, --knop-icoon, in de cirkel van 36 px); voordien 20 px op de andere tabbladen. */
+  .schermkop__acties .icoonknop .icoon { width: var(--knop-icoon); height: var(--knop-icoon); }
   /* De terugknop met woord ("Algemeen", of waar Delen naar terugkeert) is een glazen capsule van dezelfde hoogte (36 px zichtbaar in 40 px), met 8 px
      tot de eerste cirkel; zonder eigen vlak hing hij tegen de glazen knoppen. De titel krimpt zo nodig mee (schermkop in ui/componenten.js). */
   .schermkop__acties > .knop--tekst {

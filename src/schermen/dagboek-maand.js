@@ -148,7 +148,7 @@ export function toon(houder, params = {}) {
               tegel: begripOpties(x.spuit ? 'spuit' : 'supplementen'),
               titel: x.naam,
               tekst: [t('agenda.kop'), x.hoeveelheid].filter(Boolean).join(' · '),
-              eind: datum <= vandaag() ? kleineKnop(x.status === 'afgevinkt' ? t('agenda.afgevinkt') : t('agenda.afvinken'), () => zetBeurt({ datum, supplementId: x.supplementId, naam: x.naam, genomen: x.status !== 'afgevinkt' }), x.status === 'afgevinkt' ? t('agenda.terugzetten') : undefined) : h('span', { class: 't-gedempt' }, t('agenda.gepland')),
+              eind: datum <= vandaag() ? kleineKnop(x.status === 'afgevinkt' ? t('agenda.afgevinkt') : t('agenda.afvinken'), () => zetBeurt({ datum, supplementId: x.supplementId, naam: x.naam, genomen: x.status !== 'afgevinkt', spuit: x.spuit }), x.status === 'afgevinkt' ? t('agenda.terugzetten') : undefined) : h('span', { class: 't-gedempt' }, t('agenda.gepland')),
             }),
           ),
           ...(begindagen[datum] ?? []).map((x) => rij({ tegel: begripOpties('supplementen'), titel: t(datum <= vandaag() ? 'agenda.begonnen' : 'agenda.begint', { naam: x.naam }), tekst: x.hoeveelheid || null })),
@@ -289,7 +289,7 @@ export function toon(houder, params = {}) {
         opVolgende: () => ga(`#/dagboek/maand/${volgende}`),
         volgendeUit: false,
       }),
-      // 0.8.6: geen knop "Naar deze maand" meer; op de telefoon liep hij over de maandnaam. Terug gaat met de pijlen of vegen.
+      // 0.8.6: geen knop "Naar deze maand" meer onder de maandnaam; 0.8.7: terug gaat met de zwevende knop Vandaag (dagboek.js).
       h('div', { class: 'maand__kolommen' }, cijferkaart, kalkaart, dagkaart, gepkaart),
     );
     if (params.bladeren) vervaag(inhoud);

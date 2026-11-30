@@ -66,7 +66,6 @@
   .dagboek__segment { display: inline-grid; width: auto; }
   .dagboek__segment .segment__deel { flex: none; }
 }
-.dag__naarvandaag { display: flex; justify-content: center; margin-top: calc(var(--s-2) * -1); }
 .dag__toekomst { text-align: center; color: var(--c-text-muted); font-size: var(--fs-h2); line-height: 1.25; text-wrap: balance; }
 /* De Notitie: haar tekstvak vult de kaart. */
 .dag__notitie { display: flex; flex-direction: column; }

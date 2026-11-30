@@ -68,8 +68,9 @@ test('V1: gisteren aanvullen, morgen alleen-lezen, een maaltijd verwijderen', as
   await klaar(page, 'avondmaal');
   await expect(kop(page, 'avondmaal')).toContainText('soep met brood');
 
-  // Naar vandaag en dan morgen
-  await page.getByRole('button', { name: 'Naar vandaag' }).click();
+  // 0.8.7: geen knop Naar vandaag meer in de dag; terug naar vandaag met Volgende, dan morgen
+  await expect(page.getByRole('button', { name: 'Naar vandaag' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Volgende' }).click();
   await expect(page).toHaveURL(new RegExp(`dag/${await lokaleDatum(page, 0)}$`));
   await page.getByRole('button', { name: 'Volgende' }).click();
   await expect(page).toHaveURL(new RegExp(`dag/${await lokaleDatum(page, 1)}$`));

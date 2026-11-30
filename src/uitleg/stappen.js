@@ -75,11 +75,12 @@ export const STAPPEN = {
   ],
   // Het Dagboek heeft drie weergaven; de stappen van een andere weergave dan de huidige slaat de rondleiding vanzelf over (het onderdeel ontbreekt).
   dagboek: [
-    // De knoppen Rondleiding, Delen en home in de kop, niet de hele kopband: die loopt op een telefoon van rand tot rand
+    // De knoppen in de kop (kalenderblad, Rondleiding, Delen en home), niet de hele kopband: die loopt op een telefoon van rand tot rand
     // (het vak viel buiten het scherm) en bevat ook Dag, Week en Maand, de volgende stap.
-    { id: 'kop', doel: '.dagboek__kop .schermkop__uitleg', ook: '.dagboek__kop .schermkop__home' },
+    { id: 'kop', doel: '.dagboek__kop .dagboek__naarnu', ook: '.dagboek__kop .schermkop__home' }, // 0.8.7: van het kalenderblad tot het huisje
     { id: 'weergave', doel: '.segment' },
     { id: 'bladeren', doel: '.bladerkop' },
+    { id: 'vandaag', doel: '.dagboek__naarnu' }, // 0.8.7: het kalenderblad met de datum van vandaag, links in de kop
     { id: 'delen', doel: '.dagboek__delen' }, // in dag, week en maand: de knop in de kop, naast het huisje
     // dagweergave
     { id: 'eten', doel: '.dag__eten', stukken: 'dagboek.eten' }, // op een telefoon in delen: alle zes de momenten komen in beeld
@@ -350,7 +351,7 @@ export const STAPPEN = {
   'h:dagboek': [
     { id: 'weergave', doel: '.segment' },
     { id: 'bladeren', doel: '.bladerkop' },
-    { id: 'vandaag', doel: '[data-uitleg="naar-vandaag"], .dag__naarvandaag, .bladerkop' },
+    { id: 'vandaag', doel: '.dagboek__naarnu', ook: '.dagboek__home' }, // 0.8.7: het kalenderblad en het huisje, de tekst noemt ze allebei
     { id: 'dag', doel: '.dagboek__segment .segment__deel:last-child', zelf: true }, // de knop Maand: daar tik je een dag aan (vroeger een kaart zonder aanduiding)
     { id: 'notitie', doel: '.dag__notitie' },
   ],

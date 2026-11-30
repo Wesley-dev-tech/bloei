@@ -30,3 +30,22 @@
   .dagboek__kop > .dagboek__segment { gap: 0; margin: -5px; width: calc(100% + 10px); }
   .dagboek__kop > .dagboek__segment .segment__deel { border: 5px solid transparent; background-clip: padding-box; font-size: var(--fs-small); }
 }
+
+/* ---------- 0.8.7: de knop Vandaag bovenaan in de kop ----------
+   Een ronde knop zoals de rondleiding, delen en het huisje ernaast (glas.css: dezelfde glazen cirkel van 36 px en een icoon van 20 px), in de kleur van
+   de iconen van het Dagboek. Sta je al op vandaag, deze week of deze maand, dan is hij grijs. */
+/* 0.8.7: de kop van het Dagboek is geen .schermkop, dus de regel die de ronde knoppen op de andere tabbladen 40 x 40 px maakt (componenten.css,
+   .schermkop .icoonknop) gold hier niet: ze waren 48 px, een zichtbare cirkel van 44 in plaats van 36 px, en stonden verder uit elkaar. Nu even groot
+   en even ver uit elkaar als op Vandaag, Drinken, Supplementen, Gewicht en Algemeen. */
+@media (max-width: 959px) {
+  .dagboek__kop .dagboek__acties { gap: 0; }
+  .dagboek__kop .dagboek__acties > .icoonknop { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+}
+#scherm[data-scherm^="dagboek"] .dagboek__acties > .dagboek__naarnu:not(:disabled) { color: var(--fam-icoon, var(--c-accent)); }
+.dagboek__kop .dagboek__acties > .dagboek__naarnu:disabled { color: var(--c-text-muted); opacity: .55; }
+/* De smalste telefoons (320 tot 359 px): vier ronde knoppen naast de titel passen alleen met minder ruimte ertussen en een iets kleinere titel,
+   anders werd "Dagboek" afgekapt. De cirkels en de iconen blijven even groot als op de andere tabbladen. */
+@media (max-width: 359.98px) {
+  .dagboek__kop .dagboek__titel { font-size: 1.75rem; }
+  .dagboek__kop .dagboek__acties > .icoonknop + .icoonknop { margin-left: 2px; }
+}

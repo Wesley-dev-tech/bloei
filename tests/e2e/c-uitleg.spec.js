@@ -567,9 +567,10 @@ const VERWACHT = {
   'vandaag.maaltijd': { sel: '.kaart.etenkaart' }, // BESLISSING 570: de hele kolom Eten met haar kop (op een telefoon in delen)
   'vandaag.kalender': { haak: 'vandaag-kalender' },
   'vandaag.delen': { tag: 'a', naam: /^Delen/ },
-  'dagboek.kop': { tag: 'button', sel: '.dagboek__kop .schermkop__uitleg', naam: /Rondleiding/ }, // BESLISSING 629: het vraagteken en het huisje (ook)
+  'dagboek.kop': { tag: 'button', sel: '.dagboek__kop .dagboek__naarnu', naam: /Naar vandaag|Naar deze week|Naar deze maand/ }, // BESLISSING 629, 0.8.7: van het kalenderblad tot het huisje (ook)
   'dagboek.weergave': { rol: 'radiogroup', naam: /Weergave/ },
   'dagboek.bladeren': { sel: '.bladerkop' },
+  'dagboek.vandaag': { tag: 'button', sel: '.dagboek__naarnu', naam: /Naar vandaag|Naar deze week|Naar deze maand/ },
   'dagboek.delen': { sel: '.dagboek__delen' },
   'dagboek.eten': { sel: '.dag__eten' },
   'dagboek.notitie': { sel: '.dag__notitie' },
@@ -720,7 +721,7 @@ const VERWACHT = {
   'h:gewicht.streef': { haak: 'streefgewicht' },
   'h:dagboek.weergave': { rol: 'radiogroup', naam: /Weergave/ },
   'h:dagboek.bladeren': { sel: '.bladerkop' },
-  'h:dagboek.vandaag': { sel: '.dagboek__home', naam: /Naar vandaag|Vandaag/ },
+  'h:dagboek.vandaag': { sel: '.dagboek__naarnu', naam: /Naar vandaag|Vandaag/ },
   'h:dagboek.dag': { tag: 'button', sel: '.dagboek__segment .segment__deel:last-child', naam: /Maand/ },
   'h:dagboek.notitie': { sel: '.dag__notitie' },
   'h:slot.aanzetten': { haak: 'slot-schakelaar', naam: /Bloei vergrendelen/ },

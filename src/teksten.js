@@ -79,6 +79,7 @@ export const TEKSTEN = {
     toekomst: 'Deze dag is nog niet aan de beurt.',
     eten: 'Eten',
     naarVandaag: 'Naar vandaag',
+    naarNuLabel: { dag: 'Naar vandaag', week: 'Naar deze week', maand: 'Naar deze maand' }, // 0.8.7: de knop Vandaag onderaan, voor de schermlezer
     gedronken: 'Gedronken: {liter}',
     gedronkenTitel: 'Gedronken',
     gedronkenLeeg: 'Gedronken: nog niets',
@@ -105,7 +106,6 @@ export const TEKSTEN = {
     gemiddeldLabel: 'Gemiddeld gedronken',
     literPerDag: 'liter per dag',
     supplementDagenLabel: 'Supplementen',
-    naarDezeWeek: 'Naar deze week',
     // Het weekschema (BESLISSING 253): samenvatting bovenaan en een tabel met een rij per dag
     sEtenEenheid: 'van {totaal}',
     sEtenSub: 'maaltijden ingevuld',
@@ -1545,7 +1545,7 @@ export const TEKSTEN = {
         vandaag: { titel: "Op Vandaag afvinken", tekst: "Op Vandaag staan je supplementen per moment: ochtend, middag en avond. Vink Ochtend af als je alles van de ochtend genomen hebt." },
         stand: { titel: "Hoeveel je nam", tekst: "Rechtsboven in de kaart staat hoeveel je al nam, bijvoorbeeld 2 van 3. Bij een moment dat je afvinkte, staat het uur waarop je het nam." },
         terug: { titel: "Terugzetten", tekst: "Per ongeluk afgevinkt? Tik nog eens op het moment om het terug te zetten." },
-        periodiek: { titel: "Een spuit of iets anders", tekst: "Neem je iets om de zoveel dagen, zoals een spuit? Op de dag zelf staat het als extra rij in de kaart Supplementen. Vink het af zodra je het nam, en tik nog eens om het terug te zetten." },
+        periodiek: { titel: "Een spuit of iets anders", tekst: "Neem je iets om de zoveel dagen, zoals een spuit? Op de dag zelf staat het als extra rij in de kaart Supplementen. Vink het af zodra je het nam, en tik nog eens om het terug te zetten. Bij een spuit zegt de melding onderaan Spuit afgevinkt." },
       },
       lijst: {
         rij: { titel: "Tik op een supplement", tekst: "Tik in je schema op het supplement dat je wil aanpassen. Er opent een kaartje met alle gegevens van dat supplement." },
@@ -1576,7 +1576,7 @@ export const TEKSTEN = {
       dagboek: {
         weergave: { titel: "Dag, week en maand", tekst: "Wissel bovenaan tussen dag, week en maand." },
         bladeren: { titel: "Bladeren", tekst: "Met de pijlen ga je naar de vorige of volgende periode." },
-        vandaag: { titel: "Terug naar vandaag", tekst: "Het huisje brengt je terug naar het tabblad Vandaag. Kijk je naar een andere dag, dan brengt Naar vandaag je terug naar vandaag in het Dagboek." },
+        vandaag: { titel: "Terug naar de huidige dag", tekst: "Het kalenderblad bovenaan toont de datum van vandaag. Tik erop en je gaat in het Dagboek terug naar de huidige dag, week of maand. Sta je daar al, dan is het grijs. Het huisje brengt je naar het tabblad Vandaag." },
         dag: { titel: "Een dag aantikken", tekst: "Tik op Maand en daarna op een dag. Die dag verschijnt dan bij de kalender. Met Dag openen ga je naar de hele dag." },
         notitie: { titel: "Een notitie schrijven", tekst: "In het vak Notitie schrijf je iets over de dag. Het wordt vanzelf bewaard." },
       },
@@ -1663,7 +1663,7 @@ export const TEKSTEN = {
         eigenKnop: { titel: "Sneller een eigen drank toevoegen", tekst: "De knop Drank toevoegen naast de titel doet hetzelfde als de laatste tegel. Zo hoef je niet eerst te vegen." },
         eigenBlad: { titel: "Een eigen drank toevoegen", tekst: "Typ de naam van je drank en kies de grootte met min en plus. Je kan het getal ook typen. Met Toevoegen staat je drank daarna bij de andere dranken. Annuleren of het kruisje sluit zonder te bewaren." },
         eigenBeheer: { titel: "Een eigen drank aanpassen of verwijderen", tekst: "Ga naar Algemeen en kies Drinken. Je eigen dranken staan onderaan de lijst. Met min en plus pas je de grootte aan. Tik op het potloodje bij je drank om ze te hernoemen of te verwijderen. Wat je al noteerde, blijft in je Dagboek." },
-        spuit: { titel: "Een spuit vandaag", tekst: "Staat er vandaag een spuit gepland, dan zie je ze als extra rij in de kaart Supplementen. Vink ze af als je ze zette, en tik nog eens om ze terug te zetten." },
+        spuit: { titel: "Een spuit vandaag", tekst: "Staat er vandaag een spuit gepland, dan zie je ze als extra rij in de kaart Supplementen. Vink ze af als je ze zette: onderaan staat dan Spuit afgevinkt. Tik nog eens om ze terug te zetten." },
         afvinken: { titel: "Je supplementen", tekst: "Vink je ochtend, middag of avond af zodra je je supplementen nam. Eén tik is genoeg, en met nog een tik zet je het terug." },
         maaltijd: { titel: "Een maaltijd noteren", tekst: "Hier noteer je wat je at. Tik op een moment van de dag, schrijf kort op wat je at en tik op Klaar." },
         kalender: { titel: "De kalender", tekst: "Vandaag is het {kleur.vandaag:bij} rondje. Een {kleur.klaar} bolletje betekent dat je die dag al je supplementen nam, een spuitje dat er een spuit gepland is. Tik op een dag om hem te openen." },
@@ -1672,14 +1672,15 @@ export const TEKSTEN = {
         delen: { titel: "Een verslag delen", tekst: "Met Delen maak je een verslag van je dagboek om te bewaren of te versturen. Je kiest zelf de periode." },
       },
       dagboek: {
-        kop: { titel: "Rondleiding en home", tekst: "Bovenaan staan Rondleiding, Delen en het huisje. Met Rondleiding start je deze rondleiding opnieuw en het huisje brengt je terug naar het tabblad Vandaag." },
+        kop: { titel: "De knoppen bovenaan", tekst: "Het kalenderblad brengt je in het Dagboek terug naar de huidige dag, week of maand. Het vraagteken start deze rondleiding opnieuw. Met Delen maak je een verslag van de dag, week of maand die je ziet. Het huisje brengt je naar het tabblad Vandaag." },
         weergave: { titel: "Dag, week of maand", tekst: "Wissel bovenaan tussen dag, week en maand. Wat je hieronder leest, hangt af van de weergave die je koos." },
         bladeren: { titel: "Naar een andere dag", tekst: "Met de pijlen blader je naar vorige of volgende dagen, weken of maanden. Ook op een dag uit het verleden kan je nog iets bijschrijven, aanpassen of weghalen." },
+        vandaag: { titel: "Terug naar de huidige dag", tekst: "Het kalenderblad bovenaan toont de datum van vandaag. Sta je op een andere dag, week of maand, tik er dan op en je bent terug bij de huidige dag, week of maand. Sta je er al, dan is het grijs." },
         delen: { titel: "Een verslag delen", tekst: "Bovenaan, naast het huisje, staat Delen. Met een tik maak je meteen een verslag van de dag, week of maand die je ziet." },
         eten: { titel: "Eten", tekst: "Hier staat je eten, per moment van de dag. Tik op een moment om te noteren of aan te passen wat je at." },
         notitie: { titel: "Een notitie", tekst: "In het vak Notitie schrijf je iets over deze dag. Het wordt vanzelf bewaard." },
         drinken: { titel: "Drinken", tekst: "Tik op een drank om er één bij te zetten. Voor de andere dranken tik je op het pijltje naast de teller of veeg je over de dranken naar links. Daar staan ook je eigen dranken en de tegel Drank toevoegen. Per soort zie je wat je dronk. Met het kruisje haal je er één weg. In een lange lijst kan je scrollen." },
-        supplementen: { titel: "Supplementen", tekst: "Hier vink je per moment af wat je nam. Met de stand rechtsboven, bijvoorbeeld 1 van 3, open je alle supplementen van die dag. Is er die dag een spuit gepland, dan staat ze erbij en vink je ze hier af." },
+        supplementen: { titel: "Supplementen", tekst: "Hier vink je per moment af wat je nam. Met de stand rechtsboven, bijvoorbeeld 1 van 3, open je alle supplementen van die dag. Is er die dag een spuit gepland, dan staat ze erbij en vink je ze hier af. Onderaan staat dan Spuit afgevinkt." },
         weekcijfers: { titel: "De week in cijfers", tekst: "Bovenaan staan de cijfers van de week: eten, drinken, supplementen en gewicht." },
         weekschema: { titel: "Het weekschema", tekst: "Eén rij per dag, met tekens voor eten, drinken, supplementen en notitie. Dit is alleen om te lezen. Tik op een teken om te zien wat het betekent." },
         cijfers: { titel: "De maand in cijfers", tekst: "Bovenaan staan de cijfers van de maand: bijgehouden dagen, maaltijden, drinken, supplementen, je langste reeks, gewicht en spuiten." },
@@ -1923,6 +1924,7 @@ export const TEKSTEN = {
     genomenOm: 'Genomen om {tijd} uur',
     gezetOm: 'Gezet om {tijd} uur',
     beurtAf: 'Afgevinkt',
+    beurtSpuitAf: 'Spuit afgevinkt', // 0.8.7: de melding na het afvinken van een spuit
     beurtTerug: 'Teruggezet',
     schemaNiet: 'Niet elke dag',
     schemaBinnenkort: 'Begint binnenkort',

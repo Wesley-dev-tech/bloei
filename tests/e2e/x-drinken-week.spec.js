@@ -319,7 +319,7 @@ for (const [breed, hoog, smal] of [[360, 780, true], [390, 844, true], [820, 118
   });
 }
 
-// BESLISSING 471: geen link "Naar deze week" onder de kaart (wel nog in de week van het Dagboek). De kaart is in de lopende en in een eerdere week
+// BESLISSING 471: geen link "Naar deze week" onder de kaart. De kaart is in de lopende en in een eerdere week
 // exact even hoog en eindigt gelijk met haar buur in de rij (waar die ernaast staat).
 for (const [breed, hoog] of [[390, 844], [820, 1180], [1280, 800], [1690, 1000]]) {
   test(`Geen "Naar deze week" ${breed}x${hoog}: de kaart is in beide weken even hoog`, async ({ page }) => {

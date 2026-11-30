@@ -438,7 +438,7 @@ export function toon(houder) {
         await vorige;
         try {
           if (r.periodiek) {
-            await zetBeurt({ datum: dagVanTik, supplementId: r.id, naam: r.titel, genomen: naar });
+            await zetBeurt({ datum: dagVanTik, supplementId: r.id, naam: r.titel, genomen: naar, spuit: r.spuit });
           } else {
             const eerder = r.items.map((i) => [i.supplement.id, i.genomen]);
             await zetMoment(dagVanTik, r.sleutel, naar);

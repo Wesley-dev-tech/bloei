@@ -4,7 +4,7 @@
 // Supplementen tellen hier momenten (BESLISSING 150) en geen aantallen van supplementen (BESLISSING 209). Een geplande beurt (een spuit) staat hier sinds 0.5.8 niet meer: die staat in de maand en bij Supplementen.
 // Dagen in de toekomst zijn gedempt, leeg en niet tikbaar.
 import { h } from '../ui/dom.js';
-import { kaart, bladerkop, knop } from '../ui/componenten.js';
+import { kaart, bladerkop } from '../ui/componenten.js';
 import { eersteToon, komOp, vervaag } from '../ui/beweging.js';
 import { beheerScherm } from './hulp.js';
 import { weekPeriodeTekst } from '../logica/drinken-week.js';
@@ -342,7 +342,6 @@ export function toon(houder, params = {}) {
       'div',
       { class: 'stapel week wk' },
       kop,
-      start !== weekStart(vandaag()) ? h('div', { class: 'dag__naarvandaag' }, knop(t('week.naarDezeWeek'), { soort: 'tekst', opKlik: () => ga('#/dagboek/week/' + weekStart(vandaag())) })) : null,
       samenvatting,
       schema,
     );

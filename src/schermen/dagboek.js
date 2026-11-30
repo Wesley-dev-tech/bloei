@@ -1,7 +1,7 @@
 // Tab Dagboek: de kop (titel, het segment Dag · Week · Maand en rechts Delen en de home-knop op één lijn) en de gekozen weergave.
 // Bladeren (vorige en volgende dag, week of maand) werkt ook met de pijltjestoetsen.
 import { h } from '../ui/dom.js';
-import { segment } from '../ui/componenten.js';
+import { segment, tril } from '../ui/componenten.js';
 import { t } from '../teksten.js';
 import { vandaag, weekStart, weekDagen, plusDagen } from '../kern/datum.js';
 import { geldigeDatum, geldigeMaand, zetHashRecht } from './hulp.js';
@@ -13,6 +13,28 @@ import { begripIcoon } from '../ui/iconenkaart.js';
 import { haakUitleg } from '../ui/uitleghaken.js';
 
 const WEERGAVEN = { dag, week, maand };
+
+// 0.8.7: het icoon van de knop Vandaag, een eigen tekening: een kalenderblad met het nummer van vandaag (1 tot 31).
+// Met createElementNS gebouwd (geen innerHTML), zodat het binnen de Trusted Types-regels van de app blijft.
+const SVG = 'http://www.w3.org/2000/svg';
+function kalenderblad(dagNr) {
+  const el = (naam, attrs) => {
+    const e = document.createElementNS(SVG, naam);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    return e;
+  };
+  const svg = el('svg', { class: 'icoon dagboek__kalenderblad', viewBox: '0 0 24 24', width: '16', height: '16', 'aria-hidden': 'true', focusable: 'false' });
+  // Leesbaar op 16 px (keuze B): een kader over het hele vak met een volle bovenrand en een groot nummer. Het kader is dun en loopt tot aan de rand
+  // van het vak, zodat het nummer zo groot mogelijk is en er toch een smalle strook lucht rond blijft.
+  svg.append(
+    el('path', { d: 'M4.5 1h15A3.5 3.5 0 0 1 23 4.5V7H1V4.5A3.5 3.5 0 0 1 4.5 1z', fill: 'currentColor' }),
+    el('rect', { x: '1.65', y: '1.65', width: '20.7', height: '21.7', rx: '3.3', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.3' }),
+  );
+  const nr = el('text', { x: '12', y: '20', 'text-anchor': 'middle', 'font-family': 'Jost, sans-serif', 'font-weight': '700', 'font-size': '12', 'letter-spacing': '-0.5', fill: 'currentColor' });
+  nr.textContent = String(dagNr);
+  svg.append(nr);
+  return svg;
+}
 // Alleen een eigen sleutel: "#/dagboek/constructor" of "#/dagboek/__proto__" zou anders een erfde eigenschap vinden en het scherm laten vastlopen.
 const bekend = (weergave) => typeof weergave === 'string' && Object.hasOwn(WEERGAVEN, weergave);
 
@@ -89,6 +111,18 @@ export function toon(houder, params = {}) {
   // Delen staat in de kop, naast het huisje, net als op de andere tabbladen (BESLISSING 372, herzien):
   // de knop deelt de periode die je op dat moment ziet, dus de dag, de week of de maand van deze weergave.
   const periode = weergave === 'week' ? weekPeriode(sleutel) : weergave === 'maand' ? maandPeriode(sleutel) : dagPeriode(sleutel);
+  // 0.8.7: de knop Vandaag bovenaan in de kop, vóór de rondleiding, delen en het huisje: een ronde knop zoals die ernaast, met een kalenderblad
+  // waarop het nummer van vandaag staat (zoals het icoon van de Agenda-app en de knop Vandaag van Google Agenda). Een tik brengt je naar vandaag,
+  // deze week of deze maand (met vandaag gekozen). Sta je daar al, dan is hij grijs; hij staat er altijd, zodat er niets verspringt. De kop blijft
+  // bij het scrollen bovenaan staan, dus de knop is altijd binnen bereik.
+  const nu = vandaag();
+  const doelNu = weergave === 'week' ? weekStart(nu) : nu;
+  const opNu = weergave === 'maand' ? sleutel === nu.slice(0, 7) : sleutel === doelNu;
+  const naarNu = h('button', { type: 'button', class: 'icoonknop dagboek__naarnu', 'aria-label': t('dag.naarNuLabel.' + weergave), disabled: opNu }, kalenderblad(Number(nu.slice(8, 10))));
+  naarNu.addEventListener('click', () => {
+    tril();
+    window.location.hash = `#/dagboek/${weergave}/${doelNu}`;
+  });
   const kop = h(
     'header',
     { class: 'dagboek__kop' },
@@ -99,6 +133,7 @@ export function toon(houder, params = {}) {
     h(
       'div',
       { class: 'schermkop__acties dagboek__acties' },
+      naarNu,
       h(
         'a',
         { class: 'icoonknop schermkop__delen dagboek__delen', href: `#/delen/${periode.van}/${periode.tot}`, 'aria-label': t('dagboek.delen.' + weergave) },
@@ -128,6 +163,7 @@ export function toon(houder, params = {}) {
 
   const opruim = WEERGAVEN[weergave].toon(inhoud, { sleutel, bladeren, gekozen: gekozenDag });
   const stopHaken = haakUitleg(houder, { haken: [['.dagboek__home', 'naar-vandaag']] });
+
   return () => {
     stopHaken();
     document.removeEventListener('keydown', opToets);

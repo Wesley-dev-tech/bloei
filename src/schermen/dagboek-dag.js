@@ -252,7 +252,7 @@ export function toon(houder, params = {}) {
       if (kanAfvinken) {
         el.addEventListener('click', () => {
           tril();
-          zetBeurt({ datum, supplementId: x.supplementId, naam: x.naam, genomen: !afgevinkt });
+          zetBeurt({ datum, supplementId: x.supplementId, naam: x.naam, genomen: !afgevinkt, spuit: x.spuit });
         });
       }
       return el;
@@ -296,7 +296,6 @@ export function toon(houder, params = {}) {
       'div',
       { class: 'stapel dag' },
       kop,
-      datum !== vandaag() ? h('div', { class: 'dag__naarvandaag' }, knop(t('dag.naarVandaag'), { soort: 'tekst', opKlik: () => ga('#/dagboek/dag/' + vandaag()) })) : null,
       toekomst ? h('p', { class: 'dag__toekomst t-cursief' }, t('dag.toekomst')) : null,
       raster,
     );
