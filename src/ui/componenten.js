@@ -103,13 +103,14 @@ export function beeldmerk(opties = {}) {
 // ------------------------------------------------------------------ icoontegel (§5.1)
 
 // Een inhoudsicoon staat altijd in een tegel. familie: 'maaltijd' | 'drank' | 'gezondheid' | 'neutraal'.
-// opties: { groot (56 px), gedimd (40% dekking, bv. badge nog niet behaald), stijl ('solid' | 'regular'), label }
+// opties: { groot (56 px), gedimd (40% dekking, bv. badge nog niet behaald), stijl ('solid' | 'regular'), label,
+//           icoonKlasse (een klasse op het icoon zelf, bv. 'icoon--leeft' voor het weerbeeld van nu) }
 export function icoontegel(naam, familie = 'neutraal', opties = {}) {
-  const { groot = false, gedimd = false, stijl = 'solid', label, rond = false } = opties;
+  const { groot = false, gedimd = false, stijl = 'solid', label, rond = false, icoonKlasse } = opties;
   return h(
     'span',
     { class: ['tegel', 'tegel--' + familie, groot && 'tegel--groot', gedimd && 'tegel--gedimd', rond && 'tegel--rond'] },
-    icoon(naam, { grootte: groot ? 24 : 18, stijl, label }),
+    icoon(naam, { grootte: groot ? 24 : 18, stijl, label, klasse: icoonKlasse }),
   );
 }
 

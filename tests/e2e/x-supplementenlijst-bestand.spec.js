@@ -428,7 +428,8 @@ test.describe('Supplementenlijst als bestand (696)', () => {
 
       await kies(page, json(bestandVan([MULTI, KURKUMA, SPUIT])));
       await expect(dialoog(page)).toBeVisible();
-      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+      // Oneindige animaties (het logo, het weerbeeld van nu) lopen altijd door en tellen niet, zoals in wacht.js.
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || !Number.isFinite(a.effect?.getComputedTiming?.().endTime)));
       const d = await meetDialoog(page);
       expect(d.top).toBeGreaterThanOrEqual(0);
       expect(d.left).toBeGreaterThanOrEqual(0);

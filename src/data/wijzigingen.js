@@ -8,6 +8,17 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.8.8',
+    datum: '2026-12-03',
+    tijd: '13:56',
+    punten: [
+      { begrip: 'algemeen', tekst: 'Het logo van Bloei beweegt: de bloem gaat zacht open en dicht.' },
+      { begrip: 'weer', tekst: 'De weerbeelden bewegen: de zon draait, regen valt, een wolk drijft en naast de maan fonkelen sterren.' },
+      { begrip: 'weer', tekst: 'Waarschuwt het KMI, dan licht Let op! zacht op in de kleur van de code.' },
+      { begrip: 'algemeen', tekst: 'Vraagt je toestel om minder beweging, dan staat alles stil.' },
+    ],
+  },
+  {
     versie: '0.8.7',
     datum: '2026-11-30',
     tijd: '20:58',

@@ -1,0 +1,199 @@
+/* ============================================================
+   Levende tekens: het logo, de weerbeelden en de waarschuwing van het KMI bewegen zacht, zonder einde.
+
+   Het logo (logo() en beeldmerk({ variant: 'logo' })): de bloem gaat open en dicht. De twee buitenste blaadjes zwaaien ruim open en
+   weer toe, het middelste rekt zich mee, en de hele bloem wiegt er licht bij. Overal waar het logo in kleur staat: de balk bovenaan,
+   de zijbalk, Vandaag en Over.
+
+   Het weer: elk weerbeeld op Vandaag (.icoon--leeft: de weerregel bovenaan, de tegel van de kaart Het weer en de komende dagen). Elk
+   deel van een weerbeeld is een eigen pad met een klasse (w-..., src/iconen/eigen/weer-*.svg) en heeft zijn eigen beweging: de zon
+   draait of straalt, een wolk drijft, de maan wiegt of krijgt fonkelende sterren, regen, sneeuw en hagel vallen, de bliksem flitst,
+   mist en wind trekken voorbij. Zo houdt elk weerbeeld ook in beweging zijn eigen gezicht.
+
+   De waarschuwing van het KMI (het rondje in de weerregel en het label Let op! in de kaart) licht op in de kleur van haar code.
+
+   De iconen zijn klein (18 px in de weerregel): elke beweging is daarom ruim genomen, zodat ze ook op die maat meteen opvalt.
+   Alleen transform, opacity en de streeplijn van de wind: er verschuift niets in de opmaak. De kleur blijft currentColor, dus de
+   beweging is in elk thema even goed te zien als het icoon zelf. Wie op zijn toestel minder beweging vraagt, krijgt de stilstaande
+   tekening: alles hier staat in (prefers-reduced-motion: no-preference), en basis.css zet daarbuiten elke animatie uit.
+   ============================================================ */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Het logo ---------- */
+  /* De blaadjes draaien om hun voet (50, 82 in het vlak van 100 bij 100). Dat punt staat in de keyframes zelf, niet in transform-origin:
+     zo blijft het transform-attribuut van de tekening (bloei-huisstijl/logo) zonder animatie precies werken zoals het is. */
+  .logo__merk--licht path:nth-child(1), .logo__merk--nacht path:nth-child(1) { animation: logo-links 2.4s ease-in-out infinite alternate; }
+  .logo__merk--licht path:nth-child(2), .logo__merk--nacht path:nth-child(2) { animation: logo-rechts 2.4s ease-in-out -.3s infinite alternate; }
+  .logo__merk--licht path:nth-child(3), .logo__merk--nacht path:nth-child(3) { animation: logo-midden 2.4s ease-in-out -.15s infinite alternate; }
+  /* De hele bloem wiegt op een ander ritme dan de blaadjes: zo herhaalt de beweging zich niet zichtbaar. */
+  .logo__merk--licht > g, .logo__merk--nacht > g { animation: logo-wieg 3.7s ease-in-out infinite alternate; }
+  /* Wijd open komen de punten van de blaadjes net buiten het vlak van de tekening: die mogen niet afgesneden worden. */
+  .logo__merk--licht, .logo__merk--nacht { overflow: visible; }
+
+  /* ---------- Het weer van nu ---------- */
+  /* Wat valt, drijft of uitstraalt, mag buiten het vlak van het icoon komen. */
+  .icoon--leeft { overflow: visible; }
+  /* De volgorde binnen een groep (de eerste druppel, de tweede, ...): elk deel begint wat later, zodat ze niet in de pas lopen. */
+  .icoon--leeft .w-na1 { --w-na: 1; }
+  .icoon--leeft .w-na2 { --w-na: 2; }
+  .icoon--leeft .w-na3 { --w-na: 3; }
+  .icoon--leeft .w-na4 { --w-na: 4; }
+  .icoon--leeft .w-na5 { --w-na: 5; }
+
+  /* De zon zonder wolk: de stralen draaien traag rond en de kern klopt rustig mee. */
+  .icoon--leeft .w-draai { transform-box: fill-box; transform-origin: center; animation: w-draai 18s linear infinite; }
+  .icoon--leeft .w-pols { transform-box: fill-box; transform-origin: center; animation: w-pols 2.8s ease-in-out infinite alternate; }
+  /* De zon met het kleine wolkje ervoor (vrij zonnig): dezelfde draaiende krans. Alle acht stralen staan in één groep die telkens een
+     achtste slag draait en dan opnieuw begint (naadloos, want elke straal komt op de plek van haar buur). De straal in het oosten
+     dooft terwijl ze achter het wolkje draait, die in het zuiden komt eronder vandaan; de twee erachter blijven onzichtbaar. */
+  .icoon--leeft .w-kring { transform-box: fill-box; transform-origin: center; animation: w-kring 2.25s linear infinite; }
+  .icoon--leeft .w-duikt { animation: w-duikt 2.25s linear infinite; }
+  .icoon--leeft .w-komt { animation: w-komt 2.25s linear infinite; }
+  /* Het ijskristal (vorst) fonkelt: de ster in het midden krimpt en groeit weer aan, zoals ijs dat het licht vangt. */
+  .icoon--leeft .w-ster { transform-box: fill-box; transform-origin: center; animation: w-fonkel 1.9s ease-in-out infinite alternate; }
+  /* De zon achter een wolk kan niet draaien (de stralen zouden door de wolk gaan): daar schiet elke straal om de beurt naar buiten en
+     dooft ze bijna uit, als een golf rond de zon. De richting van elke straal staat in haar klasse. */
+  .icoon--leeft .w-straal { animation: w-straal 3.2s ease-in-out calc(var(--w-na, 0) * -.5s) infinite; }
+  .icoon--leeft .w-straal--n { --w-x: 0; --w-y: -1; }
+  .icoon--leeft .w-straal--no { --w-x: .7; --w-y: -.7; }
+  .icoon--leeft .w-straal--o { --w-x: 1; --w-y: 0; }
+  .icoon--leeft .w-straal--zo { --w-x: .7; --w-y: .7; }
+  .icoon--leeft .w-straal--z { --w-x: 0; --w-y: 1; }
+  .icoon--leeft .w-straal--zw { --w-x: -.7; --w-y: .7; }
+  .icoon--leeft .w-straal--w { --w-x: -1; --w-y: 0; }
+  .icoon--leeft .w-straal--nw { --w-x: -.7; --w-y: -.7; }
+
+  /* Een heldere of half bewolkte nacht (helder, vrij helder, half bewolkt): de maan staat stil, zoals aan de hemel, en om de beurt
+     fonkelen drie sterretjes, in haar holte en in de vrije lucht ernaast. In de tekening zijn die onzichtbaar (opacity 0), ze
+     verschijnen alleen in beweging. */
+  .icoon--leeft .w-sterretje { transform-box: fill-box; transform-origin: center; animation: w-sterretje 2.7s ease-in-out calc(var(--w-na, 0) * -.9s) infinite; }
+  /* Buien en sneeuwbuien 's nachts hebben geen sterren: daar wiegt de maan achter de wolk. Ze draait om de hoek waar de wolk zit
+     (linksonder), zodat haar punt ruim uitzwaait zonder dat ze over de wolk schuift. */
+  .icoon--leeft .w-wieg { transform-box: fill-box; transform-origin: 12% 88%; animation: w-wieg 4.2s ease-in-out infinite alternate; }
+
+  /* Een wolk zonder neerslag drijft ruim weg van de zon of de maan en komt terug (naar links, of naar rechts met --rechts; bij twee
+     wolken gaat de achterste, --achter, de andere kant op): de opening tussen de twee wordt alleen groter, ze raken elkaar nooit. Een wolk waar iets uit valt, staat stil: daar is de neerslag de beweging. */
+  .icoon--leeft .w-drijf { animation: w-drijf 3.6s ease-in-out infinite alternate; }
+  .icoon--leeft .w-drijf--rechts { animation-name: w-drijf-rechts; }
+  .icoon--leeft .w-drijf--achter { animation-name: w-drijf-achter; }
+
+  /* Regen: druppels vallen recht, slagregen en motregen schuin (de helling van de streepjes zelf). */
+  .icoon--leeft .w-druppel { animation: w-druppel 1.7s cubic-bezier(.45, 0, .9, .65) calc(var(--w-na, 0) * -.7s) infinite; }
+  .icoon--leeft .w-druppel--groot { animation-duration: 2.1s; }
+  .icoon--leeft .w-druppel--klein { animation-name: w-druppel-klein; animation-duration: 1.5s; }
+  .icoon--leeft .w-streep { animation: w-streep 1s cubic-bezier(.4, 0, .9, .7) calc(var(--w-na, 0) * -.59s) infinite; }
+  .icoon--leeft .w-miezer { animation: w-miezer 1.6s linear calc(var(--w-na, 0) * -.59s) infinite; }
+  /* Sneeuw dwarrelt: trager dan regen, met een ruime zwaai en een draai om het eigen midden. */
+  .icoon--leeft .w-vlok { transform-box: fill-box; transform-origin: center; animation: w-vlok 4s linear calc(var(--w-na, 0) * -1.47s) infinite; }
+  .icoon--leeft .w-vlok--groot { animation-duration: 4.8s; }
+  /* Hagel valt snel en recht. */
+  .icoon--leeft .w-hagel { animation: w-hagel 1.15s cubic-bezier(.5, 0, 1, .7) calc(var(--w-na, 0) * -.45s) infinite; }
+  /* De bliksem dooft, blijft even weg en slaat dan twee keer groot in. Bij elke inslag licht de hele wolk mee op (ze wordt even
+     bleek), zodat het onweer ook op de kleinste maat opvalt. */
+  .icoon--leeft .w-flits { transform-box: fill-box; transform-origin: 50% 0; animation: w-flits 3s linear infinite; }
+  .icoon--leeft .w-licht { animation: w-licht 3s linear infinite; }
+  /* Mist: de drie lagen schuiven ruim langs elkaar. */
+  .icoon--leeft .w-nevel { animation: w-nevel 4.4s ease-in-out calc(var(--w-na, 0) * -2.93s) infinite alternate; }
+  /* Wind: door elke vlaag trekt een brede opening van links naar de krul (pathLength="100" in de tekening, dus overal dezelfde maat). */
+  .icoon--leeft .w-vlaag { animation: w-vlaag 2.6s linear calc(var(--w-na, 0) * -.87s) infinite; }
+
+  /* ---------- De waarschuwing van het KMI ---------- */
+  /* Het rondje vooraan in de weerregel en het label Let op! in de kaart lichten op: er loopt een zachte ring in de kleur van de code
+     (geel, oranje of rood, --wl-bg uit scherm-vandaag.css) uit weg, en het vlak wordt kort wat helderder. Voor elke soort waarschuwing
+     en elke code dezelfde beweging; zonder waarschuwing staat er niets en beweegt er niets. */
+  .weerregel__letop, .weerkaart__letop { animation: letop-licht 2.2s ease-out infinite; }
+}
+
+@keyframes logo-links {
+  from { transform: translate(50px, 82px) rotate(-26deg) translate(-50px, -82px); }
+  to { transform: translate(50px, 82px) rotate(-48deg) translate(-50px, -82px); }
+}
+@keyframes logo-rechts {
+  from { transform: translate(50px, 82px) rotate(26deg) translate(-50px, -82px); }
+  to { transform: translate(50px, 82px) rotate(48deg) translate(-50px, -82px); }
+}
+@keyframes logo-midden {
+  from { transform: translate(50px, 82px) scale(.94) translate(-50px, -82px); }
+  to { transform: translate(50px, 82px) scale(1.12) translate(-50px, -82px); }
+}
+@keyframes logo-wieg {
+  from { transform: translate(50px, 82px) rotate(-4deg) translate(-50px, -82px); }
+  to { transform: translate(50px, 82px) rotate(4deg) translate(-50px, -82px); }
+}
+
+@keyframes letop-licht {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--wl-bg) 75%, transparent); filter: brightness(1); }
+  18% { filter: brightness(1.12); }
+  70%, 100% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--wl-bg) 0%, transparent); filter: brightness(1); }
+}
+
+@keyframes w-draai { to { transform: rotate(360deg); } }
+@keyframes w-pols { from { transform: scale(.84); } to { transform: scale(1.04); } }
+@keyframes w-kring { to { transform: rotate(45deg); } }
+@keyframes w-duikt { 0% { opacity: 1; } 55%, 100% { opacity: 0; } }
+@keyframes w-komt { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes w-fonkel { from { transform: scale(.5); opacity: .45; } to { transform: scale(1.06); opacity: 1; } }
+@keyframes w-straal {
+  0%, 100% { transform: translate(0, 0); opacity: 1; }
+  50% { transform: translate(calc(var(--w-x, 0) * 30px), calc(var(--w-y, 0) * 30px)); opacity: .22; }
+}
+@keyframes w-wieg { from { transform: rotate(0deg); } to { transform: rotate(-13deg); } }
+@keyframes w-sterretje {
+  0%, 100% { transform: scale(.2) rotate(-45deg); opacity: 0; }
+  42%, 60% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes w-drijf { from { transform: translateX(0); } to { transform: translateX(-66px); } }
+@keyframes w-drijf-rechts { from { transform: translateX(0); } to { transform: translateX(66px); } }
+@keyframes w-drijf-achter { from { transform: translateX(0); } to { transform: translateX(44px); } }
+@keyframes w-druppel {
+  0% { transform: translateY(-34px); opacity: 0; }
+  14%, 70% { opacity: 1; }
+  100% { transform: translateY(96px); opacity: 0; }
+}
+@keyframes w-druppel-klein {
+  0% { transform: translateY(-22px); opacity: 0; }
+  20%, 72% { opacity: 1; }
+  100% { transform: translateY(34px); opacity: 0; }
+}
+@keyframes w-streep {
+  0% { transform: translate(9px, -30px); opacity: 0; }
+  20%, 72% { opacity: 1; }
+  100% { transform: translate(-27px, 90px); opacity: 0; }
+}
+@keyframes w-miezer {
+  0% { transform: translate(7px, -22px); opacity: 0; }
+  20%, 72% { opacity: 1; }
+  100% { transform: translate(-20px, 66px); opacity: 0; }
+}
+@keyframes w-vlok {
+  0% { transform: translate(-16px, -28px) rotate(-25deg); opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate(16px, 22px) rotate(20deg); }
+  78% { opacity: 1; }
+  100% { transform: translate(-12px, 76px) rotate(65deg); opacity: 0; }
+}
+@keyframes w-hagel {
+  0% { transform: translateY(-36px); opacity: 0; }
+  18%, 76% { opacity: 1; }
+  100% { transform: translateY(84px); opacity: 0; }
+}
+@keyframes w-flits {
+  0%, 34% { transform: scale(1); opacity: 1; }
+  40%, 54% { transform: scale(.9); opacity: 0; }
+  58% { transform: scale(1.4); opacity: 1; }
+  64% { transform: scale(1); opacity: 0; }
+  70% { transform: scale(1.3); opacity: 1; }
+  84%, 100% { transform: scale(1); opacity: 1; }
+}
+@keyframes w-licht {
+  0%, 54% { opacity: 1; }
+  58% { opacity: .35; }
+  64% { opacity: 1; }
+  70% { opacity: .45; }
+  80%, 100% { opacity: 1; }
+}
+@keyframes w-nevel { from { transform: translateX(-42px); } to { transform: translateX(42px); } }
+@keyframes w-vlaag {
+  from { stroke-dasharray: 64 36; stroke-dashoffset: 100; }
+  to { stroke-dasharray: 64 36; stroke-dashoffset: 0; }
+}

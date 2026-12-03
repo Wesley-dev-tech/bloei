@@ -12,6 +12,7 @@ import './stijl/streepje.css'; // het korte streepje recht in het sierlettertype
 import './stijl/afgeleid.css';
 import './stijl/basis.css';
 import './stijl/componenten.css';
+import './stijl/beweging.css'; // het logo en het weerbeeld van nu bewegen zacht, zonder einde; staat stil bij prefers-reduced-motion
 import './stijl/herstel.css'; // teruggehaalde regels (BESLISSING 267), vóór schermen.css zodat de huidige regels winnen
 import './stijl/schermen.css';
 // Eén stijlbestand per scherm (BESLISSING 267): elke bouwer schrijft alleen in het bestand van zijn scherm.

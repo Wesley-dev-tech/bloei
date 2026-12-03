@@ -9,6 +9,7 @@ import '../bloei-huisstijl/tokens.css';
 import './stijl/afgeleid.css';
 import './stijl/basis.css';
 import './stijl/componenten.css';
+import './stijl/beweging.css';
 import './stijl/stijlpagina.css';
 
 import appIcoon from '../bloei-huisstijl/logo/bloei-app-icon.svg';
@@ -785,6 +786,13 @@ function maakBewegingRaster() {
     'Eén bewegingstaal, zichtbaar maar rustig. Kaarten komen 20 px omhoog op in 520 ms, 90 ms na elkaar (hoogstens vijf stappen, alles binnen ongeveer een seconde); een getal telt op in 700 ms; iets nieuws bloeit één keer op (600 ms). Bij een muis beweegt een kaart niet en krijgt ze geen andere schaduw (BESLISSING 195); alles met een icoon (rij, vak, chip, menu-item, themategel) licht alleen op via zijn icoon: de tegel groeit tot 1,07 met een zachte schaduw eronder en de pijl schuift 4 px op, zonder kader rond het element (BESLISSING 190; de gedeelde regel staat onderaan componenten.css); een knop tilt 1 px op met een lichte schaduw en een tekstknop krijgt een onderstreping; nooit een andere achtergrondkleur bij hover of indrukken (BESLISSING 188); drukken is schaal 0,98. Alleen opacity, transform, schaduw, tekstkleur en onderstreping; niets bij een hertekening, en bij verminderde beweging staat het eindbeeld er meteen.',
     h('div', { class: 'sp-kolom' },
       h('div', { class: 'sp-rij sp-rij--midden' }, speel, badge, cijfer),
+      // Levende tekens (stijl/beweging.css): het logo en de weerbeelden bewegen zonder einde. Een weerbeeld beweegt met de klasse
+      // icoon--leeft: op Vandaag de weerregel, de tegel van de kaart Het weer en de komende dagen.
+      sub('Levende tekens: het logo gaat open en dicht, de weerbeelden bewegen (staan stil bij minder beweging)'),
+      h('div', { class: 'sp-rij sp-rij--midden' },
+        logo({ grootte: 28 }),
+        ...['zonnig', 'half-bewolkt', 'bewolkt', 'regen', 'regen-zwaar', 'sneeuw', 'onweer', 'mist', 'storm', 'vorst', 'helder'].map((naam) => icoontegel('eigen/weer-' + naam, 'dag', { groot: true, icoonKlasse: 'icoon--leeft' })),
+      ),
       sub('Raster van drie kaarten'),
       h('div', { class: 'raster raster--3' }, ...demoKaarten),
       sub('Tikbaar: kaart, rij en chips met hover (muis) en drukstand'),

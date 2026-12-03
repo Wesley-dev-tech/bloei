@@ -20,6 +20,10 @@ import { icoon } from './iconen.js';
 // Een hoeveelheid zoals ze hier gelezen wordt: 2 mm, 12 mm, 0,4 mm.
 const hoeveel = (x) => (Number.isInteger(x) || x >= 10 ? String(Math.round(x)) : x.toFixed(1).replace('.', ','));
 const LEEG = '-';
+// Een weerbeeld beweegt (stijl/beweging.css): de zon draait, regen valt, een wolk drijft. Het icoon in de weerregel bovenaan, dat in de
+// tegel van de kaart en de iconen van de komende dagen krijgen deze klasse (eigenaar 3 december 2026: ook de week beweegt). Zolang het
+// weer laadt, of voor een dag zonder weerbeeld, beweegt er niets.
+const WEER_LEEFT = 'icoon--leeft';
 // De dag van de week bij een datum: 1 (maandag) tot 7 (zondag), zoals TEKSTEN.algemeen.dagen.
 const dagNr = (datum) => ((naarDatum(datum).getDay() + 6) % 7) + 1;
 const dagNaam = (datum) => t('algemeen.dagen.' + dagNr(datum));
@@ -107,7 +111,7 @@ export function weerregel(stand, { naar } = {}) {
     const vakken = [
       // Bij een waarschuwing van het KMI: vooraan een rondje in de kleur van de code, met een waarschuwingsdriehoek.
       wa ? h('span', { class: 'weerregel__letop' }, icoon('triangle-exclamation', { grootte: 14 })) : null,
-      h('span', { class: 'weerregel__vak weerregel__vak--nu' }, icoon(beeld?.icoon ?? WEERICOON_WACHT, { grootte: 18 }), h('span', { class: 'weerregel__getal weerregel__graden' }, w ? graden(w.temp) : LEEG)),
+      h('span', { class: 'weerregel__vak weerregel__vak--nu' }, icoon(beeld?.icoon ?? WEERICOON_WACHT, { grootte: 18, klasse: beeld ? WEER_LEEFT : null }), h('span', { class: 'weerregel__getal weerregel__graden' }, w ? graden(w.temp) : LEEG)),
       punt(),
       vak(woord(t('weer.min')), getal(w?.min != null ? graden(w.min) : null)),
       punt(),
@@ -224,7 +228,7 @@ export function weerkaart(stand) {
             { class: 'weerweek__dag', role: 'img', 'aria-label': voorLezer },
             h('span', { class: 'label weerweek__naam', 'aria-hidden': 'true' }, dagNaam(d.datum).slice(0, 2)),
             h('span', { class: 'weerweek__datum cijfer', 'aria-hidden': 'true' }, korteDatum(d.datum)),
-            icoontegel(beeld?.icoon ?? WEERICOON_ONBEKEND, beeld ? 'dag' : 'neutraal', { gedimd: !beeld }),
+            icoontegel(beeld?.icoon ?? WEERICOON_ONBEKEND, beeld ? 'dag' : 'neutraal', { gedimd: !beeld, icoonKlasse: beeld ? WEER_LEEFT : null }),
             h('span', { class: 'weerweek__max cijfer', 'aria-hidden': 'true' }, graden(d.max)),
             h('span', { class: 'weerweek__min cijfer', 'aria-hidden': 'true' }, graden(d.min)),
             h('span', { class: 'weerweek__kans cijfer', 'aria-hidden': 'true' }, d.kans != null ? t('weer.procent', { aantal: d.kans }) : LEEG),
@@ -268,7 +272,7 @@ export function weerkaart(stand) {
       h(
         'div',
         { class: 'weerkaart__nu', 'aria-hidden': 'true' },
-        icoontegel(beeld.icoon, 'dag'),
+        icoontegel(beeld.icoon, 'dag', { icoonKlasse: WEER_LEEFT }),
         h('p', { class: 'cijfer-groot weerkaart__graden', style: `--weer-inkt: ${inktLinks(t('weer.graden', { aantal: w.temp }))}em` }, t('weer.graden', { aantal: w.temp })),
         h(
           'div',
