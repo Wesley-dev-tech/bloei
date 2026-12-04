@@ -18,21 +18,22 @@ async function begin(page, route, soort, ids = ALLE) {
 }
 
 const REGELS = [
-  'Alles wat je bijhoudt, ook je geboortedatum, blijft op dit toestel. Geen account, geen cookies en geen volgcode.',
+  'Alles wat je bijhoudt, ook je geboortedatum, blijft op dit toestel. Geen account en geen cookies.',
   'Voor herinneringen bewaart Cloudflare alleen je pushadres en uren. Geen naam, geen dagboek.',
   'Voor het weer gaat je locatie naar één weerdienst. Je laatste plek blijft op dit toestel.',
+  'Voor de klok vraagt Bloei de juiste tijd op bij een tijddienst. Er gaat niets van jou mee.',
   'Een verslag of je supplementenlijst deel je zelf, als bestand. Er staat alleen je lijst in.',
   'Je pincode houdt meekijkers buiten. Je gegevens zelf zijn niet versleuteld.',
   'Er is geen back-up. Verwijder je je profiel of Bloei, dan is alles weg.',
 ];
 
-test('Algemeen: de kaart Privacy heeft haar zes regels, elk met een tegel, en niets over wie de dienst beheert', async ({ page }) => {
+test('Algemeen: de kaart Privacy heeft haar zeven regels, elk met een tegel, en niets over wie de dienst beheert', async ({ page }) => {
   await begin(page, 'meer', 'gewoon');
   const kaart = page.locator('.meer__raster > .privacy');
   await expect(kaart).toHaveCount(1);
   await expect(kaart.locator('.kaartkop')).toContainText('Privacy');
   await expect(kaart.locator('.weetje__tekst')).toHaveText(REGELS);
-  await expect(kaart.locator('.weetje .tegel')).toHaveCount(6);
+  await expect(kaart.locator('.weetje .tegel')).toHaveCount(7);
   await expect(kaart).not.toContainText(/@|contact|beheerder/i);
   // "Profiel verwijderen" staat op één plaats: in Over
   await expect(page.getByRole('button', { name: 'Profiel verwijderen' })).toHaveCount(1);

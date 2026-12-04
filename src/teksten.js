@@ -687,7 +687,7 @@ export const TEKSTEN = {
 
   privacy: {
     titel: 'Privacy',
-    regel1: 'Alles wat je bijhoudt, ook je geboortedatum, blijft op dit toestel. Geen account, geen cookies en geen volgcode.',
+    regel1: 'Alles wat je bijhoudt, ook je geboortedatum, blijft op dit toestel. Geen account en geen cookies.',
     regel2: 'Voor herinneringen bewaart Cloudflare alleen je pushadres en uren. Geen naam, geen dagboek.',
     regel3: 'Een verslag of je supplementenlijst deel je zelf, als bestand. Er staat alleen je lijst in.',
     regel4: 'Je pincode houdt meekijkers buiten. Je gegevens zelf zijn niet versleuteld.',

@@ -8,6 +8,14 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.9.2',
+    datum: '2026-12-04',
+    tijd: '21:00',
+    punten: [
+      { begrip: 'algemeen', tekst: 'Bij Privacy staat nu kort: geen account en geen cookies.' },
+    ],
+  },
+  {
     versie: '0.9.1',
     datum: '2026-12-04',
     tijd: '20:51',
