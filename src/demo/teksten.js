@@ -3,12 +3,11 @@
 // In src/teksten.js staan onder 'demo' alleen de zinnen die ook gedeelde schermen in een demotak gebruiken.
 export const DEMO_TEKSTEN = {
   regio: 'Demo',
-  privacyRegel5: 'In de demo blijft alles staan. In de echte app wist Profiel verwijderen alles van dit toestel.',
-  privacyRegel6: 'In de demo is het weer een voorbeeld. De echte app gebruikt je locatie voor je weer.',
-  privacyRegel7: 'In de demo loopt de klok van je toestel. De echte app haalt de juiste tijd op.',
   // BESLISSING 674: eerlijk zeggen dat wat je wijzigt niet blijft staan. De korte zin staat er onder 560 px.
   balk: 'Demo · probeer gerust alles, niets blijft bewaard',
   balkKort: 'Demo · niets blijft bewaard',
+  // 0.9.3: bovenaan de privacyverklaring (ui/privacy.js), alleen in de demo.
+  privacyDemo: 'In de demo blijft niets bewaard en verbindt Bloei met geen enkele dienst: het weer is een voorbeeld en de klok is die van je toestel. Hieronder lees je hoe het in de echte app gaat.',
   opnieuw: 'Opnieuw beginnen',
   opnieuwLabel: 'Opnieuw beginnen: alle gegevens wissen en de voorbeeldgegevens terugzetten',
   zeker: 'Alles wissen en opnieuw vullen?',

@@ -54,12 +54,27 @@
    dan wikkelt de regel zoals elke flexrij. Op een telefoon onder elkaar, links uitgelijnd, zoals de wisknop er altijd stond. */
 .over__acties { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); }
 .over.over > .over__acties { margin-top: 0; }
-.over__nieuw { align-self: flex-start; padding-left: 0; }
-@media (hover: hover) { .over__nieuw:hover:not(:disabled) { text-decoration: none; } .over__nieuw:hover .icoon { filter: brightness(1.35); } }
+.over__nieuw, .over__privacy { align-self: flex-start; padding-left: 0; }
+@media (hover: hover) { .over__nieuw:hover:not(:disabled), .over__privacy:hover:not(:disabled) { text-decoration: none; } .over__nieuw:hover .icoon, .over__privacy:hover .icoon { filter: brightness(1.35); } }
 @media (min-width: 720px) {
   .over__acties { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); }
   .meer__raster > .over.over > .over__acties { margin-top: auto; }
   .over__acties > .knop { margin-top: 0; }
+}
+/* 0.9.3: drie knoppen (Wat is er nieuw, Privacy, Profiel verwijderen). Op een telefoon dichter onder elkaar: geen extra ruimte tussen de
+   knoppen, elk tikvlak 44 px hoog (tussen de regels blijft ruim 20 px lucht, ze raken elkaar nooit). Vanaf 720 px moeten de drie op één
+   regel passen waar er voordien twee op één regel stonden, zodat de kaart niet hoger wordt dan "Jouw instellingen" ernaast: geen ruimte
+   rechts in een knop (de tussenruimte doet dat werk), icoon en woord iets dichter, en tot 1280 px een kleinere tussenruimte. Op 720 tot
+   1100 px past het nooit op één regel; daar staan Wat is er nieuw en Privacy boven en Profiel verwijderen eronder, even hoog als voordien. */
+@media (max-width: 719.98px) {
+  .over__acties { gap: 0; }
+  .over__acties > .knop { min-height: 44px; }
+}
+@media (min-width: 720px) {
+  .over__acties > .knop { padding-right: 0; gap: 6px; }
+}
+@media (min-width: 720px) and (max-width: 1279.98px) {
+  .over__acties { column-gap: var(--s-3); }
 }
 /* BESLISSING 427 en 436: de licentielink staat naast de versie op één regel (zelfde ruimte eronder als de versieregel vroeger had);
    tikvlak van de link ≥ 44 px, de negatieve marge houdt de regel even hoog (alleen het tikvlak groeit). */
@@ -680,18 +695,11 @@
 .meer__medailles--alles .medaille-bijschrift > :not(.medaille-hover):not(.medaille) { grid-column: 2; min-width: 0; }
 .meer__medailles--alles .meer__allebehaald { margin-top: var(--s-1); color: var(--c-accent-text); }
 
-/* Kaart Privacy op Algemeen (BESLISSING 339): een vierde rij over de volle breedte, onder "Jouw instellingen" en "Over" (die even hoog blijven, BESLISSING 311).
-   De zeven regels (tegel en één of twee zinnen, de vorm van de weetjes) staan in een brede kaart 3 + 2 + 2, zodat elke rij tot de rechterrand loopt en er geen
-   leeg vak overblijft; in een smalle kaart onder elkaar. De kolommen volgen de breedte van de kaart zelf. */
+/* 0.9.3: de kaart Privacy is weg. De privacyverklaring staat in een blad achter de knop Privacy op de kaart Over (ui/privacy.js).
+   Het raster eindigt dus met "Jouw instellingen" en "Over" naast elkaar, even hoog (BESLISSING 311). */
 @media (min-width: 720px) {
-  .meer__raster.meer__raster { grid-template-areas: "profiel thema" "badges fav" "menu over" "privacy privacy"; }
-  .meer__raster > .privacy { grid-area: privacy; }
+  .meer__raster.meer__raster { grid-template-areas: "profiel thema" "badges fav" "menu over"; }
 }
-.privacy__regels { container: privacyregels / inline-size; }
-.privacy .privacy__lijst { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4) var(--s-6); margin: 0; padding: 0; list-style: none; }
-/* zes regels in één raster van gelijke cellen: 3 x 2 op een brede kaart, 2 x 3 op een middelbrede, 1 x 6 op een smalle; nooit een lege cel */
-@container privacyregels (min-width: 480px) { .privacy .privacy__lijst { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; row-gap: var(--s-3); } } /* alle rijen even hoog: gelijke rijafstand; één kolom heeft zijn natuurlijke hoogte */
-@container privacyregels (min-width: 860px) { .privacy .privacy__lijst { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* BESLISSINGEN 308 en 345, instellingenschermen Gewicht en Favorieten van 960 tot 1440 px (iPad liggend, kleine laptop; de brede indeling vanaf 1440 px blijft zoals ze is). */
 @media (min-width: 960px) and (max-width: 1439.98px) {

@@ -177,8 +177,8 @@ export const STAPPEN = {
     { id: 'badges', doel: '[data-uitleg="badges"], .meer__badges', stukken: 'meer.badges' },
     { id: 'licenties', doel: '.over__licenties' }, // de versie en de link Licenties, onder Over
     { id: 'nieuw', doel: '.over__nieuw' }, // de tekstknop Wat is er nieuw, onder Over
+    { id: 'privacy', doel: '.over__privacy' }, // 0.9.3: de tekstknop Privacy onder Over, die de privacyverklaring opent (de kaart Privacy is weg)
     { id: 'wissen', doel: '.knop--wis' },
-    { id: 'privacy', doel: '.privacy' }, // de kaart Privacy, onder Over
     { id: 'kop', doel: '.schermkop__acties', tekstVan: 'stap.kopTab' },
   ],
   delen: [
@@ -403,7 +403,6 @@ const KLEIN = {
   'gewicht.kalender': [{ doel: '.gewicht__kalromp' }, { doel: '.gewicht__weken' }],
   'gewicht.weetjes': [{ doel: '.gewicht__weetjesrij' }, { doel: '.gewicht__weetjesrij > .weetje:first-child', ook: '.gewicht__weetjesrij > .weetje:nth-child(3)' }],
   'meer.favorieten': [{ doel: '.meer__favrijen' }],
-  'meer.privacy': [{ doel: '.privacy > .kaartkop', ook: '.privacy__lijst > li:first-child' }, { doel: '.privacy__lijst > li:first-child' }],
   'delen.voorbeeld': VERSLAG_KLEIN,
   'meer/vergrendeling.faceid': [{ doel: '.slot__optie[data-methode="pin"]' }],
   'h:slot.faceid': [{ doel: '.slot__optie[data-methode="pin"]' }],

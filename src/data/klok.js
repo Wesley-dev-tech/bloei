@@ -1,7 +1,7 @@
 // De klok op Vandaag: de tijd van nu, met de seconden, naast de datum onder de begroeting (ui/klok.js). Het rekenwerk staat in logica/klok.js.
 //
-// Waar de tijd vandaan komt: Bloei vraagt de tijd in UTC op bij één tijddienst, TimeAPI.io. Er gaat niets van haar mee: geen plek, geen
-// naam, geen cookie. Uit het antwoord onthoudt Bloei alleen hoeveel de klok van het toestel afwijkt (in het geheugen, nergens bewaard).
+// Waar de tijd vandaan komt: Bloei vraagt de tijd in UTC op bij haar eigen functie op Vercel (api/tijd.js, /api/tijd; 0.9.3, eerst TimeAPI.io,
+// maar die stond niet in de CSP en de klok liep zo op het toestel). Er gaat niets van haar mee: geen plek, geen naam, geen cookie. Uit het antwoord onthoudt Bloei alleen hoeveel de klok van het toestel afwijkt (in het geheugen, nergens bewaard).
 // De klok telt daarna zelf verder: elke seconde de klok van het toestel plus dat verschil, omgezet naar de tijdzone van het toestel.
 //
 // De klok staat er altijd. Er komt nooit een zin dat het niet lukt:
@@ -34,7 +34,7 @@ export const isAfgelijkt = () => gelijk;
 
 // Eén vraag naar buiten, zonder iets over de gebruiker (geen cookie, geen herkomst, niets uit een tussenopslag).
 async function haalUtc() {
-  const vraag = { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { accept: 'application/json' } };
+  const vraag = { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { accept: 'application/json' } }; // de service worker bewaart /api/ nooit (sw.js leest alleen uit zijn cache)
   if (typeof AbortSignal?.timeout === 'function') vraag.signal = AbortSignal.timeout(8000);
   const verstuurd = Date.now();
   const antwoord = await fetch(tijdAdres(), vraag);

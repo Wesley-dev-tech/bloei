@@ -166,7 +166,7 @@ for (const [b, hg] of MATEN) {
         const map = process.env.SHOTDIR;
         if (map) {
           mkdirSync(map, { recursive: true });
-          const bl = page.locator('#scherm .instel__weetjes, #scherm .delen__weetjes, #scherm .drinken__weetjes, #scherm .gewicht__weetjes, #scherm .privacy');
+          const bl = page.locator('#scherm .instel__weetjes, #scherm .delen__weetjes, #scherm .drinken__weetjes, #scherm .gewicht__weetjes');
           for (let i = 0; i < (await bl.count()); i++) if (await bl.nth(i).isVisible()) await bl.nth(i).screenshot({ path: join(map, `${label.replace(/[^a-z0-9]+/gi, '-')}-${b}-${thema}-${i}.png`) });
         }
       };

@@ -685,18 +685,68 @@ export const TEKSTEN = {
     labelKansDag: '{aantal} procent kans op regen',
   },
 
+  // Privacy (0.9.3): een knop op de kaart Over opent de volledige privacyverklaring in een blad (ui/privacy.js). Ze steunt alleen op Europese
+  // regels (eigenaar, 4 december 2026): de GDPR en de Belgische privacywet van 30 juli 2018 die ze uitvoert; niets van buiten de EU. Altijd
+  // het woord GDPR, nooit AVG (eigenaar: niemand kent AVG). Elke zin moet waar zijn volgens de code: data/weer.js, data/kmi.js, data/klok.js,
+  // meldingen/ en worker/ (Cloudflare), api/ (Vercel). Wie iets wijzigt aan wat het toestel verlaat, past deze tekst mee aan.
+  // {contact}: het e-mailadres van de eigenaar (4 december 2026), als link die niet over twee regels breekt.
   privacy: {
     titel: 'Privacy',
-    regel1: 'Alles wat je bijhoudt, ook je geboortedatum, blijft op dit toestel. Geen account en geen cookies.',
-    regel2: 'Voor herinneringen bewaart Cloudflare alleen je pushadres en uren. Geen naam, geen dagboek.',
-    regel3: 'Een verslag of je supplementenlijst deel je zelf, als bestand. Er staat alleen je lijst in.',
+    knop: 'Privacy',
+    // De eerlijke regel over de pincode: ook op het welkomscherm, bij de stap van de vergrendeling (schermen/welkom.js).
     regel4: 'Je pincode houdt meekijkers buiten. Je gegevens zelf zijn niet versleuteld.',
-    regel5: 'Er is geen back-up. Verwijder je je profiel of Bloei, dan is alles weg.',
-    // Het weerbericht (data/weer.js): het enige wat over haar plaats het toestel verlaat, naar één weerdienst (niets wordt afgerond).
-    // Er wordt niets van bewaard. De dienst wordt niet genoemd; ze staat in public/licenties-derden.txt.
-    regel6: 'Voor het weer gaat je locatie naar één weerdienst. Je laatste plek blijft op dit toestel.',
-    // De klok op Vandaag (data/klok.js): Bloei vraagt alleen de tijd op, er gaat niets van haar mee. De dienst staat in public/licenties-derden.txt.
-    regel7: 'Voor de klok vraagt Bloei de juiste tijd op bij een tijddienst. Er gaat niets van jou mee.',
+    bijgewerkt: 'Bijgewerkt op 4 december 2026',
+    inleiding: 'Bloei is gemaakt om je gegevens bij jou te houden. Hier lees je wat er met je gegevens gebeurt, waarom, en welke rechten je hebt. Deze verklaring volgt de Europese privacywet GDPR en de Belgische privacywet van 30 juli 2018.',
+    wieKop: 'Wie is verantwoordelijk',
+    wie: 'Bloei is gemaakt door Wesley Bogaerts in Balen (België). Hij is verantwoordelijk voor de weinige gegevens die je toestel verlaten. Met vragen over je gegevens of je rechten kan je bij hem terecht: {contact}.',
+    contact: '{mail}',
+    contactMail: 'wesleybogaerts@hotmail.com',
+    toestelKop: 'Wat op je toestel blijft',
+    toestel: 'Alles wat je in Bloei bijhoudt, blijft op dit toestel: je naam, je foto, je geboortedatum, je maaltijden, je dranken, je supplementen, je gewicht, je notities, je badges en je instellingen. Het staat in de opslag van je browser, niet op een server. Er is geen account en niemand anders kan erbij, ook de maker niet.',
+    gezondheid: 'Een deel daarvan zijn gezondheidsgegevens, zoals je gewicht, wat je eet en je supplementen. Ook die verlaten je toestel nooit, tenzij je zelf een verslag of je supplementenlijst deelt. Dat doe je als bestand, en dan beslis jij met wie.',
+    dienstenKop: 'Wat je toestel verlaat',
+    diensten: 'Voor een paar dingen heeft Bloei een dienst op het internet nodig. Elke dienst ziet daarbij je internetadres (IP-adres), zoals bij elke website. Bloei stuurt nooit je naam, een cookie of iets uit je dagboek mee.',
+    app: 'De app zelf',
+    appTekst: 'Bloei wordt geladen van Vercel. Daar staat ook de tussenstap voor de waarschuwingen van het KMI.',
+    weer: 'Het weer',
+    weerTekst: 'Je locatie gaat naar Open-Meteo (OpenMeteo GmbH, Zwitserland), alleen als je je locatie voor Bloei toelaat. Je laatste plek blijft afgerond op dit toestel bewaard, voor als er even geen locatie is.',
+    kmi: 'Waarschuwingen van het KMI',
+    kmiTekst: 'Bloei haalt de waarschuwingen voor heel België op bij MeteoAlarm, zonder je locatie. Welke voor jouw plek gelden, kiest je toestel zelf.',
+    klok: 'De klok',
+    klokTekst: 'Bloei vraagt de juiste tijd op bij haar eigen server op Vercel. Er gaat niets van jou mee, alleen de vraag naar de tijd.',
+    herinneringen: 'Herinneringen',
+    herinneringenTekst: 'Zet je herinneringen aan, dan bewaart Cloudflare je pushadres en de uren die je kiest, en verder niets. Om misbruik te remmen houdt de dienst hoogstens twee uur een code bij die niet terug te rekenen is naar je internetadres.',
+    grondKop: 'Waarom dat mag',
+    grondToestemming: 'Je locatie voor het weer en je herinneringen: met jouw toestemming (artikel 6.1.a GDPR). Die geef je op je toestel, en je trekt ze in wanneer je wil door de locatie of de meldingen voor Bloei uit te zetten.',
+    grondBelang: 'De app laden, de klok en de waarschuwingen van het KMI: om Bloei te laten werken zoals je verwacht, met zo weinig mogelijk gegevens (gerechtvaardigd belang, artikel 6.1.f GDPR).',
+    // Artikel 13.2.e en 13.2.f GDPR: of je gegevens moet geven, en of er geautomatiseerde besluiten of profilering zijn.
+    verplichtKop: 'Moet je gegevens geven',
+    verplicht: 'Nee. Je locatie en je herinneringen zijn een keuze. Zonder locatie toont Bloei het weer van je laatste plek of van de hoofdstad, en zonder herinneringen krijg je geen meldingen. Bloei neemt geen geautomatiseerde besluiten over je en maakt geen profiel van je (artikel 22 GDPR).',
+    buitenKop: 'Buiten de Europese Unie',
+    buiten: 'Open-Meteo zit in Zwitserland, Vercel en Cloudflare in de Verenigde Staten. Voor die doorgifte steunt Bloei op een besluit van de Europese Commissie dat je gegevens daar even goed beschermd zijn (adequaatheidsbesluit, artikel 45 GDPR).',
+    bewaarKop: 'Hoe lang',
+    bewaarToestel: 'Op je toestel: tot je het zelf wist met Profiel verwijderen, of tot je Bloei verwijdert.',
+    bewaarPush: 'Je pushadres en uren: tot je de herinneringen uitzet.',
+    bewaarDiensten: 'Wat een dienst zelf bijhoudt, zoals zijn logboeken, valt onder het privacybeleid van die dienst.',
+    cookiesKop: 'Cookies',
+    cookies: 'Bloei plaatst geen cookies en gebruikt geen volgcode of statistieken. Wat Bloei in de opslag van je browser zet, is strikt nodig om de app te laten werken. Daarvoor vraagt de wet geen toestemming (artikel 10/2 van de wet van 30 juli 2018).',
+    // De vergrendeling (vergrendeling/: slot.js, pin.js, herstel.js, passkey.js, wisvanslot.js). Elke zin moet kloppen met die code.
+    veiligKop: 'Vergrendeling en veiligheid',
+    slot: 'Je kan Bloei vergrendelen met een pincode, of met Face ID, je vingerafdruk of het schermslot van je toestel. Staat de vergrendeling aan, dan vraagt Bloei je code telkens je de app opent of ernaar terugkeert. Gaat de app naar de achtergrond, dan schuift er meteen een gordijn over je dagboek.',
+    slotCode: 'Je pincode en je herstelcode bewaart Bloei nooit zelf, alleen een afdruk die niet terug te rekenen is naar je code, en alleen op dit toestel. Face ID, je vingerafdruk en je schermslot blijven bij je toestel: Bloei ziet je gezicht of je vingerafdruk nooit, en voor de vergrendeling is er geen server.',
+    slotFout: 'Typ je vijf keer een foute code, dan moet je even wachten, en na elke volgende fout langer: 30 seconden, dan 1, 5 en 15 minuten. Foute pogingen wissen nooit iets.',
+    slotVergeten: 'Ben je je code vergeten, dan kies je een nieuwe na een bevestiging met je toestel of met je herstelcode. Je oude code kan Bloei niet terughalen.',
+    slotWissen: 'Alles wissen vanaf het slot kan alleen na een bevestiging met het slot van je toestel. Zo kan wie je toestel vasthoudt, je dagboek niet zomaar wissen.',
+    veilig: 'Je pincode houdt meekijkers buiten, maar je gegevens zelf zijn niet versleuteld. Er is geen back-up: verwijder je je profiel of Bloei, dan is alles weg.',
+    rechtenKop: 'Je rechten',
+    rechten: 'Je hebt recht op inzage, verbetering, wissing, beperking, overdraagbaarheid en bezwaar (artikels 15 tot 22 GDPR). Omdat alles op je toestel staat, doe je het meeste zelf: inzien en verbeteren in de app, alles wissen met Profiel verwijderen en je gegevens meenemen met Delen. Voor wat een dienst van je heeft, kan je bij Wesley terecht.',
+    klachtKop: 'Een klacht',
+    // {mail} en {site} worden in ui/privacy.js een link die nooit over twee regels breekt.
+    klacht: 'Ben je niet tevreden over hoe Bloei met je gegevens omgaat, dan kan je klacht indienen bij de Gegevensbeschermingsautoriteit, Drukpersstraat 35, 1000 Brussel. Mailen kan naar {mail}, en meer lees je op {site}.',
+    klachtMail: 'contact@apd-gba.be',
+    klachtSite: 'hun website',
+    wijzigKop: 'Als er iets verandert',
+    wijzig: 'Verandert er iets aan deze verklaring, dan lees je het bij Wat is er nieuw.',
   },
 
   meer: {
@@ -1743,7 +1793,7 @@ export const TEKSTEN = {
         licenties: { titel: "Versie en licenties", tekst: "Onder Over staat welke versie van Bloei je hebt. Met Licenties van gebruikte onderdelen lees je welke bouwstenen Bloei gebruikt." },
         nieuw: { titel: "Wat is er nieuw", tekst: "Onderaan, bij Over, staat Wat is er nieuw. Daar lees je wat er in elke versie van Bloei veranderde. Na een update opent die lijst één keer vanzelf." },
         wissen: { titel: "Profiel verwijderen", tekst: "Onderaan, bij Over, wis je met Profiel verwijderen alles van dit toestel. Bloei vraagt eerst twee keer of je het zeker weet. Daarna begin je opnieuw bij het welkomscherm." },
-        privacy: { titel: "Privacy", tekst: "Onder Privacy lees je wat er met je gegevens gebeurt. Alles wat je bijhoudt, blijft op dit toestel." },
+        privacy: { titel: "Privacy", tekst: "Onder Over tik je op Privacy. Daar lees je wat er met je gegevens gebeurt en welke rechten je hebt. Alles wat je bijhoudt, blijft op dit toestel." },
       },
       delen: {
         voorbeeld: { titel: "Het voorbeeld lezen", tekst: "In het voorbeeld zie je hoe je verslag eruitziet, met jouw keuzes. Je kan erin scrollen en alles nalezen voor je het bewaart of verstuurt. Een tik op het pijltje onderaan schuift het verslag verder." },

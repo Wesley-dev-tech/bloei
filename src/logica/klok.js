@@ -1,26 +1,20 @@
 // De klok op Vandaag (data/klok.js, ui/klok.js): het rekenwerk, zonder netwerk en zonder scherm.
 //
-// Bloei vraagt de tijd in UTC op bij een tijddienst (TimeAPI.io) en zet ze om naar de tijdzone van het toestel. Die tijdzone kent het
+// Bloei vraagt de tijd in UTC op bij haar eigen functie op Vercel (api/tijd.js, /api/tijd) en zet ze om naar de tijdzone van het toestel. Die tijdzone kent het
 // toestel zelf (Europe/Brussels, Europe/Madrid, America/New_York, ...): de omzetting doet de browser (Intl), met zomer- en wintertijd erbij.
 // Reist ze naar een andere tijdzone en past het toestel zich aan, dan loopt de klok bij de volgende seconde mee.
 //
 // De dienst geeft één moment. Bloei onthoudt alleen hoeveel de klok van het toestel daarvan afwijkt (het verschil) en telt daarna zelf
 // verder met de klok van het toestel: zo verspringt de seconde elke seconde zonder elke seconde iets op te vragen.
 
-export const TIJD_ORIGIN = 'https://timeapi.io';
+// Het adres voor de tijd van nu in UTC: op hetzelfde adres als de app (geen andere dienst, 0.9.3).
+export const tijdAdres = () => '/api/tijd';
 
-// Het adres voor de tijd van nu in UTC.
-export const tijdAdres = () => `${TIJD_ORIGIN}/api/time/current/zone?timeZone=UTC`;
-
-// leesUtc(antwoord) -> ms sinds 1 januari 1970 (UTC), of null als het antwoord niet klopt.
-// De dienst geeft de delen apart (year, month, day, hour, minute, seconds, milliSeconds). Bloei rekent met die delen en niet met de tekst
-// dateTime: die heeft zeven cijfers na de seconde en geen Z, en niet elke browser leest dat hetzelfde.
+// leesUtc(antwoord) -> ms sinds 1 januari 1970 (UTC), of null als het antwoord niet klopt. api/tijd.js geeft { utc }.
+const OUDSTE = Date.UTC(2026, 0, 1); // een tijd van voor Bloei bestond, kan niet kloppen
 export function leesUtc(antwoord) {
-  const { year, month, day, hour, minute, seconds, milliSeconds } = antwoord ?? {};
-  if (![year, month, day, hour, minute, seconds].every(Number.isInteger)) return null;
-  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || seconds > 59) return null;
-  const ms = Date.UTC(year, month - 1, day, hour, minute, seconds, Number.isFinite(milliSeconds) ? Math.trunc(milliSeconds) : 0);
-  return Number.isFinite(ms) ? ms : null;
+  const utc = antwoord?.utc;
+  return Number.isFinite(utc) && utc >= OUDSTE ? Math.trunc(utc) : null;
 }
 
 // klokVerschil(utc, verstuurd, ontvangen) -> ms die bij de klok van het toestel opgeteld moeten worden.

@@ -2,11 +2,9 @@
 import { TEKSTEN } from '../teksten.js';
 import { dt } from './teksten.js';
 
-// De regel over Profiel verwijderen is in de demo onwaar (de knop wist er niets), en de demo vraagt geen weer op (ze toont voorbeeldweer):
-// alleen hier, in de demobundel, krijgen die twee regels de demotekst.
-TEKSTEN.privacy.regel5 = dt('privacyRegel5');
-TEKSTEN.privacy.regel6 = dt('privacyRegel6');
-TEKSTEN.privacy.regel7 = dt('privacyRegel7');
+// De privacyverklaring (ui/privacy.js) krijgt in de demo bovenaan een zin dat de demo niets bewaart en met geen dienst verbindt. Alleen hier,
+// in de demobundel: in de echte app staat die zin niet.
+TEKSTEN.privacy.demo = dt('privacyDemo');
 
 export { startBezoek } from './bezoek.js';
 export { toonBalk } from './balk.js';

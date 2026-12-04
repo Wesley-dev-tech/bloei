@@ -658,6 +658,29 @@ dialog.dialoog[open]::backdrop { animation: scherm-in var(--dur) var(--ease); }
    maat die op het ene scherm fors en op het andere klein oogt. De ondergrens houdt haar leesbaar op een heel smalle telefoon. */
 .watnieuw__blad .dialoog__acties > .knop { width: 60%; min-width: min(100%, 9rem); max-width: 100%; align-self: center; }
 
+/* De privacyverklaring (ui/privacy.js, 0.9.3): hetzelfde rustige blad als "Wat is er nieuw". De titel met het kruisje en de knop Sluiten blijven
+   staan, de tekst schuift binnenin met de gewone aanwijzing onderaan (scrolAanwijzing). Per onderwerp een kopje in de letter van een label en
+   daaronder gewone tekst; de diensten en de lijstjes met een zacht puntje. */
+.privacyblad__blad > .dialoog { overflow: hidden; }
+.privacyblad { max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; gap: var(--s-5); }
+@media (min-width: 960px), (min-width: 720px) and (min-height: 500.02px) { .privacyblad { max-height: 50dvh; } }
+.privacyblad:focus-visible { outline-offset: 4px; }
+.privacyblad__datum { margin: 0; }
+.privacyblad__deel { display: flex; flex-direction: column; gap: var(--s-2); }
+.privacyblad__kop { margin: 0; }
+.privacyblad__tekst { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); }
+/* Volledige blokken over de breedte (eigenaar, 4 december 2026): elke alinea loopt over de volle breedte van het blad, zonder inspringing of
+   opsommingsteken. Nooit een woord dat halverwege afbreekt: geen afbreekstreepjes, en een mailadres of link breekt niet over twee regels.
+   Links uitgelijnd en niet uitgevuld: zonder afbreken gaf uitvullen op een telefoon gaten tot 150 px tussen twee woorden (lange woorden zoals
+   Gegevensbeschermingsautoriteit). text-wrap: pretty houdt de regels zo gelijk mogelijk. */
+.privacyblad { hyphens: manual; overflow-wrap: normal; word-break: normal; }
+.privacyblad__tekst, .privacyblad__demo { text-align: left; text-wrap: pretty; }
+.privacyblad__link { white-space: nowrap; color: var(--c-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.privacyblad__dienst { display: flex; flex-direction: column; gap: 2px; }
+.privacyblad__naam { margin: 0; font-weight: 600; color: var(--c-text); font-size: var(--fs-body); line-height: var(--lh-body); }
+.privacyblad__demo { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-sm); background: var(--c-surface-soft); font-size: var(--fs-small); line-height: 1.4; }
+.privacyblad__blad .dialoog__acties > .knop { width: 60%; min-width: min(100%, 9rem); max-width: 100%; align-self: center; }
+
 /* ---------- Logo (§2) ---------- */
 .logo {
   --logo-t: 28px;

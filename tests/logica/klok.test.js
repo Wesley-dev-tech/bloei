@@ -2,19 +2,20 @@
 import { describe, expect, test } from 'vitest';
 import { klokTekst, klokVerschil, leesUtc, tijdAdres, totVolgendeSeconde } from '../../src/logica/klok.js';
 
-const ANTWOORD = { year: 2026, month: 12, day: 4, hour: 19, minute: 31, seconds: 45, milliSeconds: 250, dateTime: '2026-12-04T19:31:45.2500000', timeZone: 'UTC' };
+const ANTWOORD = { utc: Date.UTC(2026, 11, 4, 19, 31, 45, 250) }; // zoals api/tijd.js het geeft
 
 describe('klok', () => {
-  test('vraagt UTC op', () => {
-    expect(tijdAdres()).toBe('https://timeapi.io/api/time/current/zone?timeZone=UTC');
+  test('vraagt de tijd aan de eigen functie (geen andere dienst)', () => {
+    expect(tijdAdres()).toBe('/api/tijd');
   });
-  test('leest de delen van het antwoord als UTC', () => {
+  test('leest de tijd van het antwoord als UTC', () => {
     expect(leesUtc(ANTWOORD)).toBe(Date.UTC(2026, 11, 4, 19, 31, 45, 250));
   });
   test('een onvolledig of fout antwoord telt niet', () => {
     expect(leesUtc(null)).toBeNull();
-    expect(leesUtc({ ...ANTWOORD, hour: undefined })).toBeNull();
-    expect(leesUtc({ ...ANTWOORD, month: 13 })).toBeNull();
+    expect(leesUtc({})).toBeNull();
+    expect(leesUtc({ utc: 'nu' })).toBeNull();
+    expect(leesUtc({ utc: 0 })).toBeNull();
   });
   test('het verschil rekent met het midden van de vraag', () => {
     // verstuurd op 1000, ontvangen op 1200: de dienst gaf haar tijd rond 1100

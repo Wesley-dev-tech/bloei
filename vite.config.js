@@ -6,6 +6,7 @@ import { cspBeleid, dienstOrigin as leesDienstOrigin, inlineScriptHashes } from 
 import { WEER_ORIGIN } from './src/logica/weer.js';
 import { KMI_ORIGIN } from './src/logica/kmi.js';
 import kmiFunctie from './api/kmi.js';
+import tijdFunctie from './api/tijd.js';
 
 const WORTEL = import.meta.dirname;
 
@@ -163,6 +164,11 @@ function kmiDienst() {
   const koppel = (server) => server.middlewares.use('/api/kmi', (req, res) => kmiFunctie(req, res));
   return { name: 'bloei-kmi', configureServer: koppel, configurePreviewServer: koppel };
 }
+// De tijd voor de klok op Vandaag (api/tijd.js) ook lokaal op /api/tijd, in vite dev en vite preview: dezelfde functie als op Vercel.
+function tijdDienst() {
+  const koppel = (server) => server.middlewares.use('/api/tijd', (req, res) => tijdFunctie(req, res));
+  return { name: 'bloei-tijd', configureServer: koppel, configurePreviewServer: koppel };
+}
 
 // Content-Security-Policy als <meta> in de gebouwde pagina's (niet in dev: de dev-server van Vite heeft
 // inline scripts nodig). De hash is die van het inline thema-script in index.html.
@@ -246,6 +252,7 @@ export default defineConfig(({ mode }) => {
       demoVersie({ demo, adres: demo ? demoAdres(env) : '' }),
       csp(),
       kmiDienst(),
+      tijdDienst(),
       VitePWA({
         strategies: 'injectManifest',
         srcDir: 'src',

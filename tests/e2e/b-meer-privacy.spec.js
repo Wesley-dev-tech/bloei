@@ -1,4 +1,4 @@
-// BESLISSINGEN 339 en 345: de kaart Privacy op Algemeen (zes regels, elke rij eindigt gelijk en heeft geen leeg vlak), Gewicht en Favorieten van 960 tot 1440 px
+// 0.9.3: de knop Privacy op de kaart Over en de privacyverklaring in een blad (de kaart Privacy van BESLISSING 339 is weg). BESLISSING 345: Algemeen, Gewicht en Favorieten van 960 tot 1440 px
 // (kolommen eindigen gelijk, geen leeg vlak in het voorbeeld, geen uitgerekte rij) en Badges op Algemeen met alle badges behaald.
 import { test, expect } from '@playwright/test';
 import { vasteKlok } from './vaste-klok.js';
@@ -17,27 +17,40 @@ async function begin(page, route, soort, ids = ALLE) {
   await page.waitForTimeout(2000);
 }
 
-const REGELS = [
-  'Alles wat je bijhoudt, ook je geboortedatum, blijft op dit toestel. Geen account en geen cookies.',
-  'Voor herinneringen bewaart Cloudflare alleen je pushadres en uren. Geen naam, geen dagboek.',
-  'Voor het weer gaat je locatie naar één weerdienst. Je laatste plek blijft op dit toestel.',
-  'Voor de klok vraagt Bloei de juiste tijd op bij een tijddienst. Er gaat niets van jou mee.',
-  'Een verslag of je supplementenlijst deel je zelf, als bestand. Er staat alleen je lijst in.',
-  'Je pincode houdt meekijkers buiten. Je gegevens zelf zijn niet versleuteld.',
-  'Er is geen back-up. Verwijder je je profiel of Bloei, dan is alles weg.',
-];
-
-test('Algemeen: de kaart Privacy heeft haar zeven regels, elk met een tegel, en niets over wie de dienst beheert', async ({ page }) => {
+test('Algemeen: Over heeft de knop Privacy, die de privacyverklaring opent; er is geen kaart Privacy meer', async ({ page }) => {
   await begin(page, 'meer', 'gewoon');
-  const kaart = page.locator('.meer__raster > .privacy');
-  await expect(kaart).toHaveCount(1);
-  await expect(kaart.locator('.kaartkop')).toContainText('Privacy');
-  await expect(kaart.locator('.weetje__tekst')).toHaveText(REGELS);
-  await expect(kaart.locator('.weetje .tegel')).toHaveCount(7);
-  await expect(kaart).not.toContainText(/@|contact|beheerder/i);
+  await expect(page.locator('.meer__raster > .privacy')).toHaveCount(0);
+  const knoppen = page.locator('.over .over__acties > .knop');
+  await expect(knoppen).toHaveText(['Wat is er nieuw', 'Privacy', 'Profiel verwijderen']);
+  await page.locator('.over__privacy').click();
+  const blad = page.locator('.privacyblad__blad dialog[open]');
+  await expect(blad).toBeVisible();
+  await expect(blad.locator('.dialoog__titel')).toHaveText('Privacy');
+  for (const kop of ['Wie is verantwoordelijk', 'Wat op je toestel blijft', 'Wat je toestel verlaat', 'Waarom dat mag', 'Moet je gegevens geven', 'Buiten de Europese Unie', 'Hoe lang', 'Cookies', 'Vergrendeling en veiligheid', 'Je rechten', 'Een klacht', 'Als er iets verandert']) {
+    await expect(blad.locator('.privacyblad__kop', { hasText: kop })).toHaveCount(1);
+  }
+  await expect(blad).toContainText('Gegevensbeschermingsautoriteit');
+  // het blad houdt zijn vorm: de tekst schuift binnenin, de knop Sluiten blijft in beeld
+  const m = await page.evaluate(() => { const r = document.querySelector('.privacyblad'); return { schuift: r.scrollHeight > r.clientHeight, sluit: !!document.querySelector('.privacyblad__blad .dialoog__acties .knop') }; });
+  expect(m).toEqual({ schuift: true, sluit: true });
+  await blad.getByRole('button', { name: 'Sluiten' }).last().click();
+  await expect(page.locator('.privacyblad__blad')).toHaveCount(0);
   // "Profiel verwijderen" staat op één plaats: in Over
   await expect(page.getByRole('button', { name: 'Profiel verwijderen' })).toHaveCount(1);
 });
+
+// 0.9.3: met de derde knop wordt Over niet hoger dan voordien. Vanaf 1180 px staan de drie op één regel; tussen 720 en 1180 px op twee regels
+// (Wat is er nieuw en Privacy, dan Profiel verwijderen), zoals de twee knoppen daar al stonden. Op een telefoon onder elkaar, zonder dat ze raken.
+for (const [breedte, hoogte, regels] of [[1690, 1230, 1], [1440, 900, 1], [1280, 800, 1], [1180, 820, 1], [820, 1180, 2], [390, 844, 3]]) {
+  test(`Over ${breedte}: de knoppen staan op ${regels} regel(s) en raken elkaar niet`, async ({ page }) => {
+    await page.setViewportSize({ width: breedte, height: hoogte });
+    await begin(page, 'meer', 'gewoon');
+    const m = await page.evaluate(() => [...document.querySelectorAll('.over__acties > .knop')].map((k) => { const r = k.getBoundingClientRect(); return { top: Math.round(r.top), onder: r.bottom, links: r.left, rechts: r.right, hoogte: r.height }; }));
+    expect(new Set(m.map((k) => k.top)).size).toBe(regels);
+    for (const k of m) expect(k.hoogte, 'tikvlak minstens 44 px').toBeGreaterThanOrEqual(44);
+    for (let i = 1; i < m.length; i++) if (m[i].top === m[i - 1].top) expect(m[i].links - m[i - 1].rechts, 'ruimte tussen twee knoppen op één regel').toBeGreaterThanOrEqual(8);
+  });
+}
 
 for (const [breedte, hoogte] of [[1690, 1230], [1440, 900], [1280, 800], [1180, 820], [820, 1180], [390, 844]]) {
   test.describe(`Algemeen ${breedte}x${hoogte}`, () => {
@@ -52,72 +65,17 @@ for (const [breedte, hoogte] of [[1690, 1230], [1440, 900], [1280, 800], [1180, 
           return Object.values(rijen).map((r) => ({ namen: r.map((k) => k.naam).join(' | '), verschil: Math.max(...r.map((k) => k.onder)) - Math.min(...r.map((k) => k.onder)), aantal: r.length }));
         });
         for (const rij of m) expect(rij.verschil, `rij ${rij.namen} eindigt gelijk`).toBeLessThanOrEqual(2);
-        // twee kaarten naast elkaar op 720 px en breder, één kolom daaronder; de vier rijen: 2, 2, 2 en Privacy alleen
-        if (breedte >= 720) expect(m.map((r) => r.aantal)).toEqual([2, 2, 2, 1]);
+        // twee kaarten naast elkaar op 720 px en breder, één kolom daaronder; drie rijen van twee (0.9.3: de kaart Privacy is weg)
+        if (breedte >= 720) expect(m.map((r) => r.aantal)).toEqual([2, 2, 2]);
         else expect(m.every((r) => r.aantal === 1)).toBe(true);
         const gaten = await page.evaluate(meetLegeVlakken, '.meer__raster');
         // De kaart Naam en profielfoto heeft vanaf 1440 px een ruimte van 41 px onder de foto: ze bestond al en die breedte verandert niet (BESLISSING 345).
         const slecht = gaten.filter((k) => k.gat > 34 && !(soort === 'leeg' && /favorieten|badge/.test(k.naam)) && !(breedte >= 1440 && /meer__profiel/.test(k.naam))).map((k) => `${k.naam}: ${Math.round(k.gat)} px tussen ${k.tussen}`);
         expect(slecht, 'leeg vlak in een kaart').toEqual([]);
-        // Privacy: elke regel binnen de kaart en geen afgebroken woord
-        expect(await afbrekingen(page, '.privacy')).toEqual([]);
+        // Over: elke regel binnen de kaart en geen afgebroken woord
+        expect(await afbrekingen(page, '.over')).toEqual([]);
       });
     }
-  });
-}
-
-// Privacy is één raster: zes regels in gelijke cellen (3 x 2, 2 x 3 of 1 x 6), elke kolom loopt over alle rijen door.
-for (const [breedte, hoogte, kolommen] of [[1690, 1230, 3], [1440, 900, 3], [1280, 800, 3], [820, 1180, 2], [390, 844, 1]]) {
-  test.describe(`Privacy-raster ${breedte}`, () => {
-    test.use({ viewport: { width: breedte, height: hoogte }, hasTouch: breedte < 720, isMobile: breedte < 720 });
-    test(`zes regels in ${kolommen} kolom(men), uitgelijnd`, async ({ page }) => {
-      await begin(page, 'meer', 'gewoon');
-      const m = await page.evaluate(() => {
-        const cellen = [...document.querySelectorAll('.privacy .privacy__lijst > .weetje')].map((c) => {
-          const r = c.getBoundingClientRect();
-          const tegel = c.querySelector('.tegel').getBoundingClientRect();
-          const tekst = c.querySelector('.weetje__tekst');
-          const tr = tekst.getBoundingClientRect();
-          const lh = parseFloat(getComputedStyle(tekst).lineHeight);
-          return { x: r.left, y: r.top, b: r.width, tegelX: tegel.left, tegelY: tegel.top, tekstX: tr.left, tekstY: tr.top, regels: Math.round((tr.height - parseFloat(getComputedStyle(tekst).paddingTop)) / lh), leeg: tekst.textContent.trim() === '' };
-        });
-        return cellen;
-      });
-      expect(m).toHaveLength(6);
-      const uniek = (w) => [...new Set(w.map((x) => Math.round(x)))];
-      const kols = [...new Set(m.map((c) => Math.round(c.x)))];
-      expect(kols, 'aantal kolommen').toHaveLength(kolommen);
-      for (const x of kols) {
-        const kolom = m.filter((c) => Math.round(c.x) === x);
-        expect(Math.max(...kolom.map((c) => c.tegelX)) - Math.min(...kolom.map((c) => c.tegelX)), 'tegels van een kolom op één x').toBeLessThanOrEqual(1);
-        expect(Math.max(...kolom.map((c) => c.tekstX)) - Math.min(...kolom.map((c) => c.tekstX)), 'tekst van een kolom op één x').toBeLessThanOrEqual(1);
-      }
-      const rijen = [...new Set(m.map((c) => Math.round(c.y)))];
-      expect(rijen, 'aantal rijen').toHaveLength(6 / kolommen);
-      for (const y of rijen) {
-        const rij = m.filter((c) => Math.round(c.y) === y);
-        expect(Math.max(...rij.map((c) => c.tegelY)) - Math.min(...rij.map((c) => c.tegelY)), 'tegels van een rij op één y').toBeLessThanOrEqual(1);
-        // BESLISSING 568 en 569: de tekst staat als blok in het midden van haar tegel; de eerste tekstregels van een rij liggen dus niet meer op één y,
-        // maar het tekstblok steekt nooit boven zijn tegel uit (de tegel van 40 px bepaalt de rij; lijnMeting hieronder meet de regels).
-        for (const c of rij) expect(c.tekstY, 'het tekstblok steekt niet boven zijn tegel uit').toBeGreaterThanOrEqual(c.tegelY - 2);
-        expect(rij).toHaveLength(kolommen);
-      }
-      expect(Math.max(...m.map((c) => c.b)) - Math.min(...m.map((c) => c.b)), 'alle cellen even breed').toBeLessThanOrEqual(1);
-      // Hoogstens drie regels per zin. Uitzondering: de eerste zin is sinds BESLISSING 432 langer ("... Bloei gebruikt geen cookies en geen volgcode.") en
-      // staat in een cel smaller dan 300 px (1280 px: 280 px breed) op vier regels; gemeten 16 november: niets loopt uit de cel, de rijen blijven uitgelijnd.
-      const grens = (c, i) => (i === 0 && c.b < 300 ? 4 : 3);
-      expect(m.filter((c, i) => c.regels > grens(c, i)).map((c) => c.regels), 'geen zin over meer dan drie regels (de eerste in een smalle cel: vier)').toEqual([]);
-      expect(m.some((c) => c.leeg), 'geen lege cel').toBe(false);
-      // gelijke afstand: tussen kolommen en tussen rijen
-      const kolAfstand = uniek(kols.slice(1).map((x, i) => x - kols[i] - m[0].b));
-      expect(kolAfstand.length <= 1 ? true : Math.max(...kolAfstand) - Math.min(...kolAfstand) <= 1, 'gelijke kolomafstand').toBe(true);
-      // één gap voor de rijen en één voor de kolommen, en alle rijen even hoog (gelijke rijafstand)
-      const gaten = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.privacy .privacy__lijst')); return { rij: s.rowGap, kolom: s.columnGap, auto: s.gridAutoRows }; });
-      expect(gaten.rij).not.toBe('normal');
-      expect(gaten.kolom).not.toBe('normal');
-      const pitch = rijen.slice(1).map((y, i) => y - rijen[i]);
-      if (kolommen > 1) expect(Math.max(...pitch) - Math.min(...pitch), 'gelijke rijafstand').toBeLessThanOrEqual(1);
-    });
   });
 }
 
@@ -235,7 +193,7 @@ test('Instellingen Gewicht: de grafiek in het voorbeeld is inert (geen tabstop, 
 // een Range over het eerste teken plus 0,37 x de lettergrootte (zoals op het scherm Uitleg); die schatting ligt door de halve regelafstand 4 tot 5 px onder
 // de echte inkt, dus de grens is 6 px. De exacte stand van de inkt meet x-weetjes-uitlijning.spec.js op pixels.
 const lijnMeting = () =>
-  [...document.querySelectorAll('.privacy .weetje, .instel__weetjesrij .weetje')]
+  [...document.querySelectorAll('.instel__weetjesrij .weetje')]
     .filter((e) => e.offsetParent)
     .map((e) => {
       const t = e.querySelector('.weetje__tekst');
@@ -251,23 +209,13 @@ const lijnMeting = () =>
       const letters = eerste.top + 0.37 * parseFloat(getComputedStyle(t).fontSize);
       const blok = [...alle.getClientRects()].filter((r) => r.width > 0);
       const blokMidden = (Math.min(...blok.map((r) => r.top)) + Math.max(...blok.map((r) => r.bottom))) / 2;
-      return { regels, verschil: Math.round((letters - tegel.top) * 10) / 10, middenVerschil: Math.round((blokMidden - (tegel.top + tegel.bottom) / 2) * 10) / 10, privacy: !!e.closest('.privacy') };
+      return { regels, verschil: Math.round((letters - tegel.top) * 10) / 10, middenVerschil: Math.round((blokMidden - (tegel.top + tegel.bottom) / 2) * 10) / 10 };
     })
     .filter(Boolean);
 
 for (const [breedte, hoogte] of [[1690, 1230], [1440, 900], [1280, 800], [820, 1180], [390, 844]]) {
   test.describe(`Tegel en tekst ${breedte}`, () => {
     test.use({ viewport: { width: breedte, height: hoogte }, hasTouch: breedte < 720, isMobile: breedte < 720 });
-    test('Privacy: tegel en eerste tekstregel beginnen op één lijn, in elke cel', async ({ page }) => {
-      await begin(page, 'meer', 'gewoon');
-      const m = await page.evaluate(lijnMeting);
-      expect(m.filter((x) => x.privacy)).toHaveLength(6);
-      for (const x of m.filter((y) => y.privacy)) {
-        expect(x.verschil, `Privacy: de tekst steekt niet boven de tegel uit (${x.verschil} px)`).toBeGreaterThanOrEqual(-2);
-        if (x.regels >= 3) expect(x.verschil, `Privacy: drie of meer regels beginnen bij de tegelrand (${x.verschil} px)`).toBeLessThanOrEqual(6);
-        else expect(Math.abs(x.middenVerschil), `Privacy: ${x.regels} regel(s) als blok in het midden van de tegel (${x.middenVerschil} px)`).toBeLessThanOrEqual(2);
-      }
-    });
     // Vergrendeling bouwt zijn blok "Goed om te weten" zelf (src/vergrendeling/scherm.js, niet van deze bouwer): daar staat BESLISSING 361 en 362 nog open.
     for (const route of ['meer/instellingen', 'meer/gewicht', 'meer/profiel', 'meer/favorieten']) {
       test(`${route}: "Goed om te weten" heeft een kop met lijn eronder en uitgelijnde tegels`, async ({ page }) => {

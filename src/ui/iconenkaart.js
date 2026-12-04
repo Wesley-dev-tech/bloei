@@ -69,7 +69,6 @@ export const ICOON = {
   periode: { naam: 'calendar-days', familie: 'delen', stijl: 'solid' },
   uitleg: { naam: 'circle-info', familie: 'neutraal', stijl: 'solid' }, // "Goed om te weten" en Over
   weer: { naam: 'cloud-sun', familie: 'neutraal', stijl: 'solid' }, // de regel over het weerbericht bij Privacy
-  klok: { naam: 'klok', familie: 'neutraal', stijl: 'eigen' }, // de regel over de klok bij Privacy (eigen tekening: Font Awesome Free heeft hier geen klok)
   herinneringen: { naam: 'bell', familie: 'neutraal', stijl: 'solid' }, // het scherm Herinneringen, zijn rijen en weetjes; gevuld en neutraal, zoals vergrendeling en uitleg
   bewaren: { naam: 'floppy-disk', familie: 'neutraal', stijl: 'solid' }, // actie zonder tegel: de knop "Pdf bewaren" op het scherm Delen
   foto: { naam: 'camera', familie: 'neutraal', stijl: 'solid' },
