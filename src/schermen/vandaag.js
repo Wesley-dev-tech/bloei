@@ -44,6 +44,8 @@ import { noteerMoment, openingVoor, reactieVoor } from '../data/motivatiestand.j
 import { startWeer, weerStand } from '../data/weer.js';
 import { weerSoort } from '../logica/weer.js';
 import { weerkaart, weerregel } from '../ui/weerkaart.js';
+import { startKlok } from '../data/klok.js';
+import { klok } from '../ui/klok.js';
 import { telMomenten } from '../logica/supplementen.js';
 import { feestdagOp, isJarig, leeftijdOp, seizoenOp } from '../logica/kalender.js';
 
@@ -111,6 +113,11 @@ export function toon(houder) {
         kortWeer.teken(stand);
       }),
     );
+    // De klok naast de datum (ui/klok.js): de tijd in UTC van een tijddienst, in de tijdzone van het toestel, met de seconden.
+    // Ze tikt zelf verder en gaat mee weg als het scherm opnieuw getekend wordt of dichtgaat.
+    startKlok();
+    const tijd = klok();
+    beheer.opruim(tijd.stop);
     const schrijfDag = dagBinder(datum);
     // Het dagdeel van deze tekening (R2-01, BESLISSING 411): is er invoer bezig, dan blijft dat van de vorige tekening staan, op dezelfde dag; een nieuwe dag gaat meteen door.
     const houdVast = staat.getoondDeel !== null && staat.getoondDatum === datum && invoerBezig(houder);
@@ -163,7 +170,8 @@ export function toon(houder) {
         'div',
         { class: 'begroeting__tekst' },
         h('h1', { class: 't-hero begroeting__titel' }, h('span', { class: 'begroeting__groet' }, groet), ...(voornaam ? [' ', h('span', { class: 'begroeting__naam' }, voornaam)] : [])),
-        h('p', { class: 'label begroeting__datum' }, opmaakDatum(datum, 'lang', new Date(0))), // referentie 1970: het jaar staat er altijd bij
+        // De datum en ernaast de klok, op één regel (referentie 1970: het jaar staat er altijd bij).
+        h('p', { class: 'label begroeting__datum' }, h('span', { class: 'begroeting__dag' }, opmaakDatum(datum, 'lang', new Date(0))), tijd.el),
         kortWeer.el,
       ),
       // De knop Delen (naar het verslag voor bv. de diëtiste) staat alleen als het icoon bestaat; op een telefoon alleen het icoon.

@@ -695,6 +695,8 @@ export const TEKSTEN = {
     // Het weerbericht (data/weer.js): het enige wat over haar plaats het toestel verlaat, naar één weerdienst (niets wordt afgerond).
     // Er wordt niets van bewaard. De dienst wordt niet genoemd; ze staat in public/licenties-derden.txt.
     regel6: 'Voor het weer gaat je locatie naar één weerdienst. Je laatste plek blijft op dit toestel.',
+    // De klok op Vandaag (data/klok.js): Bloei vraagt alleen de tijd op, er gaat niets van haar mee. De dienst staat in public/licenties-derden.txt.
+    regel7: 'Voor de klok vraagt Bloei de juiste tijd op bij een tijddienst. Er gaat niets van jou mee.',
   },
 
   meer: {
@@ -1654,6 +1656,8 @@ export const TEKSTEN = {
         kop: { titel: "Rondleiding", tekst: "Bovenaan staat een vraagteken. Daarmee start je deze rondleiding opnieuw, wanneer je maar wil. Je vindt het op elk scherm terug." },
         instellingen: { titel: "Algemeen", tekst: "Naast Delen staat een tandwiel. Daarachter zit Algemeen: je profiel, je favoriete maaltijden, je badges en alle instellingen." },
         // Alleen op een telefoon: het weer in het kort onder de datum (ui/weerkaart.js, weerregel).
+        // De klok naast de datum (ui/klok.js): op elk toestel.
+        klok: { titel: "De klok", tekst: "Naast de datum loopt de klok, tot op de seconde. Het klokje ervoor tikt mee. Bloei haalt de juiste tijd op en zet ze om naar de tijdzone van je toestel, ook in de zomer en op reis." },
         weerregel: { titel: "Het weer in het kort", tekst: "Onder de datum staat het weer in het kort: de temperatuur van nu, de laagste en de hoogste van vandaag en de kans op regen van dit uur. Tik erop en je gaat naar het hele weerbericht onderaan." },
         // De kaart met het weerbericht (ui/weerkaart.js), naast de motivator; op een telefoon helemaal onderaan.
         weer: { titel: "Het weer bij jou", tekst: "Hier staat het weer bij jou: bovenaan de temperatuur van nu, het weerbeeld, hoe het aanvoelt en wanneer er neerslag komt. Daaronder staan tien cijfers van vandaag, met de eerstvolgende zon op en zon onder, en de komende dagen. Waarschuwt het KMI, dan staat er Let op! bij." },

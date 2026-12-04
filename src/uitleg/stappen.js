@@ -50,6 +50,8 @@ export const STAPPEN = {
     { id: 'instellingen', doel: '.begroeting__instellingen' },
     // Alleen op een telefoon: het weer in het kort onder de datum, in een afgeronde pil (ui/weerkaart.js, weerregel). Eén tik brengt haar
     // naar de kaart Het weer onderaan. Vanaf 720 px staat de pil er niet en slaat de rondleiding deze stap vanzelf over.
+    // De klok naast de datum (ui/klok.js), op elk toestel.
+    { id: 'klok', doel: '.begroeting__datum' },
     { id: 'weerregel', doel: '.weerregel__pil' },
     { id: 'dag', doel: '.voortgang' },
     { id: 'badges', doel: '[data-uitleg="badges"]' },

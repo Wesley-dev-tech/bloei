@@ -8,6 +8,15 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.9.1',
+    datum: '2026-12-04',
+    tijd: '20:51',
+    punten: [
+      { begrip: 'algemeen', tekst: 'Naast de datum op Vandaag loopt nu de klok, tot op de seconde, met een klokje dat meetikt.' },
+      { begrip: 'algemeen', tekst: 'Bloei haalt de juiste tijd op en volgt de tijdzone van je toestel, ook op reis.' },
+    ],
+  },
+  {
     versie: '0.9.0',
     datum: '2026-12-04',
     tijd: '07:00',

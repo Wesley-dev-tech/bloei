@@ -480,3 +480,21 @@
   .vandaag__rij1 > .weerkaart.kaart.kaart[data-niveau] > .kaartkop.kaartkop { display: block; position: absolute; top: var(--s-5); right: var(--s-5); min-height: 0; margin: 0; padding: 0; border-bottom: 0; }
   .vandaag__rij1 > .weerkaart[data-niveau] > .kaartkop > :not(.kaartkop__eind) { display: none; }
 }
+
+/* De klok naast de datum onder de begroeting (ui/klok.js, data/klok.js, 0.9.1): uren, minuten en seconden in de tijdzone van het toestel.
+   Een puntje scheidt ze van de datum, zoals in de weerregel. De klok blijft altijd bij elkaar (nooit over twee regels) en de cijfers zijn
+   even breed, zodat er niets verschuift als de seconden verspringen. De tijd staat iets donkerder dan de datum: ze leeft, de datum niet. */
+.begroeting__tijd { white-space: nowrap; }
+.begroeting__punt { display: inline-block; width: 3px; height: 3px; margin: 0 .7em; border-radius: 50%; background: currentColor; vertical-align: middle; position: relative; top: -.08em; opacity: .7; }
+.begroeting__klok { font-variant-numeric: tabular-nums; color: var(--c-text); }
+/* Het klokicoon vooraan de tijd: even groot als het weerbeeld in de weerregel (in verhouding tot de letters) en in dezelfde kleur. */
+.begroeting__klokicoon { width: 1.286em; height: 1.286em; margin: -.3em .45em -.3em 0; vertical-align: -.03em; color: var(--c-day); } /* negatieve marge boven en onder: de regel wordt er niet hoger door */
+/* Op een smalle telefoon (kolom smaller dan 310 px, zoals een iPhone SE) past de langste datum met de klok (WOENSDAG 30 SEPTEMBER 2026 en de tijd)
+   niet op één regel met de gewone letterafstand: daar staan de letters iets dichter en zijn de ruimtes rond het puntje en het klokicoon wat smaller. Zo blijft het één regel, zonder extra hoogte. */
+@media (max-width: 719.98px) {
+  @container begroet-tel (max-width: 309.98px) {
+    .vandaag .begroeting__datum { letter-spacing: .01em; }
+    .vandaag .begroeting__punt { margin: 0 .4em; }
+    .vandaag .begroeting__klokicoon { margin-right: .3em; }
+  }
+}

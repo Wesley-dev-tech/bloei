@@ -664,6 +664,11 @@ Bloei toont de waarschuwing van het KMI (code geel, oranje of rood) voor de plek
 waarschuwingen van heel België op, zonder plek, en kiest op het toestel welke gelden. Er wordt niets van bewaard.
 Bron: KMI, via MeteoAlarm (EUMETNET).
 ==============================================================================
+TimeAPI.io (https://timeapi.io), de tijd van nu in UTC
+De klok op Vandaag vraagt de tijd in UTC op bij TimeAPI.io en zet ze op het toestel om naar de tijdzone van het toestel.
+Er gaat niets van de gebruiker mee en er wordt niets van bewaard: Bloei onthoudt alleen in het geheugen hoeveel de klok
+van het toestel afwijkt.
+==============================================================================
 Grenzen van de provincies (om de waarschuwingen van het KMI bij de plek te zoeken): Statbel, statistische sectoren 2025,
 samengevoegd door bmesuere/belgium-topojson (https://github.com/bmesuere/belgium-topojson), CC0 1.0. Vereenvoudigd.
 ==============================================================================

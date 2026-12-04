@@ -53,6 +53,7 @@ import { volgBediening } from './kern/bediening.js';
 import { toonWatIsNieuwBijStart } from './ui/watisnieuw.js';
 import { startFeest } from './ui/feest.js';
 import { startWeer } from './data/weer.js';
+import { startKlok } from './data/klok.js';
 
 async function start() {
   // BESLISSING 405: wacht er een nieuwe versie, dan neemt die nu over en herlaadt de pagina één keer, vóór er iets getekend wordt.
@@ -69,6 +70,7 @@ async function start() {
   // Het weerbericht: de plek en het weer van nu ophalen begint hier al, naast al de rest, zodat ze klaarstaan als Vandaag getekend wordt.
   // Alleen als het toestel de locatie voor Bloei al toeliet; anders begint het pas op Vandaag (data/weer.js). Niet blokkerend.
   startWeer({ vroeg: true });
+  startKlok(); // de klok op Vandaag gelijkt af met de tijddienst, ook voor het eerste scherm
   volgBediening(); // data-bediening op html (aanraak, muis, toetsen): basis.css verbergt de ring bij aanraking, vóór het slot
   installeerVrijstellingen();
   await pasThemaToe();

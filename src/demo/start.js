@@ -6,6 +6,7 @@ import { dt } from './teksten.js';
 // alleen hier, in de demobundel, krijgen die twee regels de demotekst.
 TEKSTEN.privacy.regel5 = dt('privacyRegel5');
 TEKSTEN.privacy.regel6 = dt('privacyRegel6');
+TEKSTEN.privacy.regel7 = dt('privacyRegel7');
 
 export { startBezoek } from './bezoek.js';
 export { toonBalk } from './balk.js';

@@ -361,6 +361,7 @@ export function toon(houder) {
       ['home', t('privacy.regel1')],
       ['herinneringen', t('privacy.regel2')],
       ['weer', t('privacy.regel6')], // de tweede dienst waarmee de app verbindt: het weerbericht, naast de herinneringen
+      ['klok', t('privacy.regel7')], // de klok op Vandaag: alleen de tijd wordt opgevraagd
       ['verslag', t('privacy.regel3')],
       ['profiel', t('privacy.regel4')], // BESLISSING 567: niet het slotje van de kaartkop
       ['verwijderen', t('privacy.regel5')],

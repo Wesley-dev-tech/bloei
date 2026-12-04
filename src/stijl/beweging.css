@@ -30,6 +30,15 @@
   /* Wijd open komen de punten van de blaadjes net buiten het vlak van de tekening: die mogen niet afgesneden worden. */
   .logo__merk--licht, .logo__merk--nacht { overflow: visible; }
 
+  /* ---------- De klok naast de tijd op Vandaag (ui/klok.js, .icoon--tikt) ---------- */
+  /* De grote wijzer tikt elke seconde een stap verder, in de pas met de seconden ernaast, en veert even na zoals een echte
+     secondewijzer. De kleine wijzer staat op het uur van nu. ui/klok.js zet de hoek; hier staat alleen het draaipunt (het midden van
+     de wijzerplaat, 256 256) en de veer. */
+  .icoon--tikt { overflow: visible; }
+  .icoon--tikt .k-wijzer, .icoon--tikt .k-uur { transform-box: view-box; transform-origin: 256px 256px; }
+  .icoon--tikt .k-wijzer { transition: transform .4s cubic-bezier(.3, 1.9, .55, 1); }
+  .icoon--tikt .k-uur { transition: transform .8s var(--ease, ease); }
+
   /* ---------- Het weer van nu ---------- */
   /* Wat valt, drijft of uitstraalt, mag buiten het vlak van het icoon komen. */
   .icoon--leeft { overflow: visible; }
