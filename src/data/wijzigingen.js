@@ -8,6 +8,14 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.9.5',
+    datum: '2026-12-04',
+    tijd: '22:11',
+    punten: [
+      { begrip: 'weer', tekst: 'Bij mist schuiven de lagen duidelijk langs elkaar en worden ze even dunner. De wolk erboven zwelt rustig aan.' },
+    ],
+  },
+  {
     versie: '0.9.4',
     datum: '2026-12-04',
     tijd: '22:03',
