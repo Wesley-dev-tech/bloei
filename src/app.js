@@ -6,7 +6,7 @@ import { tabbalk as maakTabbalk, zijbalk as maakZijbalk, legeToestand, sluitAlle
 import { koppelGlaslens } from './ui/glaslens.js';
 import { isOpen as slotIsOpen } from './vergrendeling/slot.js';
 import { h } from './ui/dom.js';
-import { dagdeel, vandaag as vandaagSleutel } from './kern/datum.js';
+import { DAGDEEL_UREN, dagdeel, vandaag as vandaagSleutel } from './kern/datum.js';
 import { bewaarAlles } from './schermen/hulp.js';
 import { isStartKlaar } from './data/instellingen.js';
 import { tekstveldActief, venster } from './kern/invoer.js';
@@ -562,8 +562,8 @@ export function startApp(houder) {
 
 // ---- De dagwissel en het dagdeel (BESLISSING 203 en 145) ----
 // Blijft de app open over middernacht, dan toonde ze nog de dag van gisteren en kwam een nieuwe invoer op gisteren terecht.
-// Hier staat de ene wachter: hij onthoudt de dag en het dagdeel (ochtend vanaf 7, middag vanaf 12, avond vanaf 17 uur) en kijkt of ze veranderd zijn
-// bij terugkeer naar de app (visibilitychange, pageshow, focus) en met een timer die kort na elke grens afloopt (middernacht, 7, 12 en 17 uur).
+// Hier staat de ene wachter: hij onthoudt de dag en het dagdeel (ochtend vanaf 5, middag vanaf 12, avond vanaf 17 uur) en kijkt of ze veranderd zijn
+// bij terugkeer naar de app (visibilitychange, pageshow, focus) en met een timer die kort na elke grens afloopt (middernacht, 5, 12 en 17 uur).
 // Bij een andere dag: wat wacht wordt eerst bewaard, dan gaat 'dag:gewijzigd' uit ({ oud, nieuw }, ook als DOM-gebeurtenis) en de huidige route wordt opnieuw
 // getekend, zodat elk scherm zijn datum opnieuw berekent. Een route met een uitdrukkelijke datum in de hash (een eerdere dag, een bereik) blijft staan.
 // Bij een ander dagdeel hertekenen alleen de schermen die het tonen (Vandaag met de begroeting, Supplementen met de momenten).
@@ -620,11 +620,11 @@ function bewaakDagwissel(hertoon, schermhouder) {
     zetScroll(hoogte);
   }
 
-  // De timer loopt af kort na de volgende grens: middernacht, 7, 12 of 17 uur.
+  // De timer loopt af kort na de volgende grens: middernacht, 5, 12 of 17 uur (dezelfde uren als dagdeel(), uit DAGDEEL_UREN).
   function plan() {
     clearTimeout(dagTimer);
     const nu = new Date();
-    const grenzen = [0, 7, 12, 17, 24].map((uur) => new Date(nu.getFullYear(), nu.getMonth(), nu.getDate(), uur, 0, 1));
+    const grenzen = [0, DAGDEEL_UREN.ochtend, DAGDEEL_UREN.middag, DAGDEEL_UREN.avond, 24].map((uur) => new Date(nu.getFullYear(), nu.getMonth(), nu.getDate(), uur, 0, 1));
     const volgende = grenzen.find((g) => g > nu);
     dagTimer = setTimeout(() => {
       controleer();

@@ -164,9 +164,9 @@ describe('schema van een dag en innames per moment', () => {
     await expect(zetInname(dag(1), a.id, true)).rejects.toThrow('toekomst');
   });
 
-  test('momentVanNu: ochtend 07:00 tot 11:59, middag 12:00 tot 16:59, avond 17:00 tot 06:59 (zelfde grenzen als de begroeting)', () => {
+  test('momentVanNu: ochtend 05:00 tot 11:59, middag 12:00 tot 16:59, avond 17:00 tot 04:59 (zelfde grenzen als de begroeting)', () => {
     const om = (u, m = 0) => momentVanNu(new Date(2026, 10, 13, u, m));
-    expect([om(0, 30), om(6, 59), om(7), om(11, 59), om(12), om(16, 59), om(17), om(23, 59)]).toEqual(['avond', 'avond', 'ochtend', 'ochtend', 'middag', 'middag', 'avond', 'avond']);
+    expect([om(0, 30), om(4, 59), om(5), om(6, 52), om(11, 59), om(12), om(16, 59), om(17), om(23, 59)]).toEqual(['avond', 'avond', 'ochtend', 'ochtend', 'ochtend', 'middag', 'middag', 'avond', 'avond']);
   });
 });
 

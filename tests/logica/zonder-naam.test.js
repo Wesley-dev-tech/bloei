@@ -39,7 +39,7 @@ describe('voornaam en initiaal', () => {
 
 describe('begroeting', () => {
   test('met naam blijft de komma, zonder naam is het alleen het woord van het moment', () => {
-    for (const dagdeel of ['ochtend', 'middag', 'avond']) {
+    for (const dagdeel of ['ochtend', 'middag', 'avond', 'nacht']) {
       const voor = t('begroeting.' + dagdeel, { naam: '\u0001' }).split('\u0001')[0];
       expect(groetVoor(voor, 'Testnaam')).toMatch(/^Goeie\w+,$/);
       const zonder = groetVoor(voor, '');

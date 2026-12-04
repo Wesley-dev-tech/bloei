@@ -27,6 +27,7 @@ export const TEKSTEN = {
     ochtend: 'Goeiemorgen, {naam}',
     middag: 'Goeiemiddag, {naam}',
     avond: 'Goeienavond, {naam}',
+    nacht: 'Goeienacht, {naam}',
   },
 
   maaltijd: {

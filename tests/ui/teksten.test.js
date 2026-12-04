@@ -70,6 +70,7 @@ describe('teksten', () => {
       'begroeting.ochtend': 'Goeiemorgen, {naam}',
       'begroeting.middag': 'Goeiemiddag, {naam}',
       'begroeting.avond': 'Goeienavond, {naam}',
+      'begroeting.nacht': 'Goeienacht, {naam}',
       'maaltijd.vraag': 'Wat heb je gegeten?',
       'maaltijd.zelfde': 'Zelfde als gisteren',
       'dag.notitie': 'Nog iets over vandaag?',

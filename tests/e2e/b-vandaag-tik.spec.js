@@ -41,7 +41,7 @@ test('Supplementen op Vandaag: het tijdvak vóór het afvinken, "Genomen om" ern
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.goto('./#/vandaag');
   const rij = page.locator('.suppkaart .momentrij[data-moment="ochtend"]');
-  await expect(rij).toContainText('van 7 tot 12 uur');
+  await expect(rij).toContainText('van 5 tot 12 uur');
   await expect(page.locator('.suppkaart')).not.toContainText(/\d+ supplement/);
   await rij.click();
   await expect(rij).toContainText('Genomen om 9.05 uur');

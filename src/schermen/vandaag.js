@@ -31,7 +31,7 @@ import { luister } from '../kern/bus.js';
 import { invoerBezig } from '../kern/invoer.js';
 import { installatiestrook } from '../pwa/installatie.js';
 import { motivatieZin, t } from '../teksten.js';
-import { DAGDEEL_UREN, dagdeel, naarSleutel, nuAlsTijd, opmaakDatum, vandaag, weekStart } from '../kern/datum.js';
+import { DAGDEEL_UREN, dagdeel, groetdeel, naarSleutel, nuAlsTijd, opmaakDatum, vandaag, weekStart } from '../kern/datum.js';
 import { opmaakLiter, opmaakMl } from '../kern/getal.js';
 import { leesInstelling } from '../data/instellingen.js';
 import { leesDag } from '../data/dagen.js';
@@ -88,7 +88,7 @@ let aantalDranktegels = 0;
 
 export function toon(houder) {
   // De begroeting beweegt alleen bij het openen van het scherm, niet bij elke hertekening na een tik.
-  const staat = { animeer: true, klaar: null, zin: null, getoondDatum: null, getoondDeel: null, weerOpening: null, weerGroep: null };
+  const staat = { animeer: true, klaar: null, zin: null, getoondDatum: null, getoondDeel: null, getoondGroet: null, weerOpening: null, weerGroep: null };
   const stopViering = luister('doel:gehaald', () => (viering = true));
 
   const opruim = beheerScherm(houder, async (beheer) => {
@@ -113,9 +113,13 @@ export function toon(houder) {
     );
     const schrijfDag = dagBinder(datum);
     // Het dagdeel van deze tekening (R2-01, BESLISSING 411): is er invoer bezig, dan blijft dat van de vorige tekening staan, op dezelfde dag; een nieuwe dag gaat meteen door.
-    const deel = staat.getoondDeel !== null && staat.getoondDatum === datum && invoerBezig(houder) ? staat.getoondDeel : dagdeel();
+    const houdVast = staat.getoondDeel !== null && staat.getoondDatum === datum && invoerBezig(houder);
+    const deel = houdVast ? staat.getoondDeel : dagdeel();
+    // De begroeting heeft een eigen woord voor de nacht (00:00 tot 04:59: "Goeienacht"); ook dat blijft staan zolang er invoer bezig is.
+    const groetDeel = houdVast && staat.getoondGroet !== null ? staat.getoondGroet : groetdeel();
     staat.getoondDatum = datum;
     staat.getoondDeel = deel;
+    staat.getoondGroet = groetDeel;
     const na = []; // wat na het plaatsen in het scherm beweegt: alleen bij het openen of als iets net klaar raakte
     const opent = staat.animeer && eersteToon('vandaag:kaarten');
     // BESLISSING 735: de tabellen voor reeks, week, kalender, "welkom terug" en badges worden per tekening één keer gelezen (elk een eigen korte
@@ -149,7 +153,7 @@ export function toon(houder) {
     // Cormorant cursief, het beeldmerk als rustig merkelement en de datum eronder.
     // Zonder naam: alleen het woord van het moment, zonder komma en zonder aanspreking.
     const voornaam = voornaamVan(naam);
-    const groet = groetVoor(t('begroeting.' + deel, { naam: '\u0001' }).split('\u0001')[0], voornaam);
+    const groet = groetVoor(t('begroeting.' + groetDeel, { naam: '\u0001' }).split('\u0001')[0], voornaam);
     const begroeting = h(
       'header',
       { class: 'vandaag__begroeting' },

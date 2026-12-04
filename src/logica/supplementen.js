@@ -303,7 +303,7 @@ export function telMomenten(r) {
 }
 
 // Welk moment past bij nu: dezelfde grenzen als de begroeting (dagdeel in kern/datum.js, DAGDEEL_UREN):
-// ochtend 07:00 tot 11:59, middag 12:00 tot 16:59, avond 17:00 tot 06:59.
+// ochtend 05:00 tot 11:59, middag 12:00 tot 16:59, avond 17:00 tot 04:59.
 export function momentVanNu(nu = new Date()) {
   return dagdeel(nu);
 }

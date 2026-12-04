@@ -7,7 +7,7 @@ import { verjaardagKiezer } from '../ui/verjaardag.js';
 import { vierAlsHetZoverIs } from '../ui/feest.js';
 import { ICOON, begripOpties } from '../ui/iconenkaart.js';
 import { kaart, kaartkop, knop, rij, tekstveld, strook, schermkop, beeldmerk, icoontegel } from '../ui/componenten.js';
-import { dagdeel, opmaakDatum, vandaag } from '../kern/datum.js';
+import { groetdeel, opmaakDatum, vandaag } from '../kern/datum.js';
 import { weetjesVoor } from '../ui/weetjes.js';
 import { eersteToon, komOp } from '../ui/beweging.js';
 import { profielfoto } from '../ui/beeld.js';
@@ -58,7 +58,7 @@ export function toon(houder) {
     // ---- Zo ziet het eruit: de begroeting zoals op Vandaag (beeldmerk, groet, voornaam in cursief, datum, foto of initiaal), met daaronder de
     // vier vakken van de motivator. Ze beweegt mee met wat je typt.
     // Zonder naam (het veld is leeg): alleen het woord van het moment, zonder komma, en een neutraal icoon in de cirkel.
-    const groetKaal = t('begroeting.' + dagdeel(), { naam: '\u0001' }).split('\u0001')[0];
+    const groetKaal = t('begroeting.' + groetdeel(), { naam: '\u0001' }).split('\u0001')[0];
     const groetWoord = h('span', { class: 'profielvoorbeeld__woord' });
     const begroetNaam = h('span', { class: 'profielvoorbeeld__naam' });
     const naamDeel = h('span', { class: 'profielvoorbeeld__naamdeel' });

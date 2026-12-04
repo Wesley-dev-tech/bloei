@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  dagdeel, isToekomst, maandRaster, naarDatum, naarSleutel, nuAlsTijd, opmaakDatum,
+  dagdeel, groetdeel, isToekomst, maandRaster, naarDatum, naarSleutel, nuAlsTijd, opmaakDatum,
   plusDagen, vandaag, weekDagen, weekStart, weekdag,
 } from '../../src/kern/datum.js';
 
@@ -71,11 +71,21 @@ describe('vandaag en dagdeel', () => {
     expect(isToekomst('2026-11-11', nu)).toBe(false);
   });
 
-  test('dagdeel: ochtend 07:00 tot 11:59, middag 12:00 tot 16:59, avond 17:00 tot 06:59', () => {
+  test('dagdeel: ochtend 05:00 tot 11:59, middag 12:00 tot 16:59, avond 17:00 tot 04:59', () => {
     const om = (u, m) => dagdeel(new Date(2026, 10, 12, u, m));
-    expect([om(0, 30), om(6, 59), om(7, 0), om(11, 59), om(12, 0), om(16, 59), om(17, 0), om(23, 59)]).toEqual([
-      'avond', 'avond', 'ochtend', 'ochtend', 'middag', 'middag', 'avond', 'avond',
+    expect([om(0, 30), om(4, 59), om(5, 0), om(6, 52), om(11, 59), om(12, 0), om(16, 59), om(17, 0), om(23, 59)]).toEqual([
+      'avond', 'avond', 'ochtend', 'ochtend', 'ochtend', 'middag', 'middag', 'avond', 'avond',
     ]);
+  });
+
+  test('groetdeel: van 00:00 tot 04:59 de nacht, daarna het dagdeel', () => {
+    const om = (u, m) => groetdeel(new Date(2026, 10, 12, u, m));
+    expect([om(0, 0), om(4, 59), om(5, 0), om(6, 52), om(12, 0), om(17, 0), om(23, 59)]).toEqual([
+      'nacht', 'nacht', 'ochtend', 'ochtend', 'middag', 'avond', 'avond',
+    ]);
+    // Een dagdeel dat het scherm vasthield tijdens invoer: de avond van voor 5 uur blijft de nacht, een ander dagdeel blijft wat het was.
+    expect(groetdeel(new Date(2026, 10, 12, 2, 0), 'avond')).toBe('nacht');
+    expect(groetdeel(new Date(2026, 10, 12, 12, 0), 'ochtend')).toBe('ochtend');
   });
 
   test('nuAlsTijd', () => {

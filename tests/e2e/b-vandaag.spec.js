@@ -8,6 +8,9 @@ const maaltijd = (page, soort) => page.locator(`.maaltijd[data-soort="${soort}"]
 
 test('E1: de begroeting volgt het moment van de dag', async ({ page }) => {
   for (const [uur, tekst] of [
+    [0, 'Goeienacht, Testnaam'], // van middernacht tot 5 uur
+    [4, 'Goeienacht, Testnaam'],
+    [5, 'Goeiemorgen, Testnaam'], // vroeg op: vanaf 5 uur is het ochtend
     [9, 'Goeiemorgen, Testnaam'],
     [14, 'Goeiemiddag, Testnaam'],
     [20, 'Goeienavond, Testnaam'],
@@ -149,7 +152,7 @@ test('Telefoon: een tik op Vandaag vinkt het moment af; het tabblad Supplementen
   await voegSupplementToe(page, 'Magnesium');
   await page.goto('./#/vandaag');
   await expect(momentRij(page, 'ochtend')).toHaveAttribute('aria-checked', 'false');
-  await expect(momentRij(page, 'ochtend')).toContainText('van 7 tot 12 uur');
+  await expect(momentRij(page, 'ochtend')).toContainText('van 5 tot 12 uur');
   await momentRij(page, 'ochtend').click();
   await expect(momentRij(page, 'ochtend')).toHaveAttribute('aria-checked', 'true');
   await wachtTotWaar(page, () => new Promise((klaar) => { const o = indexedDB.open('bloei-dagboek'); o.onsuccess = () => { const q = o.result.transaction('momentinnames').objectStore('momentinnames').getAll(); q.onsuccess = () => { o.result.close(); klaar(q.result.some((r) => r.moment === 'ochtend')); }; }; o.onerror = () => klaar(false); })); // het vinkje staat echt in de database

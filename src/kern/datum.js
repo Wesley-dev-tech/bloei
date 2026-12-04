@@ -66,16 +66,24 @@ export function isToekomst(sleutel, nu = new Date()) {
   return sleutel > vandaag(nu);
 }
 
-// De grenzen van de dag (BESLISSING 145): de ochtend begint om 7 uur, de middag om 12 uur, de avond om 17 uur.
-// Dit is de enige plek: de begroeting en de momenten van de supplementen steunen allebei op dagdeel().
-export const DAGDEEL_UREN = { ochtend: 7, middag: 12, avond: 17 };
+// De grenzen van de dag (BESLISSING 145): de ochtend begint om 5 uur, de middag om 12 uur, de avond om 17 uur.
+// De ochtend begon eerst om 7 uur: wie vroeg opstond (06:52), kreeg dan nog "Goeienavond". Nu is 5 uur de grens, zoals bij de nachtzinnen (logica/motivatie.js).
+// Dit is de enige plek: de begroeting (via groetdeel() hieronder) en de momenten van de supplementen steunen allebei op dagdeel().
+export const DAGDEEL_UREN = { ochtend: 5, middag: 12, avond: 17 };
 
-// Ochtend van 07:00 tot 11:59, middag van 12:00 tot 16:59, avond van 17:00 tot 06:59 (de nacht hoort bij de avond).
+// Ochtend van 05:00 tot 11:59, middag van 12:00 tot 16:59, avond van 17:00 tot 04:59 (de nacht hoort bij de avond).
 export function dagdeel(nu = new Date()) {
   const uur = nu.getHours();
   if (uur >= DAGDEEL_UREN.avond || uur < DAGDEEL_UREN.ochtend) return 'avond';
   if (uur >= DAGDEEL_UREN.middag) return 'middag';
   return 'ochtend';
+}
+
+// De begroeting kent een vierde woord: van 00:00 tot 04:59 zegt Bloei "Goeienacht". Dat geldt alleen voor de begroeting:
+// de momenten van de supplementen en de zinnen van de motivator blijven bij de drie dagdelen (daar hoort de nacht bij de avond).
+// deel: het dagdeel dat het scherm al koos (Vandaag houdt het vast tijdens invoer); zonder is het dat van nu.
+export function groetdeel(nu = new Date(), deel = dagdeel(nu)) {
+  return deel === 'avond' && nu.getHours() < DAGDEEL_UREN.ochtend ? 'nacht' : deel;
 }
 
 export function nuAlsTijd(nu = new Date()) {
