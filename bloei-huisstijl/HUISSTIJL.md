@@ -159,7 +159,7 @@ Font Awesome levert de vorm, Bloei geeft de stijl. Een kaal, zwart FA-icoon komt
 - Raster van 4px; schermmarge 20px; ruimte tussen kaarten 16px; tussen secties 32px.
 - Overgangen 260ms `--ease`; tikken geeft schaal 0,97 + `navigator.vibrate(8)` waar mogelijk.
 - Levende tekens (`src/stijl/beweging.css`): het logo gaat open en dicht (de buitenste blaadjes zwaaien 17 graden, het middelste rekt mee,
-  3,6 s heen en 3,6 s terug, en de hele bloem wiegt 2,5 graden) en de weerbeelden bewegen zonder einde: de zon draait of straalt, een wolk drijft, in een heldere of half bewolkte nacht fonkelen sterretjes naast de maan (alleen in beweging, de tekening blijft zoals ze is), bij buien 's nachts wiegt de maan,
+  3,6 s heen en 3,6 s terug, en de hele bloem wiegt 2,5 graden) en de weerbeelden bewegen zonder einde: de grote zon draait traag (een rondje in 26 s), een wolk drijft, in een heldere of half bewolkte nacht fonkelen sterretjes naast de maan (alleen in beweging, de tekening blijft zoals ze is), de kleine zon en de maan achter een wolk staan stil terwijl de bui ervoor traag wegdrijft en terugkomt,
   regen, sneeuw en hagel vallen, de bliksem flitst, mist en wind trekken voorbij. Elk weerbeeld op Vandaag: de weerregel, de tegel van de kaart Het weer
   en de komende dagen (klasse `icoon--leeft`). De waarschuwing van het KMI (het rondje in de weerregel en het label Let op!) licht op:
   een zachte ring in de kleur van de code loopt eruit weg, elke 2,2 s. De bewegingen zijn ruim genomen,

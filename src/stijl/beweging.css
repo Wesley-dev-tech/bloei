@@ -6,9 +6,9 @@
    de zijbalk, Vandaag en Over.
 
    Het weer: elk weerbeeld op Vandaag (.icoon--leeft: de weerregel bovenaan, de tegel van de kaart Het weer en de komende dagen). Elk
-   deel van een weerbeeld is een eigen pad met een klasse (w-..., src/iconen/eigen/weer-*.svg) en heeft zijn eigen beweging: de zon
-   draait of straalt, een wolk drijft, de maan wiegt of krijgt fonkelende sterren, regen, sneeuw en hagel vallen, de bliksem flitst,
-   mist en wind trekken voorbij. Zo houdt elk weerbeeld ook in beweging zijn eigen gezicht.
+   deel van een weerbeeld is een eigen pad met een klasse (w-..., src/iconen/eigen/weer-*.svg) en heeft zijn eigen beweging: de grote
+   zon draait, een wolk drijft, naast de maan fonkelen sterren, regen, sneeuw en hagel vallen, de bliksem flitst, mist en wind trekken
+   voorbij. De kleine zon en de maan achter een wolk staan stil: daar beweegt wat ervoor staat. Zo houdt elk weerbeeld ook in beweging zijn eigen gezicht.
 
    De waarschuwing van het KMI (het rondje in de weerregel en het label Let op! in de kaart) licht op in de kleur van haar code.
 
@@ -40,7 +40,7 @@
   .icoon--tikt .k-uur { transition: transform .8s var(--ease, ease); }
 
   /* ---------- Het weer van nu ---------- */
-  /* Wat valt, drijft of uitstraalt, mag buiten het vlak van het icoon komen. */
+  /* Wat valt of drijft, mag buiten het vlak van het icoon komen. */
   .icoon--leeft { overflow: visible; }
   /* De volgorde binnen een groep (de eerste druppel, de tweede, ...): elk deel begint wat later, zodat ze niet in de pas lopen. */
   .icoon--leeft .w-na1 { --w-na: 1; }
@@ -49,42 +49,39 @@
   .icoon--leeft .w-na4 { --w-na: 4; }
   .icoon--leeft .w-na5 { --w-na: 5; }
 
-  /* De zon zonder wolk: de stralen draaien traag rond en de kern klopt rustig mee. */
-  .icoon--leeft .w-draai { transform-box: fill-box; transform-origin: center; animation: w-draai 18s linear infinite; }
+  /* De grote zon (zonnig): de stralen draaien heel traag rond, een rondje in 26 seconden, en de kern klopt rustig mee. Het kloppen
+     houdt de zon ook op de kleinste maat duidelijk in beweging. */
+  .icoon--leeft .w-draai { transform-box: fill-box; transform-origin: center; animation: w-draai 26s linear infinite; }
   .icoon--leeft .w-pols { transform-box: fill-box; transform-origin: center; animation: w-pols 2.8s ease-in-out infinite alternate; }
   /* De zon met het kleine wolkje ervoor (vrij zonnig): dezelfde draaiende krans. Alle acht stralen staan in één groep die telkens een
      achtste slag draait en dan opnieuw begint (naadloos, want elke straal komt op de plek van haar buur). De straal in het oosten
      dooft terwijl ze achter het wolkje draait, die in het zuiden komt eronder vandaan; de twee erachter blijven onzichtbaar. */
-  .icoon--leeft .w-kring { transform-box: fill-box; transform-origin: center; animation: w-kring 2.25s linear infinite; }
-  .icoon--leeft .w-duikt { animation: w-duikt 2.25s linear infinite; }
-  .icoon--leeft .w-komt { animation: w-komt 2.25s linear infinite; }
+  .icoon--leeft .w-kring { transform-box: fill-box; transform-origin: center; animation: w-kring 3.25s linear infinite; }
+  .icoon--leeft .w-duikt { animation: w-duikt 3.25s linear infinite; }
+  .icoon--leeft .w-komt { animation: w-komt 3.25s linear infinite; }
   /* Het ijskristal (vorst) fonkelt: de ster in het midden krimpt en groeit weer aan, zoals ijs dat het licht vangt. */
   .icoon--leeft .w-ster { transform-box: fill-box; transform-origin: center; animation: w-fonkel 1.9s ease-in-out infinite alternate; }
-  /* De zon achter een wolk kan niet draaien (de stralen zouden door de wolk gaan): daar schiet elke straal om de beurt naar buiten en
-     dooft ze bijna uit, als een golf rond de zon. De richting van elke straal staat in haar klasse. */
-  .icoon--leeft .w-straal { animation: w-straal 3.2s ease-in-out calc(var(--w-na, 0) * -.5s) infinite; }
-  .icoon--leeft .w-straal--n { --w-x: 0; --w-y: -1; }
-  .icoon--leeft .w-straal--no { --w-x: .7; --w-y: -.7; }
-  .icoon--leeft .w-straal--o { --w-x: 1; --w-y: 0; }
-  .icoon--leeft .w-straal--zo { --w-x: .7; --w-y: .7; }
-  .icoon--leeft .w-straal--z { --w-x: 0; --w-y: 1; }
-  .icoon--leeft .w-straal--zw { --w-x: -.7; --w-y: .7; }
-  .icoon--leeft .w-straal--w { --w-x: -1; --w-y: 0; }
-  .icoon--leeft .w-straal--nw { --w-x: -.7; --w-y: -.7; }
+  /* De kleine zon en de maan achter een wolk (half bewolkt, buien, sneeuwbuien) staan stil: ze zijn de achtergrond (eigenaar
+     4 december 2026: het zonnetje en het maantje op de achtergrond bewegen niet mee). Wat ervoor staat, beweegt des te duidelijker:
+     bij een bui drijft de wolk samen met haar regen of sneeuw traag en ver weg van de zon of de maan en weer terug (w-bui, één groep),
+     terwijl de neerslag blijft vallen. Onderweg zwelt de wolk een achtste aan vanaf haar onderrand (die blijft op haar plek, dus de
+     neerslag blijft eronder hangen) en krimpt ze weer bij het terugkomen: naast de zon of de maan heeft ze haar gewone maat, zodat ze
+     elkaar nooit raken. Niet sneller, wel een grote, rustige beweging die ook op 18 px opvalt. */
+  .icoon--leeft .w-bui { animation: w-bui 4.6s ease-in-out infinite alternate; }
+  .icoon--leeft .w-bui .w-wolk { transform-box: fill-box; transform-origin: 50% 100%; animation: w-zwel 4.6s ease-in-out infinite alternate; }
 
   /* Een heldere of half bewolkte nacht (helder, vrij helder, half bewolkt): de maan staat stil, zoals aan de hemel, en om de beurt
      fonkelen drie sterretjes, in haar holte en in de vrije lucht ernaast. In de tekening zijn die onzichtbaar (opacity 0), ze
      verschijnen alleen in beweging. */
   .icoon--leeft .w-sterretje { transform-box: fill-box; transform-origin: center; animation: w-sterretje 2.7s ease-in-out calc(var(--w-na, 0) * -.9s) infinite; }
-  /* Buien en sneeuwbuien 's nachts hebben geen sterren: daar wiegt de maan achter de wolk. Ze draait om de hoek waar de wolk zit
-     (linksonder), zodat haar punt ruim uitzwaait zonder dat ze over de wolk schuift. */
-  .icoon--leeft .w-wieg { transform-box: fill-box; transform-origin: 12% 88%; animation: w-wieg 4.2s ease-in-out infinite alternate; }
 
-  /* Een wolk zonder neerslag drijft ruim weg van de zon of de maan en komt terug (naar links, of naar rechts met --rechts; bij twee
-     wolken gaat de achterste, --achter, de andere kant op): de opening tussen de twee wordt alleen groter, ze raken elkaar nooit. Een wolk waar iets uit valt, staat stil: daar is de neerslag de beweging. */
-  .icoon--leeft .w-drijf { animation: w-drijf 3.6s ease-in-out infinite alternate; }
+  /* Een wolk zonder neerslag drijft ver weg van de zon of de maan en komt terug (naar links, of naar rechts met --rechts; bij twee
+     wolken gaat de achterste, --achter, de andere kant op): de opening tussen de twee wordt alleen groter, ze raken elkaar nooit. Elke
+     wolk zwelt onderweg een zesde aan vanaf haar onderrand, ook het kleine wolkje van vrij zonnig en vrij helder; bij bewolkt zwelt de
+     achterste wolk vanuit de hoek waar de voorste zit. Bewolkt en half bewolkt hebben geen neerslag: daar is de wolk de hele beweging, dus ze gaat het verst. */
+  .icoon--leeft .w-drijf { transform-box: fill-box; transform-origin: 50% 100%; animation: w-drijf 4.2s ease-in-out infinite alternate; }
   .icoon--leeft .w-drijf--rechts { animation-name: w-drijf-rechts; }
-  .icoon--leeft .w-drijf--achter { animation-name: w-drijf-achter; }
+  .icoon--leeft .w-drijf--achter { transform-origin: 0 100%; animation-name: w-drijf-achter; }
 
   /* Regen: druppels vallen recht, slagregen en motregen schuin (de helling van de streepjes zelf). */
   .icoon--leeft .w-druppel { animation: w-druppel 1.7s cubic-bezier(.45, 0, .9, .65) calc(var(--w-na, 0) * -.7s) infinite; }
@@ -142,18 +139,15 @@
 @keyframes w-duikt { 0% { opacity: 1; } 55%, 100% { opacity: 0; } }
 @keyframes w-komt { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes w-fonkel { from { transform: scale(.5); opacity: .45; } to { transform: scale(1.06); opacity: 1; } }
-@keyframes w-straal {
-  0%, 100% { transform: translate(0, 0); opacity: 1; }
-  50% { transform: translate(calc(var(--w-x, 0) * 30px), calc(var(--w-y, 0) * 30px)); opacity: .22; }
-}
-@keyframes w-wieg { from { transform: rotate(0deg); } to { transform: rotate(-13deg); } }
 @keyframes w-sterretje {
   0%, 100% { transform: scale(.2) rotate(-45deg); opacity: 0; }
   42%, 60% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
-@keyframes w-drijf { from { transform: translateX(0); } to { transform: translateX(-66px); } }
-@keyframes w-drijf-rechts { from { transform: translateX(0); } to { transform: translateX(66px); } }
-@keyframes w-drijf-achter { from { transform: translateX(0); } to { transform: translateX(44px); } }
+@keyframes w-drijf { from { transform: translateX(0) scale(1); } to { transform: translateX(-100px) scale(1.16); } }
+@keyframes w-bui { from { transform: translateX(0); } to { transform: translateX(-84px); } }
+@keyframes w-zwel { from { transform: scale(1); } to { transform: scale(1.12); } }
+@keyframes w-drijf-rechts { from { transform: translateX(0) scale(1); } to { transform: translateX(84px) scale(1.16); } }
+@keyframes w-drijf-achter { from { transform: translateX(0) scale(1); } to { transform: translateX(70px) scale(1.14); } }
 @keyframes w-druppel {
   0% { transform: translateY(-34px); opacity: 0; }
   14%, 70% { opacity: 1; }
