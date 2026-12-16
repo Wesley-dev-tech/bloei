@@ -8,18 +8,6 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
-    versie: '0.9.6',
-    datum: '2026-12-16',
-    tijd: '10:32',
-    punten: [
-      { begrip: 'eten', tekst: "Tik bij Eten in het Dagboek op Macro's: koolhydraten, eiwitten, vetten en energie per maaltijd en voor de hele dag." },
-      { begrip: 'eten', tekst: "Ook de week en de maand tonen je macro's, met totalen, gemiddelden en de verdeling." },
-      { begrip: 'eten', tekst: "Drie AI-modellen rekenen je macro's uit en controleren elkaar." },
-      { begrip: 'delen', tekst: "In je verslag staan bij elke maaltijd en elke dag nu ook de macro's." },
-      { begrip: 'algemeen', tekst: "De privacyverklaring zegt nu ook wat er gebeurt met de inschatting van je macro's." },
-    ],
-  },
-  {
     versie: '0.9.5',
     datum: '2026-12-04',
     tijd: '22:11',

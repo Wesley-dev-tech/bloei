@@ -8,7 +8,6 @@ import { zend } from '../kern/bus.js';
 import { isBijgehouden } from '../logica/bijgehouden.js';
 import { WEEKDAGEN, gemiddeldPerDag } from '../logica/drinken-week.js';
 import { leesInstelling } from './instellingen.js';
-import { bewaardeMacros } from './macros.js';
 
 // Een verslag is echt bewaard of verstuurd (niet bij annuleren): spoor B kent er de badge Eerste verslag aan toe. Verder niets.
 export function meldVerslagGemaakt({ van, tot, onderdelen }, manier) {
@@ -93,8 +92,7 @@ export async function leesVerslag({ van, tot, onderdelen = {}, nu = vandaag(), k
     });
 
     const rij = { datum, leeg: !bijgehouden };
-    // 0.9.6: bij elke maaltijd met tekst de bewaarde inschatting van de macro's (of null); Delen vraagt ze vooraf (schermen/delen.js)
-    if (aan.eten) rij.eten = maaltijdenVanDag.map((m) => ({ soort: m.soort, tekst: (m.tekst ?? '').trim(), macros: bewaardeMacros(m) }));
+    if (aan.eten) rij.eten = maaltijdenVanDag.map((m) => ({ soort: m.soort, tekst: (m.tekst ?? '').trim() }));
     if (aan.drinken) {
       const perSoort = {};
       const aantalPerSoort = {};

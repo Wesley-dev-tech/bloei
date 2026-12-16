@@ -56,8 +56,8 @@ describe('leesVerslag', () => {
     expect(JSON.stringify(v)).not.toContain('68.4');
     expect(JSON.stringify(v)).not.toContain('Goed geslapen');
     expect(d.eten).toEqual([
-      { soort: 'ontbijt', tekst: 'havermout met fruit', macros: null }, // het uur staat niet in het verslag
-      { soort: 'middagmaal', tekst: 'soep en brood', macros: null },
+      { soort: 'ontbijt', tekst: 'havermout met fruit' }, // het uur staat niet in het verslag
+      { soort: 'middagmaal', tekst: 'soep en brood' },
     ]);
     expect(d.drinken).toEqual({ ml: 450, perSoort: { water: 250, thee: 200 }, aantalPerSoort: { water: 1, thee: 1 } });
   });

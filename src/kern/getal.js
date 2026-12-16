@@ -13,18 +13,6 @@ export function opmaakMl(ml) {
   return `${Math.round(ml)}${SPATIE}ml`;
 }
 
-// Gram voor de macro's (0.9.6): een geheel getal, duizendtallen met een punt (1.458 g).
-export function opmaakGram(g) {
-  const n = Math.max(0, Math.round(Number(g) || 0));
-  return `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}${SPATIE}g`;
-}
-
-// Energie in kilocalorieen, met een punt bij de duizendtallen: 520 kcal · 1.850 kcal (0.9.6)
-export function opmaakKcal(kcal) {
-  const n = Math.max(0, Math.round(Number(kcal) || 0));
-  return `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}${SPATIE}kcal`;
-}
-
 // Hoogstens twee decimalen, zonder nullen achteraan: 0,75 l · 1,5 l · 2 l
 export function opmaakLiter(ml) {
   const liter = Math.round(ml / 10) / 100;

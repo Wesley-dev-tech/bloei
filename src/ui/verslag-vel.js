@@ -62,12 +62,8 @@ function dag(doc, d, metBand) {
       const eten = d.rijen.filter((r) => r.soort === 'eten');
       if (!eten.length) rijen.push(rij({ tegel: icoontegel(ICOON.eten.naam, 'delen'), label: t('dag.eten'), wat: gedempt(STREEP) }));
       for (const r of eten) {
-        // 0.9.6: onder de tekst de macro's van die maaltijd, gedempt
-        const wat = r.tekst ? [r.tekst, r.macroTekst ? h('span', { class: 'verslagvel__macros' }, ...macroDelen(r.macroTekst)) : null] : gedempt(STREEP);
-        rijen.push(rij({ tegel: icoontegel(MAALTIJDICOON[r.maaltijd] ?? ICOON.eten.naam, 'delen'), label: r.titel, wat }));
+        rijen.push(rij({ tegel: icoontegel(MAALTIJDICOON[r.maaltijd] ?? ICOON.eten.naam, 'delen'), label: r.titel, wat: r.tekst || gedempt(STREEP) }));
       }
-      // 0.9.6: de macro's van de hele dag, als laatste rij van het eten
-      if (d.macroDagTekst) rijen.push(rij({ tegel: icoontegel(ICOON.eten.naam, 'delen'), label: t('macros.heleDag'), wat: macroDelen(d.macroDagTekst), klasse: 'verslagvel__rij--macros' }));
     }
     if (o.notities && d.notitie) rijen.push(rij({ tegel: icoontegel(ICOON.notitie.naam, 'delen'), label: t('dag.notitieTitel'), wat: h('span', { class: 'verslagvel__notitie' }, d.notitie) }));
     if (o.drinken) rijen.push(...drinkRij(d));
@@ -123,11 +119,6 @@ function gewicht(g) {
 }
 
 // De lege toestand van het vel (BESLISSING 300): het beeldmerk, één zin en een rustige suggestie, midden in het vel; geen lege band.
-// 0.9.6: een macro en zijn getal blijven samen op één regel ("Vetten 15 g"); een regel breekt alleen tussen twee macro's (zoals in de pdf).
-function macroDelen(tekst) {
-  return tekst.split(' · ').flatMap((deel, i) => [i ? ' · ' : null, h('span', { class: 'verslagvel__macro' }, deel)]).filter(Boolean);
-}
-
 export function tekenLeeg(vel, tekst, tip) {
   zetPoeder(vel);
   vel.classList.add('verslagvel--leeg');

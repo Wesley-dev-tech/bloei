@@ -107,8 +107,3 @@
   .dag .dag__raster .dag__drinken > * { flex: none; }
   .dag .dag__raster .dag__drinken > .dagdranklijst { flex: 1 1 auto; min-height: calc(var(--tap-min) * 2); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c-accent) 35%, transparent) transparent; padding-right: var(--s-2); margin-right: calc(var(--s-2) * -1); }
 }
-
-/* ---------- Macro's (0.9.6, voorstel van Tessa): de knop rechts in de kop van Eten, naast de stand; de cijfers staan in een blad ----------
-   (ui/macrotabel.js). De kop houdt haar hoogte: de knop zelf is 44 px hoog voor het tikvlak, met dezelfde negatieve marge als "1 van 3 >" bij Supplementen. */
-.dag .dag__etenkop { display: inline-flex; align-items: center; gap: var(--s-3); white-space: nowrap; }
-.dag .dag__eten .dag__macroknop { position: relative; box-sizing: border-box; margin: 0; padding: 0; gap: var(--s-1); line-height: 1; font-size: var(--fs-small); height: calc(var(--tap-min) - var(--s-1)); margin-block: calc((var(--fs-small) - (var(--tap-min) - var(--s-1))) / 2); color: var(--f-dagboek-tekst); font-weight: 500; }
