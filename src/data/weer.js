@@ -1,7 +1,8 @@
 // Het weerbericht op Vandaag: de plek van het toestel en het weer van daar (logica/weer.js, ui/weerkaart.js).
 // Altijd aan, zonder schakelaar en zonder vraag van Bloei zelf. Het toestel vraagt wel één keer toestemming voor de locatie.
 //
-// Wat er het toestel verlaat: alleen een plaats, naar één dienst: Open-Meteo. Geen naam, geen dagboek, geen cookie. Daarnaast vraagt
+// Wat er het toestel verlaat: alleen een plaats, naar één dienst: Open-Meteo (het weerbericht, en overdag de satellietmeting van de zon
+// op die plek, 0.9.7). Geen naam, geen dagboek, geen cookie. Daarnaast vraagt
 // Bloei de waarschuwingen van het KMI op (data/kmi.js), voor heel België en zonder plek: welke voor de plek gelden, kiest het toestel.
 //
 // Het weer staat er altijd. Op de kaart komt nooit een zin dat het niet lukt, op geen enkel toestel:
@@ -41,7 +42,7 @@ import { zend } from '../kern/bus.js';
 import { DEMO, OPSLAG_VOORVOEGSEL } from '../kern/demo.js';
 import { waarschuwingVoor } from './kmi.js';
 import { vandaag } from '../kern/datum.js';
-import { besteMeting, isBruikbaar, isFijn, leesAntwoord, plekVanTijdzone, rondePlek, voorbeeldWeer, weerAdres, weerBeeld, weerVoorNu } from '../logica/weer.js';
+import { besteMeting, isBruikbaar, isFijn, leesAntwoord, leesSatelliet, metSatelliet, plekVanTijdzone, rondePlek, satellietAdres, voorbeeldWeer, weerAdres, weerBeeld, weerVoorNu } from '../logica/weer.js';
 
 const LUISTER_MS = 10 * 1000; // zo lang wacht Bloei hoogstens op een eerste meting
 const BETER_MS = 3 * 1000; // na een eerste, grovere meting: zo lang luistert Bloei nog naar een fijnere
@@ -176,16 +177,34 @@ function zoekPlek(vraagt = null) {
   });
 }
 
-// Eén vraag naar buiten, zonder iets over de gebruiker (geen cookie, geen herkomst, niets uit een tussenopslag).
+// De satellietmeting van de zon op dezelfde plek (logica/weer.js, metSatelliet), bij dezelfde dienst. Lukt het niet, dan null: het weer
+// komt er dan gewoon zoals het weermodel het geeft.
+const SATELLIET_WACHT_MS = 1500; // zo lang wacht het weer hoogstens nog op de satelliet, nadat het weerbericht zelf er is
+function haalSatelliet(breedte, lengte, vraag) {
+  const adres = satellietAdres(breedte, lengte);
+  if (!adres) return Promise.resolve(null);
+  return fetch(adres, vraag)
+    .then((a) => (a.ok ? a.json() : null))
+    .then((json) => (json ? leesSatelliet(json) : null))
+    .catch(() => null);
+}
+
+// Eén vraag naar buiten (en die naar de satelliet ernaast), zonder iets over de gebruiker (geen cookie, geen herkomst, niets uit een
+// tussenopslag).
 async function haalWeer(breedte, lengte) {
   const vraag = { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' };
   if (typeof AbortSignal?.timeout === 'function') vraag.signal = AbortSignal.timeout(8000);
+  const satelliet = haalSatelliet(breedte, lengte, vraag);
   let antwoord = await fetch(weerAdres(breedte, lengte), vraag);
   // Vangnet (0.7.9, 0.8.3): neemt de dienst de vraag met kwartieren en met de neerslag per uur niet aan, dan de vraag van 0.7.8. Het
   // weer staat er altijd; de neerslag naast "Voelt als" rekent dan per uur, en Regen en Neerslag tonen de voorspelling van de dag.
   if (!antwoord.ok) antwoord = await fetch(weerAdres(breedte, lengte, { kwartieren: false, neerslagPerUur: false }), vraag);
   if (!antwoord.ok) return null;
-  return leesAntwoord(await antwoord.json());
+  const weer = leesAntwoord(await antwoord.json());
+  if (!weer) return null;
+  // De satelliet vroeg Bloei tegelijk op: meestal is ze er al. Het weer wacht er nooit lang op.
+  const meting = await Promise.race([satelliet, new Promise((klaar) => setTimeout(() => klaar(null), SATELLIET_WACHT_MS))]);
+  return metSatelliet(weer, meting, [breedte, lengte], Date.now());
 }
 
 // Hoe staat de locatie voor Bloei op dit toestel: een PermissionStatus (state 'granted', 'prompt' of 'denied'). Niet elke browser kent

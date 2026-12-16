@@ -6,6 +6,8 @@
 // zonder naam valt de tweede dienst weg.
 
 export const WEER_ORIGIN = 'https://api.open-meteo.com';
+// De satellietmeting van dezelfde dienst (0.9.7, zie metSatelliet): hoeveel zon er echt op de plek viel.
+export const SATELLIET_ORIGIN = 'https://satellite-api.open-meteo.com';
 
 // Een breedte of lengte zoals ze in een vraag staat: het getal van het toestel, onveranderd. Alleen de schrijfwijze ligt vast (nooit
 // met een exponent, wat een heel klein getal anders krijgt).
@@ -138,6 +140,81 @@ export function leesAntwoord(json) {
     .filter(Boolean);
   const { code: _code, ...vandaag } = dagVan(0);
   return { ...nu, ...vandaag, dagen: datums.map((datum, i) => ({ datum, ...dagVan(i) })), uren, kwartieren };
+}
+
+// ---- De zon van nu, gemeten door de satelliet (eigenaar 16 december 2026, 0.9.7) ----
+// Een weermodel kan zich vergissen in lage bewolking: dan staat er "bewolkt" terwijl de zon schijnt. Overdag kijkt Bloei daarom naar de
+// satellietmeting van Open-Meteo (dezelfde dienst, gratis): op de plek van het toestel (een vakje van ongeveer 2 km), om de tien
+// minuten, met ongeveer twintig minuten vertraging. De meting zegt hoeveel seconden van elke tien minuten de zon scheen (de
+// zonneschijnduur zoals de WMO ze telt). Bloei bepaalt zelf geen grenzen: de zon in procent wordt bewolking volgens de tabel van
+// MeteoSwiss (de Zwitserse weerdienst), die zon en bewolking in achtsten (okta) aan elkaar koppelt:
+//   80 tot 100% zon   0 tot 2 okta   zonnig          (code 0)
+//   50 tot 80% zon    3 okta         vrij zonnig     (code 1)
+//   20 tot 50% zon    4 tot 6 okta   half bewolkt    (code 2)
+//   0 tot 20% zon     7 tot 8 okta   bewolkt         (code 3)
+// Bloei neemt de laatste meting, zonder te middelen. De satelliet beslist alleen over zon en wolken: zegt het weermodel regen, sneeuw,
+// mist, onweer of iets anders dan zon en wolken (code 0 tot 3), dan blijft dat het weerbeeld. 's Nachts, bij een zon die te laag staat
+// om zonneschijn te meten (ZON_HOOGTE_MIN), of zonder verse meting (SATELLIET_OUD_MS) blijft het weermodel. Wat de satelliet niet geeft,
+// verandert dus niets: het weer staat er altijd.
+export const SATELLIET_OUD_MS = 60 * 60 * 1000; // een meting die ouder is, telt niet meer
+export const ZON_HOOGTE_MIN = 5; // graden boven de horizon: lager meet de satelliet geen zonneschijn, ook niet bij een heldere hemel
+const ZON_EN_WOLKEN = [0, 1, 2, 3];
+
+// Het adres van de vraag: alleen de plaats. De tijden komen in UTC (GMT), zodat het toestel ze zonder tijdzone kan lezen.
+export function satellietAdres(breedte, lengte) {
+  if (!geldigePlek(breedte, lengte)) return null;
+  return `${SATELLIET_ORIGIN}/v1/archive?latitude=${graad(breedte)}&longitude=${graad(lengte)}&hourly=sunshine_duration&models=satellite_radiation_seamless&temporal_resolution=native&past_hours=2&forecast_hours=1&timezone=GMT`;
+}
+
+// Het antwoord van de satelliet → de laatste meting: { tijd (ms, het einde van de meting), zon (0 tot 1: het deel van die minuten met
+// zon) }, of null. De dienst zet de zonneschijn bij het einde van de minuten waarover ze gaat (zoals bij de neerslag per uur).
+export function leesSatelliet(json) {
+  const u = json?.hourly && typeof json.hourly === 'object' ? json.hourly : {};
+  const tijden = Array.isArray(u.time) ? u.time : [];
+  const zon = Array.isArray(u.sunshine_duration) ? u.sunshine_duration : [];
+  const ms = (t) => (typeof t === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t) ? Date.parse(t + 'Z') : NaN);
+  for (let i = tijden.length - 1; i >= 1; i -= 1) {
+    const eind = ms(tijden[i]);
+    const stap = (eind - ms(tijden[i - 1])) / 1000; // de lengte van de meting in seconden (tien minuten, of een kwartier)
+    const s = zon[i];
+    if (!Number.isFinite(eind) || !(stap > 0 && stap <= 3600) || typeof s !== 'number' || !Number.isFinite(s) || s < 0) continue;
+    return { tijd: eind, zon: Math.min(1, s / stap) };
+  }
+  return null;
+}
+
+// De zon in procent → de weercode volgens de tabel van MeteoSwiss (zie boven).
+export const zonNaarCode = (zon) => (zon >= 0.8 ? 0 : zon >= 0.5 ? 1 : zon >= 0.2 ? 2 : 3);
+
+// Hoe hoog de zon staat, in graden boven de horizon, op een plek en een ogenblik (de formules van NOAA, tot op een paar tienden van
+// een graad: genoeg om te weten of de zon boven ZON_HOOGTE_MIN staat).
+export function zonHoogte(breedte, lengte, ogenblik) {
+  const rad = Math.PI / 180;
+  const dagen = ogenblik / 86400000 + 2440587.5 - 2451545; // dagen sinds 1 januari 2000, 12:00 UTC
+  const g = (357.529 + 0.98560028 * dagen) * rad;
+  const q = 280.459 + 0.98564736 * dagen;
+  const lambda = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad;
+  const e = (23.439 - 0.00000036 * dagen) * rad;
+  const declinatie = Math.asin(Math.sin(e) * Math.sin(lambda));
+  const rechteKlimming = Math.atan2(Math.cos(e) * Math.sin(lambda), Math.cos(lambda));
+  const sterrentijd = (280.46061837 + 360.98564736629 * dagen + lengte) * rad;
+  const uurhoek = sterrentijd - rechteKlimming;
+  const b = breedte * rad;
+  return Math.asin(Math.sin(b) * Math.sin(declinatie) + Math.cos(b) * Math.cos(declinatie) * Math.cos(uurhoek)) / rad;
+}
+
+// Het weer van nu (leesAntwoord) met de zon van de satelliet erin: de weercode van de satelliet, of het weer zoals het was.
+//   meting   wat leesSatelliet gaf (of null)
+//   plek     [breedte, lengte] van de vraag; nu: het ogenblik van nu (ms)
+// Erbij staat satelliet: { zon, tijd } als de satelliet het weerbeeld gaf (alleen voor de tests en het bewaarde weerbericht).
+export function metSatelliet(weer, meting, plek, nu = Date.now()) {
+  if (!weer || !ZON_EN_WOLKEN.includes(weer.code) || weer.dag === false || !meting || !Array.isArray(plek)) return weer;
+  if (!Number.isFinite(meting.tijd) || !Number.isFinite(meting.zon) || nu - meting.tijd > SATELLIET_OUD_MS || meting.tijd - nu > 15 * 60 * 1000) return weer;
+  const [breedte, lengte] = plek;
+  if (!geldigePlek(breedte, lengte)) return weer;
+  // De zon moet hoog genoeg staan tijdens de meting (tien minuten voor het einde) en nu.
+  if (zonHoogte(breedte, lengte, meting.tijd - 10 * 60 * 1000) < ZON_HOOGTE_MIN || zonHoogte(breedte, lengte, nu) < ZON_HOOGTE_MIN) return weer;
+  return { ...weer, code: zonNaarCode(meting.zon), satelliet: { zon: Math.round(meting.zon * 100) / 100, tijd: meting.tijd } };
 }
 
 // Het bewaarde weerbericht, voor nu: wat de dienst eerder voorspelde voor dit uur, voor vandaag en voor de zeven dagen erna.

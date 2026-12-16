@@ -709,7 +709,7 @@ export const TEKSTEN = {
     app: 'De app zelf',
     appTekst: 'Bloei wordt geladen van Vercel. Daar staat ook de tussenstap voor de waarschuwingen van het KMI.',
     weer: 'Het weer',
-    weerTekst: 'Je locatie gaat naar Open-Meteo (OpenMeteo GmbH, Zwitserland), alleen als je je locatie voor Bloei toelaat. Je laatste plek blijft afgerond op dit toestel bewaard, voor als er even geen locatie is.',
+    weerTekst: 'Je locatie gaat naar Open-Meteo (OpenMeteo GmbH, Zwitserland), voor het weerbericht en de satellietmeting van de zon op jouw plek, alleen als je je locatie voor Bloei toelaat. Je laatste plek blijft afgerond op dit toestel bewaard, voor als er even geen locatie is.',
     kmi: 'Waarschuwingen van het KMI',
     kmiTekst: 'Bloei haalt de waarschuwingen voor heel België op bij MeteoAlarm, zonder je locatie. Welke voor jouw plek gelden, kiest je toestel zelf.',
     klok: 'De klok',
@@ -1656,7 +1656,7 @@ export const TEKSTEN = {
       weer: {
         // Alleen op een telefoon: de regel onder de datum (ui/weerkaart.js, weerregel)
         regel: { titel: "Het weer in het kort", tekst: "Op Vandaag staat onder de datum het weer in het kort: de temperatuur van nu, de laagste en de hoogste van vandaag en de kans op regen van dit uur. Tik erop en je gaat naar de kaart Het weer onderaan." },
-        nu: { titel: "Het weer van nu", tekst: "Op Vandaag staat de kaart Het weer. Bovenaan zie je de temperatuur van nu, het weerbeeld en hoe het aanvoelt. Komt er regen, sneeuw of andere neerslag, dan staat ernaast wanneer, zoals Regen over 1 u. De weerbeelden bewegen: de zon draait, regen valt, een wolk drijft." },
+        nu: { titel: "Het weer van nu", tekst: "Op Vandaag staat de kaart Het weer. Bovenaan zie je de temperatuur van nu, het weerbeeld en hoe het aanvoelt. Overdag toont het weerbeeld zon en wolken zoals de satelliet ze op jouw plek meet. Komt er regen, sneeuw of andere neerslag, dan staat ernaast wanneer, zoals Regen over 1 u. De weerbeelden bewegen: de zon draait, regen valt, een wolk drijft." },
         cijfers: { titel: "Vandaag in tien cijfers", tekst: "Regen is de kans dat het dit uur regent, Neerslag hoeveel er dit uur voorspeld is: allebei verspringen elk uur. Zon op en Zon onder tonen de eerstvolgende keer: is de zon op, dan zie je die van morgen. Wind staat er in beaufort met de richting en Snelheid in kilometer per uur, de uv-index zegt hoe sterk de zon is." },
         week: { titel: "De komende dagen", tekst: "Per dag zie je het weerbeeld, de hoogste en de laagste temperatuur en de kans op regen. Het zijn de zeven dagen na vandaag, met de datum erbij." },
         waarschuwing: { titel: "Waarschuwingen van het KMI", tekst: "Waarschuwt het KMI voor jouw provincie, dan zie je vooraan in de weerbalk een rondje met een driehoek en in de kaart Let op! met de soort. De kleur is die van de code: geel, oranje of rood. Het rondje en het label lichten zacht op, zodat je ze niet mist." },

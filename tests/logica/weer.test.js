@@ -77,10 +77,11 @@ describe('welke meting van het toestel telt', () => {
 });
 
 describe('wat er naar de weerdienst gaat', () => {
-  test('één dienst: Open-Meteo, en geen tweede adres in de logica', () => {
+  test('één dienst: Open-Meteo (het weerbericht en de satellietmeting van de zon), en geen ander adres in de logica', () => {
     expect(WEER_ORIGIN).toBe('https://api.open-meteo.com');
     const adressen = Object.values(logica).filter((w) => typeof w === 'string' && /^https?:/.test(w));
-    expect(adressen).toEqual([WEER_ORIGIN]);
+    expect(adressen).toEqual([WEER_ORIGIN, 'https://satellite-api.open-meteo.com']);
+    expect(adressen.every((a) => new URL(a).hostname.endsWith('.open-meteo.com'))).toBe(true);
   });
 
   test('de plaats gaat naar buiten zoals het toestel ze geeft: niets wordt afgerond', () => {
@@ -701,5 +702,69 @@ describe('elk weerbeeld zijn eigen icoon (0.7.5)', () => {
     expect(new Set([71, 73, 75].map(icoon)).size).toBe(3);
     expect(new Set([85, 86].map(icoon)).size).toBe(2);
     expect(new Set([95, 96, 97, 99].map(icoon)).size).toBe(4);
+  });
+});
+
+// De zon van nu, gemeten door de satelliet (0.9.7). De meting van 16 december 2026 in Balen, om de tien minuten (UTC).
+describe('de satellietmeting van de zon', () => {
+  const BALEN = [51.17, 5.17];
+  const meting16dec = {
+    hourly: {
+      time: ['2026-12-16T11:30', '2026-12-16T11:40', '2026-12-16T11:50', '2026-12-16T12:00', '2026-12-16T12:10'],
+      sunshine_duration: [600, 223.45, 0, 378.65, null],
+    },
+  };
+  const ms = (t) => Date.parse(t + 'Z');
+
+  test('het adres: alleen de plaats, bij Open-Meteo, in UTC', () => {
+    expect(logica.SATELLIET_ORIGIN).toBe('https://satellite-api.open-meteo.com');
+    const adres = new URL(logica.satellietAdres(51.1687, 5.1712));
+    expect(adres.origin).toBe('https://satellite-api.open-meteo.com');
+    expect(adres.searchParams.get('latitude')).toBe('51.1687');
+    expect(adres.searchParams.get('longitude')).toBe('5.1712');
+    expect(adres.searchParams.get('hourly')).toBe('sunshine_duration');
+    expect(adres.searchParams.get('timezone')).toBe('GMT');
+    expect(logica.satellietAdres(NaN, 5)).toBeNull();
+  });
+
+  test('de laatste meting telt, zonder te middelen', () => {
+    expect(logica.leesSatelliet(meting16dec)).toEqual({ tijd: ms('2026-12-16T12:00'), zon: 378.65 / 600 });
+    expect(logica.leesSatelliet({})).toBeNull();
+    expect(logica.leesSatelliet({ hourly: { time: ['2026-12-16T12:00'], sunshine_duration: [600] } })).toBeNull();
+  });
+
+  test('de tabel van MeteoSwiss: zon in procent naar het weerbeeld', () => {
+    expect([1, 0.8, 0.79, 0.5, 0.49, 0.2, 0.19, 0].map(logica.zonNaarCode)).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
+  });
+
+  test('de hoogte van de zon', () => {
+    // Balen, 16 december: rond de middag een kleine 16 graden, voor zonsopgang en na zonsondergang onder de horizon.
+    expect(logica.zonHoogte(...BALEN, ms('2026-12-16T11:40'))).toBeGreaterThan(14.5);
+    expect(logica.zonHoogte(...BALEN, ms('2026-12-16T11:40'))).toBeLessThan(16.5);
+    expect(logica.zonHoogte(...BALEN, ms('2026-12-16T06:00'))).toBeLessThan(0);
+    expect(logica.zonHoogte(...BALEN, ms('2026-12-16T17:00'))).toBeLessThan(0);
+  });
+
+  test('16 december om 13:00 in Balen: het model zegt bewolkt, de satelliet vrij zonnig', () => {
+    const weer = { code: 3, temp: 11, dag: true };
+    const uit = logica.metSatelliet(weer, logica.leesSatelliet(meting16dec), BALEN, ms('2026-12-16T12:20'));
+    expect(uit.code).toBe(1);
+    expect(weerBeeld(uit).naam).toBe('vrijZonnig');
+    expect(uit.satelliet).toEqual({ zon: 0.63, tijd: ms('2026-12-16T12:00') });
+  });
+
+  test('regen, sneeuw, mist en onweer blijven van het weermodel', () => {
+    const meting = { tijd: ms('2026-12-16T12:00'), zon: 1 };
+    for (const code of [45, 48, 51, 61, 63, 71, 80, 95]) expect(logica.metSatelliet({ code, dag: true }, meting, BALEN, ms('2026-12-16T12:20')).code).toBe(code);
+  });
+
+  test("'s nachts, bij een lage zon, zonder of met een oude meting blijft het weermodel", () => {
+    const weer = { code: 3, dag: true };
+    const meting = { tijd: ms('2026-12-16T12:00'), zon: 1 };
+    expect(logica.metSatelliet({ ...weer, dag: false }, meting, BALEN, ms('2026-12-16T12:20'))).toEqual({ ...weer, dag: false });
+    expect(logica.metSatelliet(weer, null, BALEN, ms('2026-12-16T12:20'))).toBe(weer);
+    expect(logica.metSatelliet(weer, meting, BALEN, ms('2026-12-16T13:05'))).toBe(weer); // meer dan een uur oud
+    // Kort na zonsopgang (8:45 in Balen) staat de zon nog te laag om zonneschijn te meten.
+    expect(logica.metSatelliet(weer, { tijd: ms('2026-12-16T08:00'), zon: 0 }, BALEN, ms('2026-12-16T08:10'))).toBe(weer);
   });
 });

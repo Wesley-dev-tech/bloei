@@ -156,7 +156,7 @@ test('alle zes tabs, een glas, een maaltijd en een moment: elk verzoek gaat naar
   const vreemd = verzoeken.filter((u) => {
     const url = new URL(u);
     // (de weerdienst van het weerbericht op Vandaag, sinds 0.5.8, en de waarschuwingen van het KMI, sinds 0.7.0, zonder plek)
-    return (url.protocol === 'http:' || url.protocol === 'https:') && url.origin !== OORSPRONG && url.hostname !== 'api.open-meteo.com' && url.hostname !== 'feeds.meteoalarm.org';
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.origin !== OORSPRONG && url.hostname !== 'api.open-meteo.com' && url.hostname !== 'satellite-api.open-meteo.com' && url.hostname !== 'feeds.meteoalarm.org';
   });
   expect(vreemd).toEqual([]);
   expect(meldingen.filter((m) => /content security policy|refused to|violat/i.test(m))).toEqual([]);

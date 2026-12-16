@@ -3,7 +3,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { cspBeleid, dienstOrigin as leesDienstOrigin, inlineScriptHashes } from './scripts/csp.mjs';
-import { WEER_ORIGIN } from './src/logica/weer.js';
+import { SATELLIET_ORIGIN, WEER_ORIGIN } from './src/logica/weer.js';
 import { KMI_ORIGIN } from './src/logica/kmi.js';
 import kmiFunctie from './api/kmi.js';
 import tijdFunctie from './api/tijd.js';
@@ -186,6 +186,7 @@ function csp() {
   // De weerdienst (Open-Meteo, src/data/weer.js) en de waarschuwingen van het KMI (MeteoAlarm, src/data/kmi.js, zonder plek): de
   // enige andere adressen waarmee de app verbindt. Niet in de demo.
   let weerOrigin = '';
+  let satellietOrigin = ''; // de satellietmeting van de zon (0.9.7), bij dezelfde dienst
   let kmiOrigin = '';
   return {
     name: 'bloei-csp',
@@ -194,12 +195,13 @@ function csp() {
       // De demo (BESLISSING 364) verbindt met geen enkele dienst: connect-src 'self', ook als VITE_PUSH_URL gezet is.
       dienstOrigin = isDemo(config.env) ? '' : leesDienstOrigin(config.env?.VITE_PUSH_URL);
       weerOrigin = isDemo(config.env) ? '' : WEER_ORIGIN;
+      satellietOrigin = isDemo(config.env) ? '' : SATELLIET_ORIGIN;
       kmiOrigin = isDemo(config.env) ? '' : KMI_ORIGIN;
     },
     transformIndexHtml: {
       order: 'post',
       handler(html) {
-        const beleid = cspBeleid({ scriptHashes: inlineScriptHashes(html), connect: [dienstOrigin, weerOrigin, kmiOrigin] });
+        const beleid = cspBeleid({ scriptHashes: inlineScriptHashes(html), connect: [dienstOrigin, weerOrigin, satellietOrigin, kmiOrigin] });
         const charset = /(<meta charset="utf-8"\s*\/?>)/i;
         let uit = html;
         if (!/http-equiv="Content-Security-Policy"/i.test(uit)) {
