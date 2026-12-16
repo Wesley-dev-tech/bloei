@@ -7,7 +7,7 @@ import { leidAfUitDosis, splitsDosis } from '../logica/supplementen.js';
 import { vandaag } from '../kern/datum.js';
 import { DB_NAAM } from '../kern/demo.js';
 
-export const SCHEMA_VERSIE = 6;
+export const SCHEMA_VERSIE = 7;
 
 // 'bloei-dagboek', of in de demo 'bloei-demo' (kern/demo.js): de demo opent de echte database nooit, ook niet in de service worker.
 export const db = new Dexie(DB_NAAM);
@@ -106,6 +106,20 @@ db.version(6)
   .stores({})
   .upgrade(async (tx) => {
     await tx.table('instellingen').bulkDelete(INSTELLINGEN_WEG_V6);
+  });
+
+// Versie 7 (0.9.6 opnieuw uitgebracht, beslissing van de eigenaar, 16 december 2026): de macro's zijn uit Bloei gehaald. 0.9.6 bewaarde bij een maaltijd een
+// inschatting in het veld macros; deze upgrade wist dat veld bij elke maaltijd van het toestel, onomkeerbaar. De rest van de maaltijd blijft.
+// Geen wijziging aan stores of sleutels. Dit is de enige plek in Bloei die het veld nog noemt: zonder kan ze het niet wissen.
+db.version(7)
+  .stores({})
+  .upgrade(async (tx) => {
+    const maaltijden = tx.table('maaltijden');
+    for (const maaltijd of await maaltijden.toArray()) {
+      if (!('macros' in maaltijd)) continue;
+      const { macros: _m, ...rest } = maaltijd;
+      await maaltijden.put(rest);
+    }
   });
 
 export async function openDb() {

@@ -31,8 +31,8 @@ beforeEach(async () => {
 
 describe('database', () => {
   test('schema 4 met de tien stores', () => {
-    expect(SCHEMA_VERSIE).toBe(6);
-    expect(db.verno).toBe(6);
+    expect(SCHEMA_VERSIE).toBe(7);
+    expect(db.verno).toBe(7);
     expect(db.tables.map((t) => t.name).sort()).toEqual(
       ['badges', 'dagen', 'dranken', 'favorieten', 'fotos', 'instellingen', 'maaltijden', 'momentinnames', 'supplementen', 'wegingen'],
     );

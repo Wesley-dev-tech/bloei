@@ -19,7 +19,8 @@ describe('database schema 1 naar 3', () => {
     });
     await oud.open();
     await oud.table('dagen').put({ datum: '2026-11-10', notitie: 'oud', stemming: 4, energie: 3, doelGehaald: true, voorbeeld: false, gewijzigdOp: 1 });
-    await oud.table('maaltijden').put({ datum: '2026-11-10', soort: 'ontbijt', tijd: '08:00', tekst: 'havermout', fotoId: null, gevoel: 4, voorbeeld: false, gewijzigdOp: 1 });
+    // macros: de inschatting die 0.9.6 bij een maaltijd bewaarde (schema 7 wist ze)
+    await oud.table('maaltijden').put({ datum: '2026-11-10', soort: 'ontbijt', tijd: '08:00', tekst: 'havermout', fotoId: null, gevoel: 4, voorbeeld: false, gewijzigdOp: 1, macros: { tekst: 'havermout', methode: 4, koolhydraten: 40, eiwitten: 8, vetten: 6, energie: 250, zeker: true } });
     await oud.table('maaltijden').put({ datum: '2026-11-10', soort: 'middagmaal', tijd: '12:00', tekst: '', fotoId: null, gevoel: 3, voorbeeld: false, gewijzigdOp: 1 });
     await oud.table('dranken').add({ datum: '2026-11-10', tijdstip: 5, soort: 'water', ml: 250, voorbeeld: false });
     await oud.table('wegingen').put({ week: '2026-11-09', datum: '2026-11-10', kg: 68.4, voorbeeld: false, gewijzigdOp: 1 });
@@ -35,8 +36,8 @@ describe('database schema 1 naar 3', () => {
 
     const { db, openDb, SCHEMA_VERSIE } = await import('../../src/data/db.js');
     await openDb();
-    expect(SCHEMA_VERSIE).toBe(6);
-    expect(db.verno).toBe(6);
+    expect(SCHEMA_VERSIE).toBe(7);
+    expect(db.verno).toBe(7);
     expect(db.tables.map((t) => t.name).sort()).toEqual(
       ['badges', 'dagen', 'dranken', 'favorieten', 'fotos', 'instellingen', 'maaltijden', 'momentinnames', 'supplementen', 'wegingen'],
     );
@@ -49,6 +50,9 @@ describe('database schema 1 naar 3', () => {
     const maaltijdNa = await db.maaltijden.get(['2026-11-10', 'ontbijt']);
     expect(maaltijdNa).toMatchObject({ tekst: 'havermout' });
     expect(maaltijdNa).not.toHaveProperty('gevoel');
+    // Schema 7 (0.9.6) wist de macro's die 0.9.6 bij een maaltijd bewaarde; de maaltijd zelf blijft.
+    expect(maaltijdNa).not.toHaveProperty('macros');
+    expect(maaltijdNa).toMatchObject({ tijd: '08:00', tekst: 'havermout', gewijzigdOp: 1 });
     expect(await db.maaltijden.get(['2026-11-10', 'middagmaal'])).toBeUndefined(); // had alleen een gevoel: niets meer over
     expect(await db.badges.get('gemoed')).toBeUndefined(); // de medailles erover zijn weg
     expect(await db.badges.get('eerste-bladzijde')).toBeTruthy();
