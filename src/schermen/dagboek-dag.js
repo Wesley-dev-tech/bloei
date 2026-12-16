@@ -3,6 +3,7 @@
 import { h } from '../ui/dom.js';
 import { kaart, kaartkop, bladerkop, knop, icoontegel, icoonknop, tekstvak, legeToestand, strook, tril } from '../ui/componenten.js';
 import { maaltijdenRijen } from '../ui/maaltijdregel.js';
+import { heeftMacros, macroKnop, openDagMacros } from '../ui/macrotabel.js';
 import { DRANKICOON } from '../ui/beeld.js';
 import { drankbaan, lettertegel } from './drankbaan.js';
 import { bloeiOp, eersteToon, komOp, vervaag } from '../ui/beweging.js';
@@ -176,7 +177,15 @@ export function toon(houder, params = {}) {
     const ingevuld = Object.values(maaltijden).filter((m) => m && isIngevuld(m)).length;
     const eten = kaart(
       { klasse: 'maaltijden dag__eten kaart--licht-op', role: 'region', 'aria-label': t('dag.eten') },
-      kaartkop({ tegel: begripOpties('eten'), label: t('dag.eten'), eind: t('week.maaltijdStand', { aantal: ingevuld }) }),
+      // 0.9.6: rechts in de kop, naast de stand, de knop Macro's: ze opent een blad met alle cijfers, zodat de kaart niet uitrekt
+      // (eigenaar, 16 december 2026). Alleen op een dag met minstens een maaltijd met tekst.
+      kaartkop({
+        tegel: begripOpties('eten'),
+        label: t('dag.eten'),
+        eind: heeftMacros(maaltijden)
+          ? h('span', { class: 'dag__etenkop' }, h('span', {}, t('week.maaltijdStand', { aantal: ingevuld })), macroKnop(() => openDagMacros(datum, maaltijden), 'dag__macroknop'))
+          : t('week.maaltijdStand', { aantal: ingevuld }),
+      }),
       ...maaltijdenRijen({ datum, maaltijden, alleenLezen: toekomst }),
     );
 

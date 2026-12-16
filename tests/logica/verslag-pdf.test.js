@@ -82,7 +82,7 @@ describe('verslag in de huisstijl', () => {
     expect(d.notitie).toContain('rustige dag');
     expect(doc.dagen.at(-1).leeg).toBe(true);
     expect(doc.bijlage).toBeUndefined();
-    expect(Object.keys(d).sort()).toEqual(['aantalMaaltijden', 'bandTekst', 'datum', 'datumJaar', 'drinkenMl', 'kort', 'leeg', 'notitie', 'notitieAanwezig', 'rijen', 'titel', 'titelJaar']);
+    expect(Object.keys(d).sort()).toEqual(['aantalMaaltijden', 'bandTekst', 'datum', 'datumJaar', 'drinkenMl', 'kort', 'leeg', 'macroDagTekst', 'notitie', 'notitieAanwezig', 'rijen', 'titel', 'titelJaar']);
     const tekst = JSON.stringify(doc);
     for (const woord of ['upplement', 'temming', 'nergie', 'Vitamine D']) expect(tekst).not.toContain(woord);
     expect(doc.voet).toMatch(/^Bloei · gemaakt op /);

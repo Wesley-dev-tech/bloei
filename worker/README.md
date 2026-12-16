@@ -29,6 +29,10 @@ Waarom de dienst op Cloudflare staat en niet bij de app op Vercel: de dienst moe
    Beide zijn publiek (ze staan in de gebouwde app). De private sleutel komt nooit bij Vercel. Laat Vercel daarna opnieuw bouwen. Het adres van de Worker komt dan automatisch in de beveiligingsregels (CSP) van de app. Voor een lokale bouw zet je dezelfde twee waarden in `.env` (kopie van `.env.example`).
 10. **Op het toestel.** Open de gepubliceerde app op de iPhone of iPad in Safari, kies Deel en dan Zet op beginscherm, open Bloei vanaf het beginscherm, ga naar Algemeen, Herinneringen en zet een herinnering aan. iOS en iPadOS 16.4 of nieuwer zijn nodig.
 
+## De macro's (Bloei 0.9.6)
+
+`POST /macros` (`src/macros.js`) berekent de koolhydraten, eiwitten, vetten en energie van maaltijden met drie gratis AI-modellen op Workers AI (gpt-oss van OpenAI, Gemma van Google, Llama van Meta), die elkaar controleren; per waarde telt de mediaan (`src/logica/macros.js` in de app). Er is geen sleutel of token nodig: de koppeling `[ai]` in `wrangler.toml` geeft toegang, binnen de gratis hoeveelheid van 10.000 neurons per dag. Alleen `TOEGELATEN_ORIGIN` mag vragen, met een eigen rem per IP in het geheugen (12 per minuut, 120 per uur). De app stuurt per maaltijd alleen een nummer, de soort en de tekst; hier wordt niets bewaard of gelogd. Lukt het niet (de gratis hoeveelheid is op, geen model antwoordt), dan `200` met `{"onbereikbaar":true}` en toont de app geen getallen. Deze route raakt de crons niet: uitrollen kan met `npx wrangler versions upload` en `npx wrangler versions deploy` (zie hieronder).
+
 ## Lokaal proberen
 
 `npm run dev` start de Worker lokaal met `wrangler dev --test-scheduled`. Zet je test-sleutels in `worker/.dev.vars` (staat in `.gitignore`). Een signaal uitlokken kan met `curl "http://localhost:8787/cdn-cgi/handler/scheduled"` (op sommige versies `/cdn-cgi/local/scheduled`). Echte pushdiensten bereik je zo alleen met een echt abonnement.

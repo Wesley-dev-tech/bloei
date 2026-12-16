@@ -17,6 +17,7 @@ import { opmaakDatum } from '../kern/datum.js';
 import { opmaakKg, opmaakLiter, opmaakMl, opmaakVerschil } from '../kern/getal.js';
 import { ICOON } from './iconenkaart.js';
 import { DRANKSOORTEN } from '../data/dranken.js';
+import { macroTekst, somMacros } from '../logica/macros.js';
 
 const MAALTIJDICOON = { ontbijt: 'mug-saucer', tussendoortje: 'apple-whole', middagmaal: 'bowl-food', vieruurtje: 'cookie-bite', avondmaal: 'utensils', latesnack: 'moon' };
 // Elke soort die Bloei kent, in de volgorde van de tegels; daarna de eigen dranken van die dag (hun sleutel begint met een tilde, zie data/verslag.js).
@@ -40,7 +41,8 @@ function dagRijen(dag) {
   // De maaltijden in de vaste volgorde van de dag (ontbijt tot late snack), niet op het ingevulde uur
   const orde = (m) => Object.keys(MAALTIJDICOON).indexOf(m.soort);
   for (const m of [...(dag.eten ?? [])].sort((a, b) => orde(a) - orde(b))) {
-    rijen.push({ soort: 'eten', maaltijd: m.soort, icoon: MAALTIJDICOON[m.soort] ?? 'utensils', titel: t('maaltijd.' + m.soort), tekst: m.tekst });
+    // 0.9.6: de macro's van de maaltijd als tweede regel ("Koolhydraten 52 g · Eiwitten 14 g · Vetten 9 g"), alleen als er een inschatting is
+    rijen.push({ soort: 'eten', maaltijd: m.soort, icoon: MAALTIJDICOON[m.soort] ?? 'utensils', titel: t('maaltijd.' + m.soort), tekst: m.tekst, macros: m.macros ?? null, macroTekst: m.macros && m.tekst ? macroTekst(m.macros, t) : '' });
   }
   if (dag.drinken && dag.drinken.ml > 0) {
     const soorten = soortenVan(dag.drinken.perSoort);
@@ -75,6 +77,11 @@ export function bouwVerslagModel(verslag, naam = '', nu = new Date()) {
       datumJaar: datumKortMetJaar(dag.datum), // ma 9 november 2026
       drinkenMl: dag.drinken ? dag.drinken.ml : null, // de totale hoeveelheid van die dag (null als Drinken niet in het verslag zit)
       aantalMaaltijden: (dag.eten ?? []).length,
+      // 0.9.6: de macro's van de hele dag, alleen als elke maaltijd met tekst een inschatting heeft (een halve som zou te laag lijken)
+      macroDagTekst: (() => {
+        const metTekst = (dag.eten ?? []).filter((m) => m.tekst);
+        return metTekst.length && metTekst.every((m) => m.macros) ? macroTekst(somMacros(metTekst.map((m) => m.macros)), t) : '';
+      })(),
       // de samenvatting rechts in de dagband: "4 maaltijden · 2,98 l van 2 l gedronken · dagdoel gehaald" (alleen wat er is en wat gekozen is;
       // zonder dagdoel "2,98 l gedronken")
       bandTekst: [

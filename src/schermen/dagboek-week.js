@@ -23,6 +23,7 @@ import { WEEKDAGEN } from '../logica/drinken-week.js';
 import { opmaakDatum, plusDagen, vandaag, weekStart, weekdag, weekVoluit } from '../kern/datum.js';
 import { opmaakKg, opmaakLiter, opmaakVerschil } from '../kern/getal.js';
 import { begripTegel, begripIcoon } from '../ui/iconenkaart.js';
+import { macroPeriodeKaart } from '../ui/macrotabel.js';
 
 const KORT = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 const ga = (pad) => {
@@ -336,7 +337,17 @@ export function toon(houder, params = {}) {
       zin,
     );
 
-    if (opent) komOp([...kaartjes, schema], { stap: 70 });
+    // 0.9.6: de macro's van de week als compacte kaart (het totaal en het gemiddelde per dag); alle cijfers per dag staan in het blad achter
+    // Alles bekijken. Alleen als er die week eten staat.
+    const macroKaartEl = await macroPeriodeKaart({
+      van: start,
+      tot: plusDagen(start, 6),
+      soort: 'week',
+      groepen: dagen.map((d) => ({ label: `${dagNaam(d.datum)} ${dagDatum(d.datum)}`, van: d.datum, tot: d.datum })),
+      klasse: 'wk__macros',
+    });
+
+    if (opent) komOp([...kaartjes, schema, macroKaartEl].filter(Boolean), { stap: 70 });
 
     const inhoud = h(
       'div',
@@ -344,6 +355,7 @@ export function toon(houder, params = {}) {
       kop,
       samenvatting,
       schema,
+      macroKaartEl,
     );
     ctx.opruim(tipRegelaar(inhoud));
     // Pijl omhoog en omlaag gaan van dagrij naar dagrij (zoals in de maandkalender); Tab blijft gewoon werken.

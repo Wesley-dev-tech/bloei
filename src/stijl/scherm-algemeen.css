@@ -219,6 +219,10 @@
 .verslagvel .tegel { width: 20px; height: 20px; border-radius: 7px; --t-bg: var(--c-share-soft); --t-fg: var(--c-share); } /* BESLISSING 373: elke tegel in het verslag is zacht lavendel met een donker lavendel icoon */
 .verslagvel .tegel .icoon { width: 11px; height: 11px; }
 .verslagvel__wat { min-width: 0; overflow-wrap: anywhere; }
+/* 0.9.6: de macro's van een maaltijd als tweede regel onder de tekst, gedempt; de rij Hele dag in het medium van de labels */
+.verslagvel__macro { white-space: nowrap; } /* 0.9.6: macro en getal samen */
+.verslagvel__macros { display: block; color: var(--c-text-muted); }
+.verslagvel__rij--macros .verslagvel__wat { font-weight: 500; }
 .verslagvel__notitie { white-space: pre-line; }
 .verslagvel__rij--drinken { box-shadow: inset 0 1px 0 var(--vel-lijn); }
 .verslagvel__rij--drinken .verslagvel__wat { display: grid; grid-template-columns: minmax(0, 1fr) 6rem; column-gap: var(--s-3); align-items: start; }

@@ -35,6 +35,7 @@
 import { MINUUT_MS, urenVanMinuut } from './tijd.js';
 import { MAX_BODY, dienstVan, gelijkGeheim, isToegelatenEndpoint, normaalEndpoint, schoonAbonnement } from './valideer.js';
 import { importeerSleutel, vapidKop } from './vapid.js';
+import { macros } from './macros.js';
 
 const SLEUTEL_VOORVOEGSEL = 'a:';
 
@@ -451,6 +452,8 @@ export async function verwerk(verzoek, env, nu = Date.now()) {
     if (eenheid) return later(koppen, nu, eenheid);
     return gezond(env, nu, koppen);
   }
+  // POST /macros: de macro's en de energie van maaltijden, met Workers AI (macros.js, Bloei 0.9.6)
+  if (url.pathname === '/macros') return macros(verzoek, env, nu, remSleutelGeheugen);
   if (url.pathname !== '/abonnement') return fout(404, 'niet-gevonden');
   if (!['POST', 'DELETE', 'OPTIONS'].includes(verzoek.method)) return fout(405, 'methode');
   // Alleen de app zelf: een andere (of ontbrekende) Origin wordt geweigerd, ook bij OPTIONS.

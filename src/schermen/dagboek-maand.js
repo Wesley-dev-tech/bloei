@@ -8,7 +8,7 @@ import { maandkalender } from '../ui/maandkalender.js';
 import { eersteToon, komOp, vervaag } from '../ui/beweging.js';
 import { beheerScherm } from './hulp.js';
 import { t } from '../teksten.js';
-import { naarDatum, naarSleutel, opmaakDatum, vandaag } from '../kern/datum.js';
+import { naarDatum, naarSleutel, opmaakDatum, plusDagen, vandaag, weekStart } from '../kern/datum.js';
 import { opmaakLiter, opmaakKg } from '../kern/getal.js';
 import { leesMaand } from '../data/statistiek.js';
 import { leesInstelling } from '../data/instellingen.js';
@@ -20,6 +20,7 @@ import { schemaVanDag } from '../data/supplementen.js';
 import { telMomenten } from '../logica/supplementen.js';
 import { gemiddeldOverDagen } from '../logica/drinken-week.js';
 import { begripOpties, begripIcoon, begripTegel } from '../ui/iconenkaart.js';
+import { macroPeriodeKaart } from '../ui/macrotabel.js';
 
 const kleineKnop = (tekst, opKlik, label) => {
   const k = knop(tekst, { soort: 'secundair', opKlik, label });
@@ -278,7 +279,21 @@ export function toon(houder, params = {}) {
     );
 
     const kalkaart = kaart({ klasse: 'maand__kalkaart' }, kal, legenda);
-    if (opent) komOp([cijferkaart, kalkaart, dagkaart, gepkaart].filter(Boolean), { stap: 90 });
+
+    // 0.9.6: de macro's van de maand als compacte kaart (het totaal en het gemiddelde per dag), onderaan over de volle breedte. In het blad achter
+    // Alles bekijken staat een rij per week (maandag tot zondag, binnen de maand: "1 - 6 dec") en de rest van de cijfers. Alleen als er die maand eten staat.
+    const eersteDag = `${jaarMaand}-01`;
+    const weken = [];
+    for (let maandag = weekStart(eersteDag); maandag <= laatsteDag; maandag = plusDagen(maandag, 7)) {
+      const van = maandag < eersteDag ? eersteDag : maandag;
+      const zondag = plusDagen(maandag, 6);
+      const tot = zondag > laatsteDag ? laatsteDag : zondag;
+      const totTekst = opmaakDatum(tot, 'kort').split(' ').slice(1).join(' '); // "6 dec"
+      weken.push({ label: t('macros.weekRij', { van: String(naarDatum(van).getDate()), tot: totTekst }), van, tot });
+    }
+    const macrokaart = await macroPeriodeKaart({ soort: 'maand', van: eersteDag, tot: laatsteDag, groepen: weken, klasse: 'maand__macros' });
+
+    if (opent) komOp([cijferkaart, kalkaart, dagkaart, gepkaart, macrokaart].filter(Boolean), { stap: 90 });
 
     const inhoud = h(
       'div',
@@ -290,7 +305,7 @@ export function toon(houder, params = {}) {
         volgendeUit: false,
       }),
       // 0.8.6: geen knop "Naar deze maand" meer onder de maandnaam; 0.8.7: terug gaat met de zwevende knop Vandaag (dagboek.js).
-      h('div', { class: 'maand__kolommen' }, cijferkaart, kalkaart, dagkaart, gepkaart),
+      h('div', { class: 'maand__kolommen' }, cijferkaart, kalkaart, dagkaart, gepkaart, macrokaart),
     );
     if (params.bladeren) vervaag(inhoud);
     return inhoud;

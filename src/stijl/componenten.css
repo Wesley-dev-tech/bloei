@@ -1134,3 +1134,74 @@ html.heeft-supplementkaart { overflow: hidden; }
 .supplementkaart .knop--primair:is(:disabled, [aria-disabled="true"]) { opacity: .4; box-shadow: none; }
 /* De sluier achter een open kaart of venster is in elk thema donker en half doorzichtig (in Nacht dus donkerder, niet lichter); op de dialog zelf gezet omdat ::backdrop niet overal van :root erft */
 .dialoog { --scrim: color-mix(in srgb, color-mix(in srgb, var(--bloei-aubergine) 45%, black) 62%, transparent); }
+
+/* ---------- De macro's als tabel (ui/macrotabel.js, 0.9.6): het blad Macro's en de compacte kaart in de week en de maand ----------
+   Eén raster met vier kolommen (label, Koolhydraten, Eiwitten, Vetten); elke rij deelt de kolommen via subgrid, zodat de getallen rechts
+   onder hun kop staan. Elke rij staat altijd op één regel (eigenaar, 16 december 2026): past de tabel niet, dan zet macrotabel.js --schaal
+   lager en worden de letters, de tussenruimte en de binnenmarge samen kleiner, tot alles past zonder dat iets tegen elkaar plakt.
+   Elke rij heeft dezelfde binnenmarge, ook de totaalrijen op hun zachte vlak: zo blijven de kolommen recht. */
+.macrotabel { --schaal: 1; min-width: 0; contain: inline-size; } /* de tabel maakt haar kaart of blad nooit breder: ze past zich aan (macrotabel.js) */
+.macrotabel__raster { display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; column-gap: calc(18px * var(--schaal)); width: 100%; } /* de breedte per kolom zet macrotabel.js (pasInGroep), de rest gaat gelijk verdeeld tussen de kolommen */
+.macrotabel__rij { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; padding: calc(var(--s-2) * var(--schaal)) calc(var(--s-3) * var(--schaal)); border-top: var(--lijn); }
+.macrotabel__rij--kop { border-top: 0; padding-top: 0; padding-bottom: var(--s-1); align-items: end; }
+.macrotabel__kolom { display: flex; flex-direction: column; align-items: flex-end; font-size: calc(var(--fs-label) * var(--schaal)); line-height: 1.3; color: var(--c-text-muted); text-align: right; white-space: nowrap; }
+.macrotabel__eenheid { opacity: 0.8; }
+.macrotabel__label { grid-column: 1; font-size: calc(var(--fs-small) * var(--schaal)); line-height: 1.3; white-space: nowrap; }
+.macrotabel__getal { font-size: calc(var(--fs-small) * var(--schaal)); line-height: 1.3; text-align: right; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.macrotabel__getal--k { grid-column: 2; }
+.macrotabel__getal--e { grid-column: 3; }
+.macrotabel__getal--v { grid-column: 4; }
+.macrotabel__getal--kcal { grid-column: 5; }
+.macrotabel__getal.is-leeg { color: var(--c-text-muted); }
+.macrotabel__getal.is-laden { animation: macrotabel-adem 1.4s ease-in-out infinite; }
+@keyframes macrotabel-adem { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .macrotabel__getal.is-laden { animation: none; } }
+.macrotabel__rij--totaal { border-top: 0; margin-top: var(--s-2); border-radius: var(--r-sm); background: var(--f-dagboek-zacht); align-items: center; }
+.macrotabel__rij--totaal + .macrotabel__rij--totaal { margin-top: var(--s-1); }
+.macrotabel__rij--totaal .macrotabel__label { font-weight: 500; color: var(--f-dagboek-tekst); }
+.macrotabel__rij--totaal .macrotabel__getal { font-weight: 500; color: var(--f-dagboek-tekst); } /* even groot als de andere cijfers en het label (eigenaar, 16 december 2026): alleen vetter en in de kleur van het vlak */
+.macrotabel__rij--totaal .macrotabel__getal.is-leeg { color: var(--c-text-muted); }
+/* Labels die recht onder elkaar staan: de dagnaam in een vaste breedte, de dagnummers rechts in een vak van twee cijfers, overal even
+   brede cijfers. "ma 14/12" en "wo 16/12", "1 - 6 dec" en "14 - 20 dec" beginnen en eindigen op dezelfde plek. */
+.macrolabel { display: inline-flex; align-items: baseline; gap: 0.35em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.macrolabel__dag { display: inline-block; min-width: 1.6em; }
+.macrolabel__nr { display: inline-block; min-width: 2ch; text-align: right; }
+.macrolabel--week { gap: 0.2em; }
+/* Over de dag: onder het dagdeel, klein en over de volle breedte, welke maaltijden erin vallen (volgens het uur dat je noteerde) */
+.macrotabel__onder { grid-column: 1 / -1; margin-top: 2px; font-size: calc(var(--fs-label) * var(--schaal)); color: var(--c-text-muted); }
+.macrolabel__streep { display: inline-block; width: 0.7em; text-align: center; }
+/* De compacte kaart Macro's in de week en de maand van het Dagboek: de knop Alles bekijken rechts in de kop, met het tikvlak van 44 px
+   zonder dat de kop hoger wordt (zoals "1 van 3 >" bij Supplementen) */
+.macrokaart .macrokaart__inhoud { min-width: 0; }
+.macrokaart .macrokaart__knop { position: relative; box-sizing: border-box; margin: 0; padding: 0; gap: var(--s-1); line-height: 1; font-size: var(--fs-small); font-weight: 500; color: var(--f-dagboek-tekst); white-space: nowrap; height: calc(var(--tap-min) - var(--s-1)); margin-block: calc((var(--fs-small) - (var(--tap-min) - var(--s-1))) / 2); }
+
+/* Het blad Macro's (ui/macrotabel.js, openMacroBlad): vijf delen onder elkaar (maaltijden, dagen of weken met het geheel; de gemiddelden;
+   de verdeling in gram; over de dag of per maaltijdmoment), elk met een kop in de labelstijl. De inhoud schuift binnenin, met de gewone aanwijzing onderaan (scrolAanwijzing). */
+/* Het blad heeft altijd dezelfde, vaste hoogte (eigenaar, 16 december 2026), op de gsm en op desktop, voor dag, week en maand: het groeit
+   niet mee met de inhoud. Wat niet past, schuift binnen het blad (inline scrollen); titel en Sluiten blijven staan. */
+.macroblad__houder { height: 58dvh; overflow-y: auto; overscroll-behavior: contain; }
+@media (min-width: 960px), (min-width: 720px) and (min-height: 500.02px) { .macroblad__houder { height: 62dvh; } }
+.macroblad__houder:focus-visible { outline-offset: 4px; }
+.macroblad { gap: var(--s-5); }
+.macroblad__feit { margin: 0; }
+.macroblad__voet { display: flex; flex-direction: column; gap: var(--s-1); padding-top: var(--s-3); border-top: var(--lijn); font-size: var(--fs-label); line-height: 1.4; color: var(--c-text-muted); }
+.macroblad__voet p { margin: 0; }
+.macroblad__sectie { display: flex; flex-direction: column; gap: var(--s-2); min-width: 0; }
+.macroblad__kop { margin: 0; color: var(--f-dagboek-tekst); }
+.macroblad__verdeling { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.macroblad__deel { display: grid; align-items: center; column-gap: var(--s-3); padding: var(--s-2) var(--s-3); border-top: var(--lijn); font-size: var(--fs-small); line-height: 1.3; }
+.macroblad__deel:first-child, .macroblad__subkop + .macroblad__deel { border-top: 0; }
+.macroblad__subkop { padding: var(--s-1) var(--s-3) 0; }
+.macroblad__verdeling + .macroblad__verdeling { margin-top: var(--s-3); }
+.macroblad__deel { grid-template-columns: 7.5rem minmax(0, 1fr) 3rem; }
+.macroblad__naam { white-space: nowrap; }
+.macroblad__baan { display: block; height: 8px; border-radius: var(--r-pill); background: var(--f-dagboek-zacht); overflow: hidden; }
+.macroblad__vulling { display: block; width: var(--deel, 0%); height: 100%; border-radius: inherit; background: var(--f-dagboek-basis); }
+.macroblad__pct { text-align: right; white-space: nowrap; }
+.macroblad .is-leeg { color: var(--c-text-muted); }
+.macroblad .is-laden { animation: macrotabel-adem 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .macroblad .is-laden { animation: none; } }
+@media (max-width: 374px) {
+  .macroblad__deel { padding-inline: var(--s-2); column-gap: var(--s-2); }
+  .macroblad__deel { grid-template-columns: 6.5rem minmax(0, 1fr) 2.75rem; }
+}

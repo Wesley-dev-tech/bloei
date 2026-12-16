@@ -7,9 +7,10 @@
 .maand__dag > .maand__paneel { flex: 1; }
 /* Op een telefoon: kalender, paneel, geplande beurten en als laatste de cijfers in twee kolommen */
 .maand__cijferkaart { order: 3; }
+.maand__macros { order: 4; } /* 0.9.6: de macro's van de maand als laatste */
 @media (min-width: 960px) {
   /* BESLISSING 666: de kalender en de dagkaart zijn twee even brede kolommen (de dagkaart eindigt op de rechterrand van de cijferkaart erboven) */
-  .maand__kolommen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "cijfers cijfers" "kal dag" "gep gep"; grid-template-rows: auto auto auto; gap: var(--s-4); align-items: stretch; }
+  .maand__kolommen { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "cijfers cijfers" "kal dag" "gep gep" "macros macros"; grid-template-rows: auto auto auto auto; gap: var(--s-4); align-items: stretch; }
   .maand__cijferkaart { order: 0; grid-area: cijfers; }
   .maand__kalkaart { grid-area: kal; align-self: start; }
   /* Het paneel past zich aan de kalender aan: zijn inhoud telt niet mee voor de hoogte van de rij, hij is even hoog als de kalender */
@@ -21,6 +22,9 @@
   .maand__paneel .maand__paneelinhoud { padding: 0 4px 4px; margin: 0 -4px -4px; scroll-padding: 4px; } /* geen ruimte bovenaan: de eerste regel staat vast tegen de kaartkop (12 px, BESLISSING 281); scroll-padding: ook een knop die door de focus in beeld scrolt houdt ruimte voor zijn ring */
   .maand__paneel .maand__paneelinhoud.kan-scrollen { -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 36px), transparent calc(100% - 4px)); mask-image: linear-gradient(to bottom, black calc(100% - 36px), transparent calc(100% - 4px)); }
   .maand__gepkaart { grid-area: gep; }
+  .maand__macros { grid-area: macros; } /* 0.9.6: de macro's van de maand, onderaan over de volle breedte */
+  /* Zonder blok Gepland geen lege rij (met haar tussenruimte) tussen de kalender en de macro's */
+  .maand__kolommen:not(:has(.maand__gepkaart)) { grid-template-areas: "cijfers cijfers" "kal dag" "macros macros"; grid-template-rows: auto auto auto; }
 }
 
 /* ---------- De kalender: een gewone kaart met vierkante vakjes (BESLISSING 666) ---------- */
@@ -265,7 +269,8 @@
 /* Het paneel van de dag is dan 290 px breed: de kop brak af, "Voorbeeldspuit" werd afgesneden en de supplementen en maaltijden werden afgekapt. De kalender en het paneel staan onder elkaar,
    het paneel over de volle breedte en op zijn eigen hoogte (zonder binnenin te scrollen), zoals op 720 tot 959 px. BESLISSING 692: dit geldt tot 1099 px; vanaf 1100 px staan kalender en dagkaart naast elkaar. */
 @media (min-width: 960px) and (max-width: 1099.98px) {
-  .maand__kolommen { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cijfers" "kal" "dag" "gep"; }
+  .maand__kolommen { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cijfers" "kal" "dag" "gep" "macros"; }
+  .maand__kolommen:not(:has(.maand__gepkaart)) { grid-template-areas: "cijfers" "kal" "dag" "macros"; grid-template-rows: auto; }
   .maand__kalkaart { align-self: stretch; }
   .maand__dag { contain: none; }
   .maand__paneel { overflow: visible; }

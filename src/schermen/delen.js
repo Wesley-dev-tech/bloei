@@ -13,6 +13,7 @@ import { vorigeWeekPeriode } from '../logica/drinken-week.js';
 import { leesInstelling, zetInstelling } from '../data/instellingen.js';
 import { VERSLAG_ONDERDELEN, MAX_DAGEN, begrensPeriode, schoonOnderdelen, leesVerslag, meldVerslagGemaakt, KEUZE_DEZE_WEEK, KEUZE_VORIGE_WEEK } from '../data/verslag.js';
 import { bouwVerslagModel, weekVanTitel } from '../ui/verslag-model.js';
+import { schatPeriode } from '../data/macros.js';
 import { tekenVel, tekenLeeg } from '../ui/verslag-vel.js';
 import { zetPoeder } from '../ui/pdf-tokens.js';
 import { begripOpties, begripTegel, ICOON } from '../ui/iconenkaart.js';
@@ -229,6 +230,10 @@ export function toon(houder, params = {}) {
         const geenOnderdeel = !ONDERDELEN.some((n) => staat.onderdelen[n]);
         const periode = echt();
         // De gekozen periode gaat mee (BESLISSING 457): "Deze week" is altijd een weekverslag met noemer 7, ook op maandag; "Aangepast" met dezelfde datums niet.
+        // 0.9.6: met Eten komen de macro's mee (per maaltijd en per dag). Wat nog geen inschatting heeft, wordt eerst gevraagd; duurt dat te lang
+        // (een lange periode die nooit geopend werd), dan komt het verslag er na 20 seconden toch, zonder de macro's die nog ontbreken.
+        if (staat.onderdelen.eten) await Promise.race([schatPeriode(begrensPeriode(periode).van, begrensPeriode(periode).tot).catch(() => null), new Promise((klaar) => setTimeout(klaar, 20000))]);
+        if (mijn !== nummer) return;
         const verslag = await leesVerslag({ van: periode.van, tot: periode.tot, onderdelen: staat.onderdelen, keuze: { week: KEUZE_DEZE_WEEK, vorige: KEUZE_VORIGE_WEEK }[staat.keuze] ?? staat.keuze });
         if (mijn !== nummer) return;
         laatste = verslag;

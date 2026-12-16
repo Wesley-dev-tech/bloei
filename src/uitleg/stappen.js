@@ -86,6 +86,7 @@ export const STAPPEN = {
     { id: 'delen', doel: '.dagboek__delen' }, // in dag, week en maand: de knop in de kop, naast het huisje
     // dagweergave
     { id: 'eten', doel: '.dag__eten', stukken: 'dagboek.eten' }, // op een telefoon in delen: alle zes de momenten komen in beeld
+    { id: 'macros', doel: '.dag__macroknop' }, // 0.9.6: de knop Macro's rechts in de kop van Eten, alleen op een dag met eten
     { id: 'notitie', doel: '.dag__notitie' },
     { id: 'drinken', doel: '.dag__drinken', stukken: 'dagboek.drinken' }, // in delen: de tegels, daarna de lijst met de kruisjes
     { id: 'supplementen', doel: '.dag__supplementen', stukken: 'dagboek.supplementen' },

@@ -489,6 +489,17 @@ function drinkRij(tk, kol, dag, tabel, tabelId) {
   return items;
 }
 
+// 0.9.6: de macro's ("Koolhydraten 52 g · Eiwitten 14 g · Vetten 9 g") breken alleen tussen de drie delen, nooit tussen een getal en zijn g.
+function breekMacros(tk, font, tekst, max) {
+  const regels = [];
+  for (const deel of tekst.split(' · ')) {
+    const proef = regels.length ? `${regels.at(-1)} · ${deel}` : deel;
+    if (regels.length && tk.tb(font, MAAT.tekst, proef) <= max) regels[regels.length - 1] = proef;
+    else regels.push(deel);
+  }
+  return regels;
+}
+
 // Eén dag: een band met de datum en de rijen eronder. Een lege dag is alleen de band.
 function dagGroep(tk, doc, dag, kol, index, voor, metBand = true) {
   const k = tk.k;
@@ -508,12 +519,15 @@ function dagGroep(tk, doc, dag, kol, index, voor, metBand = true) {
           maakRij(tk, kol, {
             icoon: { naam: MAALTIJDICOON[r.maaltijd] ?? ICOON.eten.naam },
             label: r.titel,
-            regels: r.tekst ? tk.breek('sans', MAAT.tekst, r.tekst, kol.wWat) : [{ tekst: STREEP, kleur: k.gedempt }],
+            // 0.9.6: onder de tekst de macro's van die maaltijd, gedempt
+            regels: r.tekst ? [...tk.breek('sans', MAAT.tekst, r.tekst, kol.wWat), ...(r.macroTekst ? breekMacros(tk, 'sans', r.macroTekst, kol.wWat).map((tekst) => ({ tekst, kleur: k.gedempt })) : [])] : [{ tekst: STREEP, kleur: k.gedempt }],
             tabel: vervolg,
             tabelId: id,
           }),
         );
       }
+      // 0.9.6: de macro's van de hele dag, als laatste rij van het eten
+      if (dag.macroDagTekst) rijen.push(maakRij(tk, kol, { icoon: ICOON.eten, label: t('macros.heleDag'), regels: breekMacros(tk, 'sansMedium', dag.macroDagTekst, kol.wWat).map((tekst) => ({ tekst, font: 'sansMedium' })), tabel: vervolg, tabelId: id }));
     }
     if (o.notities && dag.notitie) {
       const regels = tk.breek('sans', MAAT.tekst, dag.notitie, kol.wWat);

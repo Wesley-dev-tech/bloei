@@ -161,12 +161,16 @@ function svgZonderMetadata() {
 
 // De waarschuwingen van het KMI (api/kmi.js) ook lokaal op /api/kmi, in vite dev en vite preview: dezelfde functie als op Vercel.
 function kmiDienst() {
-  const koppel = (server) => server.middlewares.use('/api/kmi', (req, res) => kmiFunctie(req, res));
+  const koppel = (server) => {
+    server.middlewares.use('/api/kmi', (req, res) => kmiFunctie(req, res));
+  };
   return { name: 'bloei-kmi', configureServer: koppel, configurePreviewServer: koppel };
 }
 // De tijd voor de klok op Vandaag (api/tijd.js) ook lokaal op /api/tijd, in vite dev en vite preview: dezelfde functie als op Vercel.
 function tijdDienst() {
-  const koppel = (server) => server.middlewares.use('/api/tijd', (req, res) => tijdFunctie(req, res));
+  const koppel = (server) => {
+    server.middlewares.use('/api/tijd', (req, res) => tijdFunctie(req, res));
+  };
   return { name: 'bloei-tijd', configureServer: koppel, configurePreviewServer: koppel };
 }
 
