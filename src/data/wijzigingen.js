@@ -8,6 +8,15 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.10.0',
+    datum: '2026-12-19',
+    tijd: '17:55',
+    punten: [
+      { begrip: 'algemeen', tekst: 'Op de iPhone blijft de kop bovenaan scherp. Ze staat niet meer wazig.' },
+      { begrip: 'algemeen', tekst: 'De kop staat een fractie lager, met wat meer lucht erboven.' },
+    ],
+  },
+  {
     versie: '0.9.9',
     datum: '2026-12-19',
     tijd: '17:40',

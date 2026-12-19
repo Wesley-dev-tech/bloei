@@ -72,6 +72,15 @@ async function start() {
   startWeer({ vroeg: true });
   startKlok(); // de klok op Vandaag gelijkt af met de tijddienst, ook voor het eerste scherm
   volgBediening(); // data-bediening op html (aanraak, muis, toetsen): basis.css verbergt de ring bij aanraking, vóór het slot
+  // Het vlak onder de statusbalk (glas.css) ligt tot de eerste aanraking boven alles, zodat iOS 26 het kiest voor de kleur van de statusbalk en
+  // geen blad of slot dat bij het openen even over de app ligt. iOS legt die keuze vast bij de eerste aanraking; ruim daarna (anderhalve seconde,
+  // zodat de volgorde nooit krap is) gaat het vlak terug naar zijn gewone laag.
+  const eersteAanraking = (e) => {
+    if (!e.isTrusted) return;
+    for (const soort of ['click', 'keydown']) window.removeEventListener(soort, eersteAanraking, true);
+    setTimeout(() => document.documentElement.classList.add('is-aangeraakt'), 1500);
+  };
+  for (const soort of ['click', 'keydown']) window.addEventListener(soort, eersteAanraking, true);
   installeerVrijstellingen();
   await pasThemaToe();
   await openDb();

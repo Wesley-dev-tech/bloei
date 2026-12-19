@@ -299,7 +299,7 @@
    openen en tijdens het scrollen: 8 px onder de veilige zone, 56 px hoog (het Dagboek hoger, voor Dag, Week en Maand). Het vak van de kop is
    precies het vak van de capsule. De afstand tussen de capsule en de inhoud eronder blijft zoals ze was. Op een telefoon (tot 719 px). */
 @media (max-width: 719px) {
-  :root { --kop-boven: 8px; }
+  :root { --kop-boven: 12px; } /* 0.10.0: 12 px (was 8), zodat de capsule onder het vlak van de statusbalk begint */
   /* De kop begint waar ze plakt: er is geen stuk meer waarover ze eerst meeschuift. */
   :root #scherm:has(.schermkop, .dagboek > .dagboek__kop, .vandaag > .vandaag__begroeting > .vandaag__logo) { padding-top: calc(var(--safe-top) + var(--kop-boven)); }
   :root .schermkop {
@@ -350,18 +350,25 @@
   :root .schermkop__acties > .knop--tekst + .icoonknop { margin-left: var(--s-2); }
 }
 
-/* ---------- Het vlak onder de statusbalk (0.9.9) ---------- */
-/* iOS 26 kleurt de statusbalk (klok, batterij) niet meer met theme-color, maar met de kleur van wat vast bovenaan de pagina staat. Sinds de kop een
-   glazen capsule is, was dat het glas: een lichtere balk boven de app. Dit vaste vlak in de kleur van de pagina ligt helemaal bovenaan, over de volle
-   breedte en achter de capsule (die 8 px lager begint): dat is nu wat iOS daar vindt, dus de statusbalk krijgt de kleur van de pagina. Het vlak is
-   zelf niet te zien: op die plaats stond de kleur van de pagina al (de zachte rand hierboven). app.js zet het element in de schil. */
+/* ---------- Het vlak onder de statusbalk (0.9.9, herzien in 0.10.0) ---------- */
+/* iOS 26 kleurt de statusbalk (klok, batterij) niet meer met theme-color, maar met de kleur van wat vast bovenaan de pagina staat. Vindt het daar
+   niets, dan legt het een zachte vervaging over de bovenkant van de pagina: de capsule stond dan wazig. Dit vaste vlak in de kleur van de pagina
+   ligt helemaal bovenaan, over de volle breedte, 12 px hoog; de capsule begint er net onder. Het is zelf niet te zien (de pagina heeft daar al
+   dezelfde kleur), maar iOS vindt het, geeft de statusbalk de kleur van de pagina en laat de vervaging weg.
+   iOS kiest dat ene keer, na het laden en vóór de eerste aanraking, en onthoudt het element. Verdwijnt dat element later, dan is de keuze weg tot de
+   app herlaadt. Daarom staat het vlak al in index.html (het is er bij de eerste verf), en ligt het tot de eerste aanraking boven alles wat bij het
+   openen over de app kan liggen: het slot, een rondleiding, en de sluier van een blad zoals "Nieuw in Bloei" (die laat dan de bovenste 12 px vrij).
+   Zo kiest iOS altijd dit vlak, dat nooit verdwijnt. Na de eerste aanraking (main.js zet .is-aangeraakt op <html>) ligt alles weer zoals altijd. */
 .statusrand { display: none; }
 @media (max-width: 719px) {
-  .schil[data-nav="aan"] > .statusrand {
+  .statusrand {
     display: block; position: fixed; z-index: 14; top: 0; left: 0; right: 0; pointer-events: none;
     height: calc(env(safe-area-inset-top, 0px) + 12px);
     background-color: var(--c-bg);
   }
+  :root:not(.is-aangeraakt) .statusrand { z-index: 2147483647; }
+  :root:not(.is-aangeraakt) dialog::backdrop { top: calc(env(safe-area-inset-top, 0px) + 12px); }
+  :root:not(.is-aangeraakt) .feest__lucht { top: calc(env(safe-area-inset-top, 0px) + 12px); height: auto; }
 }
 
 /* ---------- Een nieuw scherm komt op, de kop blijft staan (0.9.9) ---------- */

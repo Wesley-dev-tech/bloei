@@ -178,10 +178,7 @@ export function startApp(houder) {
   const { el: zijbalk, links: zijknoppen } = maakZijbalk();
   zijbalk.id = 'zijbalk';
   houder.classList.add('schil');
-  // Het vlak onder de statusbalk (glas.css): op een telefoon een vast vlak in de kleur van de pagina, helemaal bovenaan. iOS 26 kleurt de
-  // statusbalk met wat daar vast staat; zonder dit vlak was dat het glas van de kop.
-  const statusrand = h('div', { class: 'statusrand', 'aria-hidden': 'true' });
-  houder.append(zijbalk, schermhouder, tabbalk, statusrand);
+  houder.append(zijbalk, schermhouder, tabbalk);
 
   // "Ga naar de inhoud": eerste tabstop, onzichtbaar tot hij focus krijgt (basis.css). Geen href naar een hash: dat zou de router starten.
   const slaOver = h('a', { class: 'sla-over', href: '#', role: 'link' }, t('algemeen.slaOver'));

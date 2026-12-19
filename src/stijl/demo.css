@@ -168,13 +168,14 @@
   :root .demo-balk:not(.is-voorbeeld)::before,
   :root .demo-balk:not(.is-voorbeeld)::after {
     content: ""; position: absolute; pointer-events: none;
-    top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: 0; height: auto;
+    top: calc(env(safe-area-inset-top, 0px) + 12px); bottom: 0; height: auto;
     left: max(var(--s-5), var(--safe-left, 0px)); right: max(var(--s-5), var(--safe-right, 0px));
     border-radius: var(--r-lg);
   }
-  /* 0.9.9: de capsule begint 8 px onder de veilige zone (was 4 px), zoals de kop eronder: het vlak onder de statusbalk (.statusrand, glas.css) ligt
-     erboven vrij, zodat iOS 26 de statusbalk de kleur van de pagina geeft en niet die van het glas. De tekst en de knop zakken 4 px mee. */
-  :root .demo-balk:not(.is-voorbeeld) { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
+  /* 0.10.0: de capsule begint 12 px onder de veilige zone (in 0.9.8 4 px), net onder het vlak van de statusbalk (.statusrand, glas.css), zoals de
+     kop eronder. De balk is daarom 4 px hoger (56 px), zodat de capsule 44 px hoog blijft; de tekst en de knop zakken mee. */
+  :root.demo:not(.demo-voorbeeld--zweef) { --demo-balk-inhoud: 56px; }
+  :root .demo-balk:not(.is-voorbeeld) { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
   /* Geen zwevende schaduw onder deze capsule: die zou het stukje pagina tussen de demobalk en de kop donker kleuren, zodat de twee capsules
      als één blok lezen. De kaartschaduw (klein en licht) volstaat. */
   :root .demo-balk:not(.is-voorbeeld)::before {
