@@ -137,3 +137,67 @@
   /* het vlak achter het logo reikt ook over de balk heen */
   :root.demo .vandaag > .vandaag__begroeting > .vandaag__logo::before { top: calc((var(--safe-top, 0px) + var(--s-2) + var(--demo-balk-h)) * -1); }
 }
+
+/* BESLISSING 756: op de telefoon is de vaste kop een glazen capsule (glas.css). De demobalk erboven is dan dezelfde capsule, even breed als de kop
+   en de tabbalk, in plaats van een balk over de volle breedte. Niet tijdens de rondleiding (.is-voorbeeld): die heeft haar eigen vorm. */
+@media (max-width: 719px) {
+  /* In de demo is de demobalk ook een capsule en dus naast en onder het glas doorzichtig: daar blijft de kleur van de pagina staan, de inhoud lost pas
+     onder de demobalk op. */
+  :root.demo body:has(.schermkop, .dagboek > .dagboek__kop, .vandaag > .vandaag__begroeting > .vandaag__logo)::before {
+    height: calc(var(--demo-balk-h) + 76px);
+    background: linear-gradient(to bottom, var(--c-bg) 0, var(--c-bg) calc(var(--demo-balk-h) + 6px), color-mix(in srgb, var(--c-bg) 70%, transparent) calc(var(--demo-balk-h) + 40px), transparent 100%);
+  }
+  /* Hierboven trekt de demo het glas van de kop op Vandaag tot onder de demobalk; bij een capsule hoort dat niet. */
+  :root.demo .vandaag > .vandaag__begroeting > .vandaag__logo::before,
+  :root.demo .vandaag > .vandaag__begroeting > .vandaag__logo::after { top: -6px; }
+  /* De demobalk (alleen in de demo) wordt dezelfde capsule: zelfde plaats en hoogte in de indeling (--demo-balk-h blijft), het glas is een capsule
+     van 44 px hoog erbinnen. De tekst en de knop staan binnen de capsule. */
+  :root .demo-balk:not(.is-voorbeeld) {
+    isolation: isolate;
+    background: none;
+    border-bottom-color: transparent;
+    color: var(--glas-inhoud);
+    padding-left: calc(max(var(--s-5), var(--safe-left, 0px)) + var(--capsule-binnen));
+    padding-right: calc(max(var(--s-5), var(--safe-right, 0px)) + var(--capsule-binnen) - 4px);
+  }
+  :root .demo-balk:not(.is-voorbeeld)::before,
+  :root .demo-balk:not(.is-voorbeeld)::after {
+    content: ""; position: absolute; pointer-events: none;
+    top: calc(env(safe-area-inset-top, 0px) + 4px); bottom: 4px; height: auto;
+    left: max(var(--s-5), var(--safe-left, 0px)); right: max(var(--s-5), var(--safe-right, 0px));
+    border-radius: var(--r-lg);
+  }
+  /* Geen zwevende schaduw onder deze capsule: die zou het stukje pagina tussen de demobalk en de kop donker kleuren, zodat de twee capsules
+     als één blok lezen. De kaartschaduw (klein en licht) volstaat. */
+  :root .demo-balk:not(.is-voorbeeld)::before {
+    z-index: -2;
+    background: linear-gradient(to bottom, var(--glas-glans), transparent 45%), var(--glas-vlak);
+    box-shadow: inset 0 0 10px -2px var(--glas-binnenrand), inset 0 -10px 16px -14px var(--glas-diepte), var(--shadow-card);
+  }
+  :root .demo-balk:not(.is-voorbeeld)::after {
+    z-index: -1;
+    border: 1.5px solid transparent;
+    background: linear-gradient(135deg, var(--glas-rim-sterk), var(--glas-rim-zwak) 28%, var(--glas-rim-zwak) 72%, var(--glas-rim-sterk)) border-box;
+    -webkit-mask: linear-gradient(black 0 0) padding-box, linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(black 0 0) padding-box exclude, linear-gradient(black 0 0);
+  }
+  :root .demo-balk:not(.is-voorbeeld) .demo-balk__tekst { color: var(--glas-inhoud); }
+  /* De knop blijft een tikvlak van 44 px hoog (de hele hoogte van de capsule); het glazen vlak dat je ziet is 36 px en hangt aan ::before,
+     binnen de knop zelf (position: relative), zodat het nooit over een andere knop valt. */
+  :root .demo-balk:not(.is-voorbeeld) .knop {
+    position: relative; isolation: isolate;
+    height: 44px; min-height: 44px; padding: 0 var(--s-3);
+    background: none; box-shadow: none; filter: none;
+    color: var(--glas-actief-neutraal);
+  }
+  :root .demo-balk:not(.is-voorbeeld) .knop::before {
+    content: ""; position: absolute; z-index: -1; inset: 4px 0; border-radius: var(--r-pill); pointer-events: none;
+    background: linear-gradient(to bottom, var(--glas-lens-glans), transparent 70%) padding-box, var(--glas-lens) padding-box;
+    box-shadow: inset 0 1px 0 var(--glas-rim-sterk), inset 0 -1px 0 var(--glas-lens-voet);
+  }
+  :root .demo-balk:not(.is-voorbeeld) .knop:active::before { filter: brightness(1.08); }
+  :root .demo-balk.is-vraag .knop.knop--primair { color: var(--c-on-primary); }
+  :root .demo-balk.is-vraag .knop.knop--primair::before { background: var(--c-primary); box-shadow: none; }
+  :root .demo-balk .demo-balk__zeker { color: var(--glas-inhoud); }
+}

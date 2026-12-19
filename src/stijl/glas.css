@@ -142,3 +142,153 @@
   .schermkop, .dagboek > .dagboek__kop, .vandaag > .vandaag__begroeting > .vandaag__logo::before { background: var(--c-bg); box-shadow: 0 1px 0 var(--c-line); }
   .dialoog .blad__kop::before { background: var(--c-surface); }
 }
+
+/* ============================================================
+   BESLISSING 756 (eigenaar, 19 december 2026): het glas verfijnd. De vaste kop is op de telefoon een zwevende glazen capsule, zoals de header
+   van het portfolio en als tegenhanger van de tabbalk; de inhoud lost boven en onder zacht op in de kleur van de pagina; de ronde knoppen
+   krijgen dezelfde lichtrand als de balk; de melding "Nieuwe badge" is hetzelfde glas als de andere meldingen. Vorm, maat en plaats van de
+   tabbalk, de druppel en de kaarten blijven ongewijzigd, en het glas blijft één vaste kleur per thema.
+   ============================================================ */
+
+/* ---------- De zachte rand onderaan ---------- */
+/* Zoals de "scroll edge" van iOS 26: onder de zwevende balk loopt de inhoud niet meer scherp door (halve regels naast en onder het glas), ze lost
+   op in de kleur van de pagina. Een vast vlak achter de balk (z 19, de balk zelf 20), zonder vervaging: licht voor de batterij. De pagina zelf en haar
+   achtergrond veranderen niet. */
+@media (max-width: 959px) {
+  :root body:has(#tabbalk:not([hidden]))::after {
+    content: ""; position: fixed; z-index: 19; left: 0; right: 0; bottom: 0; pointer-events: none;
+    height: calc(var(--tabbar-h) + max(var(--safe-bottom), 6px) + var(--s-6));
+    background: linear-gradient(to top,
+      var(--c-bg) 0,
+      var(--c-bg) max(var(--safe-bottom), 6px),
+      color-mix(in srgb, var(--c-bg) 78%, transparent) calc(max(var(--safe-bottom), 6px) + var(--tabbar-h) * .5),
+      color-mix(in srgb, var(--c-bg) 40%, transparent) calc(max(var(--safe-bottom), 6px) + var(--tabbar-h)),
+      transparent 100%);
+  }
+}
+
+/* ---------- De ronde glazen knoppen ---------- */
+/* De balk en de meldingen hebben een lichtrand die linksboven en rechtsonder het helderst is; de ronde knoppen en het kruisje alleen bovenaan.
+   Nu valt het licht overal uit dezelfde hoek. Bij aanraken licht het glas even op (naast het krimpen dat er al was). */
+@media (max-width: 719px) {
+  :root .vandaag__begroeting .knop.begroeting__delen {
+    box-shadow: inset 0 0 0 1px var(--glas-rim-zwak), inset 1px 1.5px 1px -.5px var(--glas-rim-sterk), inset -1px -1.5px 1px -.5px var(--glas-rim-sterk), inset 0 -8px 12px -10px var(--glas-binnenrand);
+    transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
+  }
+  :root .vandaag__begroeting .knop.begroeting__delen:active { filter: brightness(1.08) drop-shadow(0 3px 6px var(--glas-lens-schaduw)); }
+}
+@media (max-width: 959px) {
+  :root .schermkop__acties :is(.icoonknop, .knop--tekst) {
+    box-shadow: inset 0 0 0 1px var(--glas-rim-zwak), inset 1px 1.5px 1px -.5px var(--glas-rim-sterk), inset -1px -1.5px 1px -.5px var(--glas-rim-sterk), inset 0 -8px 12px -10px var(--glas-binnenrand);
+    transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
+  }
+  :root .schermkop__acties :is(.icoonknop, .knop--tekst):active:not(:disabled) { filter: brightness(1.08) drop-shadow(0 3px 6px var(--glas-lens-schaduw)); }
+}
+:root :is(.dialoog .blad__kop > .blad__sluit, .supplementkaart .supplementkaart__kruis) {
+  box-shadow: inset 0 0 0 1px var(--glas-rim-zwak), inset 1px 1.5px 1px -.5px var(--glas-rim-sterk), inset -1px -1.5px 1px -.5px var(--glas-rim-sterk);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root :is(.vandaag__begroeting .knop.begroeting__delen, .schermkop__acties :is(.icoonknop, .knop--tekst)) { transition: none; }
+}
+
+/* ---------- De melding "Nieuwe badge" ---------- */
+/* "Nieuwe badge" zweeft op de plaats van een gewone melding, maar was een effen kaart met een andere ronding. Nu hetzelfde glas als .strook (glas.css):
+   dezelfde ronding, lichtrand en schaduw. Maat, plaats en tekst blijven. */
+:root .viering {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r-lg);
+  background: linear-gradient(to bottom, var(--glas-glans), transparent 45%), var(--glas-vlak);
+  color: var(--glas-inhoud);
+  box-shadow: inset 0 0 10px -2px var(--glas-binnenrand), inset 0 -10px 16px -14px var(--glas-diepte), var(--shadow-float);
+}
+:root .viering::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  border-radius: inherit;
+  border: 1.5px solid transparent;
+  background: linear-gradient(135deg, var(--glas-rim-sterk), var(--glas-rim-zwak) 28%, var(--glas-rim-zwak) 72%, var(--glas-rim-sterk)) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+}
+:root .viering .viering__naam { color: var(--glas-inhoud); }
+
+/* ---------- De kop als capsule ---------- */
+/* De vaste kop als zwevende glazen capsule, zoals de header van het portfolio en als tegenhanger van de tabbalk onderaan: even breed als de kaarten,
+   dezelfde ronding, hetzelfde glas (één vaste kleur per thema, dus niet afhankelijk van vervaging), dezelfde lichtrand en schaduw. De knoppen in de
+   capsule krijgen het heldere glas van de druppel rond de actieve tab, zonder eigen slagschaduw (geen glas op glas). De kop blijft staan zoals voordien
+   en de pagina eronder verschuift niet; alleen de titel, het logo en de knoppen staan 14 px meer naar binnen. Op een telefoon (tot 719 px). */
+@media (max-width: 719px) {
+  :root { --capsule-binnen: 14px; }
+  /* Bovenaan lost de inhoud op in de kleur van de pagina (zoals onderaan), zodat er niets scherp boven en naast de capsule doorloopt. */
+  :root body:has(.schermkop, .dagboek > .dagboek__kop, .vandaag > .vandaag__begroeting > .vandaag__logo)::before {
+    content: ""; position: fixed; z-index: 14; left: 0; right: 0; top: 0; pointer-events: none;
+    height: calc(var(--safe-top, 0px) + 76px);
+    background: linear-gradient(to bottom, var(--c-bg) 0, var(--c-bg) calc(var(--safe-top, 0px) + 6px), color-mix(in srgb, var(--c-bg) 70%, transparent) calc(var(--safe-top, 0px) + 40px), transparent 100%);
+  }
+  /* De kop zelf wordt doorzichtig; het glas is de capsule erin (::before) met haar lichtrand (::after). */
+  :root .schermkop,
+  :root .dagboek > .dagboek__kop {
+    isolation: isolate;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    border-bottom-color: transparent;
+    padding-left: calc(max(var(--s-5), var(--safe-left, 0px)) + var(--capsule-binnen));
+    padding-right: calc(max(var(--s-5), var(--safe-right, 0px)) + var(--capsule-binnen));
+  }
+  :root .vandaag > .vandaag__begroeting > .vandaag__logo { padding-left: var(--capsule-binnen); }
+  :root .vandaag > .vandaag__begroeting > .knop.begroeting__uitleg { margin-right: 100px; }
+  :root .vandaag > .vandaag__begroeting > .knop.begroeting__delen:not(.begroeting__instellingen):not(.begroeting__uitleg) { margin-right: 52px; }
+  :root .vandaag > .vandaag__begroeting > .knop.begroeting__instellingen:last-child { margin-right: 4px; }
+  :root .schermkop::before,
+  :root .dagboek > .dagboek__kop::before,
+  :root .vandaag > .vandaag__begroeting > .vandaag__logo::before,
+  :root .schermkop::after,
+  :root .dagboek > .dagboek__kop::after,
+  :root .vandaag > .vandaag__begroeting > .vandaag__logo::after {
+    content: ""; position: absolute; pointer-events: none;
+    top: calc(var(--safe-top, 0px) + 4px); bottom: 4px; height: auto;
+    left: max(var(--s-5), var(--safe-left, 0px)); right: max(var(--s-5), var(--safe-right, 0px));
+    border-radius: var(--r-lg);
+  }
+  /* De kop van het Dagboek plakt zelf al onder de inkeping (top: --safe-top, layout.css); de schermkop begint bovenaan en heeft de veilige zone als opvulling. */
+  :root .dagboek > .dagboek__kop::before,
+  :root .dagboek > .dagboek__kop::after { top: 4px; }
+  :root .vandaag > .vandaag__begroeting > .vandaag__logo::before,
+  :root .vandaag > .vandaag__begroeting > .vandaag__logo::after { top: -6px; bottom: -6px; left: 0; right: 0; }
+  :root .schermkop::before,
+  :root .dagboek > .dagboek__kop::before,
+  :root .vandaag > .vandaag__begroeting > .vandaag__logo::before {
+    z-index: -2;
+    border: 0;
+    background: linear-gradient(to bottom, var(--glas-glans), transparent 45%), var(--glas-vlak);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 0 10px -2px var(--glas-binnenrand), inset 0 -10px 16px -14px var(--glas-diepte), var(--shadow-float);
+  }
+  :root .schermkop::after,
+  :root .dagboek > .dagboek__kop::after,
+  :root .vandaag > .vandaag__begroeting > .vandaag__logo::after {
+    z-index: -1;
+    border: 1.5px solid transparent;
+    background: linear-gradient(135deg, var(--glas-rim-sterk), var(--glas-rim-zwak) 28%, var(--glas-rim-zwak) 72%, var(--glas-rim-sterk)) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0);
+  }
+  /* De knoppen in de capsule: het heldere glas van de druppel, zonder slagschaduw eronder. */
+  :root .vandaag__begroeting .knop.begroeting__delen,
+  :root .schermkop__acties :is(.icoonknop, .knop--tekst) {
+    background: linear-gradient(to bottom, var(--glas-lens-glans), transparent 70%) padding-box, var(--glas-lens) padding-box;
+    box-shadow: inset 0 1px 0 var(--glas-rim-sterk), inset 0 -1px 0 var(--glas-lens-voet);
+    filter: none;
+  }
+  :root .vandaag__begroeting .knop.begroeting__delen:active,
+  :root .schermkop__acties :is(.icoonknop, .knop--tekst):active:not(:disabled) { filter: brightness(1.08); }
+}
+@media (max-width: 719px) and ((prefers-reduced-transparency: reduce) or (prefers-contrast: more)) {
+  :root :is(.schermkop, .dagboek > .dagboek__kop, .vandaag > .vandaag__begroeting > .vandaag__logo)::before { background: var(--glas-vlak-vol); }
+  :root :is(.schermkop, .dagboek > .dagboek__kop, .vandaag > .vandaag__begroeting > .vandaag__logo)::after { display: none; }
+}

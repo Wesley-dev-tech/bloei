@@ -131,9 +131,10 @@
   --glas-kop-rand: color-mix(in srgb, var(--c-accent) 22%, transparent);  /* de fijne rand onder die kop */
   --glas-blad-kop: color-mix(in srgb, var(--c-surface) 88%, transparent); /* de titelrij van een blad, mat glas in de kleur van het blad */
   --glas-actief-dag:        #8E3F9C;   /* Vandaag */
-  --glas-actief-dagboek:    #C25E2C;   /* Dagboek */
-  --glas-actief-drank:      #1A8796;   /* Drinken */
-  --glas-actief-gezondheid: #3D8638;   /* Supplementen */
+  /* Deze drie iets dieper dan voorheen (BESLISSING 756): het label van 13 px haalt zo 4,5 : 1 op het lichte glas van Poeder en Salie. */
+  --glas-actief-dagboek:    #A75126;   /* Dagboek */
+  --glas-actief-drank:      #167481;   /* Drinken */
+  --glas-actief-gezondheid: #367732;   /* Supplementen */
   --glas-actief-gewicht:    #3A63B5;   /* Gewicht */
   --glas-actief-neutraal:   #B0445A;   /* Algemeen (tablet) */
   --glas-vaag: 6px;                        /* vervaging (alleen zichtbaar waar een toestel het glas zou tekenen) */

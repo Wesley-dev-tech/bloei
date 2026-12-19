@@ -84,6 +84,7 @@ export function toon(houder) {
         for (const staaf of weekHouder.querySelectorAll('.weekstaaf')) {
           staaf.removeAttribute('href');
           staaf.tabIndex = -1;
+          staaf.setAttribute('role', 'img'); // zonder href is het geen link meer: als afbeelding houdt de staaf haar naam (BESLISSING 756)
         }
       };
       tekenWeek();

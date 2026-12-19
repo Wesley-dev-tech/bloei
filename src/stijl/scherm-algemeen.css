@@ -755,7 +755,7 @@
 .meldingen .meldingen__behang { position: absolute; inset: 0; background: var(--c-accent-soft); }
 .meldingen .meldingen__telefoon > :not(.meldingen__behang) { position: relative; }
 .meldingen .meldingen__klok { margin: var(--s-2) 0 0; text-align: center; font-family: var(--font-display); font-size: calc(var(--fs-hero) * 1.1); line-height: 1; color: var(--c-text); }
-.meldingen .meldingen__datum { margin: 0 0 var(--s-3); text-align: center; color: var(--c-text-muted); }
+.meldingen .meldingen__datum { margin: 0 0 var(--s-3); text-align: center; color: var(--c-text); } /* de tekstkleur van de klok erboven: gedempt haalde ze op het zachte vlak 4,0 : 1 (BESLISSING 756) */
 .meldingen .meldingen__melding { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--c-surface); border-radius: var(--r-md); box-shadow: var(--shadow-card); }
 .meldingen .meldingen__app { flex: none; display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: var(--r-sm); background: var(--c-surface-soft); }
 .meldingen .meldingen__inhoud { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
@@ -774,7 +774,9 @@
 .meldingen .meldingen__stapel > .meldingen__melding[hidden] { display: none; }
 .meldingen .meldingen__stapel .meldingen__tekst { display: block; overflow: visible; line-height: 1.3; font-size: var(--fs-small); }
 .meldingen .meldingen__stapel .meldingen__app { width: 32px; height: 32px; }
-.meldingen .meldingen__melding--gedempt { opacity: .6; }
+/* De oudere meldingen blijven rustiger dan de nieuwste, maar leesbaar: op 60 % kwam het uur op 2,6 : 1 (BESLISSING 756). */
+.meldingen .meldingen__melding--gedempt { opacity: .8; }
+.meldingen .meldingen__melding--gedempt .meldingen__nu { color: var(--c-text); }
 .meldingen .meldingen__nog { margin: 0; text-align: center; }
 .meldingen .meldingen__nog[hidden] { display: none; }
 /* BESLISSING 751: op de telefoon (dezelfde grens als telefoon.css: smal, of liggend en laag) toont het voorbeeld de eerste twee meldingen, zodat het

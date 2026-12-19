@@ -57,6 +57,12 @@ export function drankbaan({ sleutel, glas, groottes, eigen = [], datum, groot = 
   const bladzijden = [];
   for (let i = 0; i < tegels.length; i += PER_BLADZIJDE) bladzijden.push(h('div', { class: dag ? 'dagdranken' : 'drankrij', role: 'group', 'aria-label': t('drinken.bladzijde', { nr: bladzijden.length + 1, van: Math.ceil(tegels.length / PER_BLADZIJDE) }) }, ...tegels.slice(i, i + PER_BLADZIJDE)));
   const el = h('div', { class: ['drankbaan', dag && 'drankbaan--dag'], dataset: { bladzijden: String(bladzijden.length) } }, ...bladzijden);
+  // In het voorbeeld zijn de tegels geen knoppen: de baan krijgt dan zelf de focus, zodat ze ook met een toetsenbord opzij schuift (BESLISSING 756).
+  if (voorbeeld) {
+    el.tabIndex = 0;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', t('drinken.baanVoorbeeld'));
+  }
 
   // Waar je bent toont een teller met een pijltje aan elke kant, bijvoorbeeld < 2 / 3 > (BESLISSING van de eigenaar, 29 november 2026: altijd de teller,
   // geen stippen, en het moet duidelijk zijn dat je door de dranken kan bladeren). De pijltjes bladeren één bladzijde; aan het begin en het einde is er één

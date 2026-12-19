@@ -234,7 +234,7 @@ export function toon(houder) {
             dranken.length
               ? scrolAanwijzing(h(
                   'div',
-                  { class: 'laatst__chips', role: 'list' },
+                  { class: 'laatst__chips', role: 'list', 'aria-label': t('drinken.laatst') },
                   // Alle tikken van vandaag, de laatste eerst (BESLISSING van de eigenaar, 29 november 2026): het vak blijft even groot en schuift binnenin.
                   ...[...dranken]
                     .reverse()

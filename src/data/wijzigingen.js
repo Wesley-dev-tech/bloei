@@ -8,6 +8,17 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.9.8',
+    datum: '2026-12-19',
+    tijd: '16:13',
+    punten: [
+      { begrip: 'algemeen', tekst: 'De kop bovenaan zweeft nu als een glazen capsule, net als de balk onderaan.' },
+      { begrip: 'gewicht', tekst: 'In je weegkalender zijn de datums van voor je start goed leesbaar. Die weken hebben een gestippeld bolletje.' },
+      { begrip: 'herinneringen', tekst: 'Het voorbeeld van je meldingen is beter leesbaar.' },
+      { begrip: 'dagboek', tekst: 'VoiceOver leest in je weekoverzicht voor wat elk bolletje betekent.' },
+    ],
+  },
+  {
     versie: '0.9.7',
     datum: '2026-12-16',
     tijd: '13:43',

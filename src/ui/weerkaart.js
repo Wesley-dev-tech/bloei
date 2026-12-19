@@ -225,7 +225,9 @@ export function weerkaart(stand) {
             : dag;
           return h(
             'li',
-            { class: 'weerweek__dag', role: 'img', 'aria-label': voorLezer },
+            // Een gewoon lijstitem met de zin als verborgen tekst: als afbeelding telde de dag niet mee in de lijst (BESLISSING 756).
+            { class: 'weerweek__dag' },
+            h('span', { class: 'alleen-lezer' }, voorLezer),
             h('span', { class: 'label weerweek__naam', 'aria-hidden': 'true' }, dagNaam(d.datum).slice(0, 2)),
             h('span', { class: 'weerweek__datum cijfer', 'aria-hidden': 'true' }, korteDatum(d.datum)),
             icoontegel(beeld?.icoon ?? WEERICOON_ONBEKEND, beeld ? 'dag' : 'neutraal', { gedimd: !beeld, icoonKlasse: beeld ? WEER_LEEFT : null }),

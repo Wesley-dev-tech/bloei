@@ -523,6 +523,16 @@ export function scrolAanwijzing(el, { opzij = false, strook = false } = {}) {
   const kijk = () => {
     el.classList.toggle('heeft-meer', el.scrollHeight - el.scrollTop - el.clientHeight > 4);
     if (opzij) el.classList.toggle('heeft-opzij', el.scrollWidth - el.scrollLeft - el.clientWidth > 4);
+    // Met een toetsenbord kom je alleen in een vak dat schuift als er iets in staat dat focus kan krijgen. Staat er niets in (alleen tekst),
+    // dan krijgt het vak zelf de focus zolang het schuift; de pijltjestoetsen schuiven het dan (BESLISSING 756).
+    const schuift = el.scrollHeight - el.clientHeight > 4 || (opzij && el.scrollWidth - el.clientWidth > 4);
+    if (schuift && !el.hasAttribute('tabindex') && !el.querySelector('a[href], button, input, select, textarea, [tabindex]')) {
+      el.tabIndex = 0;
+      el.dataset.scrolfocus = '1';
+    } else if (!schuift && el.dataset.scrolfocus) {
+      el.removeAttribute('tabindex');
+      delete el.dataset.scrolfocus;
+    }
   };
   // Waar de tik viel: 'neer' op het pijltje onderaan, 'opzij' op het pijltje rechts, anders null.
   const opPijl = (e) => {

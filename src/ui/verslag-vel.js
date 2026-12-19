@@ -38,11 +38,12 @@ function drinkRij(dag) {
   const band = h('div', { class: 'verslagvel__drinkband', role: 'row' }, h('span', { class: 'verslagvel__onderdeel', role: 'cell' }, tegel, h('span', { class: 'verslagvel__naam' }, t('tab.drinken'))));
   const rooster = h(
     'div',
-    { class: 'verslagvel__drankrooster', role: 'list' },
+    // Een rij met cellen: een losse lijst mag niet rechtstreeks in een tabel staan (BESLISSING 756).
+    { class: 'verslagvel__drankrooster', role: 'row' },
     ...r.soorten.map((q) =>
       h(
         'span',
-        { class: 'verslagvel__drank', role: 'listitem' },
+        { class: 'verslagvel__drank', role: 'cell' },
         drankTegel(q.soort),
         h('span', { class: 'verslagvel__dranknaam' }, q.naam),
         h('span', { class: 'verslagvel__drankaantal' }, `${q.aantal ?? 1}x`),

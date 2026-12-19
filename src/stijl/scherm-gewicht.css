@@ -103,7 +103,9 @@
 .gewicht .gewicht__week.is-nu .gewicht__bol { box-shadow: 0 0 0 2px var(--c-surface), 0 0 0 4px var(--c-weight); }
 .gewicht .gewicht__weekdatum { font-size: max(11px, calc(var(--fs-small) - 1px)); line-height: 1.2; color: var(--c-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .gewicht .gewicht__week.is-nu .gewicht__weekdatum { color: var(--c-text); font-weight: 500; }
-.gewicht .gewicht__week.is-voor .gewicht__bol, .gewicht .gewicht__week.is-voor .gewicht__weekdatum { opacity: .4; }
+/* Een week van voor haar start: de datum blijft gewoon leesbaar (op 40 % haalde ze 1,8 : 1), het bolletje heeft een stippellijn in plaats van een
+   volle rand (BESLISSING 756). Geen rood, geen oordeel. */
+.gewicht .gewicht__week.is-voor .gewicht__bol { border-style: dashed; }
 .gewicht .gewicht__kalregels { display: flex; flex-direction: column; gap: var(--s-1); padding-top: var(--s-3); border-top: var(--lijn); }
 @container gewichtkal (min-width: 420px) {
   .gewicht .gewicht__weken { grid-template-columns: repeat(12, minmax(0, 1fr)); }

@@ -305,6 +305,7 @@ export const TEKSTEN = {
     voegToe: 'Dranken',
     bladzijden: 'Meer dranken',
     bladzijde: 'Dranken {nr} van {van}',
+    baanVoorbeeld: 'Voorbeeld van je dranken',
     vorigeDranken: 'Vorige dranken',
     volgendeDranken: 'Volgende dranken',
     eigenKop: 'Eigen drank',

@@ -141,11 +141,14 @@ const maaltijdTekst = (m) => {
   if (!m.tekst) return t('week.tip.maaltijdZonderTekst', { naam, tijd: uur(m.tijd) });
   return t('week.tip.maaltijd', { naam, tijd: uur(m.tijd), tekst: m.tekst });
 };
+// Een teken is een afbeelding (role="img"): een schermlezer leest dan alleen haar naam (aria-label), niet de tekst erin (BESLISSING 756).
+const maaltijdNaam = (m) =>
+  m.ingevuld ? (m.tekst ? t('week.maaltijdMet', { naam: t('maaltijd.' + m.soort), tekst: m.tekst }) : t('week.maaltijdIngevuld', { naam: t('maaltijd.' + m.soort) })) : t('week.maaltijdLeeg', { naam: t('maaltijd.' + m.soort) });
 const maaltijdTeken = (m) =>
   metTip(h(
     'span',
-    { class: ['wk__teken', 'wk__teken--eten', m.ingevuld && 'is-aan'], role: 'img' },
-    verborgen(m.ingevuld ? (m.tekst ? t('week.maaltijdMet', { naam: t('maaltijd.' + m.soort), tekst: m.tekst }) : t('week.maaltijdIngevuld', { naam: t('maaltijd.' + m.soort) })) : t('week.maaltijdLeeg', { naam: t('maaltijd.' + m.soort) })),
+    { class: ['wk__teken', 'wk__teken--eten', m.ingevuld && 'is-aan'], role: 'img', 'aria-label': maaltijdNaam(m) },
+    verborgen(maaltijdNaam(m)),
   ), maaltijdTekst(m));
 
 const momentTekst = (m, tijdstippen) => {
@@ -157,7 +160,11 @@ const momentTekst = (m, tijdstippen) => {
 const momentTeken = (m, tijdstippen = {}) =>
   metTip(h(
     'span',
-    { class: ['wk__teken', 'wk__teken--moment', m.klaar && 'is-aan', !m.gepland && 'is-geen'], role: 'img' },
+    {
+      class: ['wk__teken', 'wk__teken--moment', m.klaar && 'is-aan', !m.gepland && 'is-geen'],
+      role: 'img',
+      'aria-label': t(m.klaar ? 'week.momentKlaar' : m.gepland ? 'week.momentOpen' : 'week.momentGeen', { moment: t('supplementen.moment.' + m.moment) }),
+    },
     h('span', { 'aria-hidden': 'true' }, t('supplementen.moment.' + m.moment).slice(0, 1)),
     verborgen(t(m.klaar ? 'week.momentKlaar' : m.gepland ? 'week.momentOpen' : 'week.momentGeen', { moment: t('supplementen.moment.' + m.moment) })),
   ), momentTekst(m, tijdstippen));
