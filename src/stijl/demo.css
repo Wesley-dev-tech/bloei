@@ -149,7 +149,12 @@
   }
   /* Hierboven trekt de demo het glas van de kop op Vandaag tot onder de demobalk; bij een capsule hoort dat niet. */
   :root.demo .vandaag > .vandaag__begroeting > .vandaag__logo::before,
-  :root.demo .vandaag > .vandaag__begroeting > .vandaag__logo::after { top: -6px; }
+  :root.demo .vandaag > .vandaag__begroeting > .vandaag__logo::after { top: -4px; }
+  /* 0.9.9: de capsule van de kop staat vast op haar plaats (glas.css), in de demo 8 px onder de demobalk. */
+  :root.demo .schermkop,
+  :root.demo .dagboek > .dagboek__kop { top: calc(var(--demo-balk-h) + var(--kop-boven)); }
+  :root.demo .vandaag > .vandaag__begroeting > .vandaag__logo,
+  :root.demo .vandaag > .vandaag__begroeting > .knop.begroeting__delen { top: calc(var(--demo-balk-h) + var(--kop-boven) + 4px); }
   /* De demobalk (alleen in de demo) wordt dezelfde capsule: zelfde plaats en hoogte in de indeling (--demo-balk-h blijft), het glas is een capsule
      van 44 px hoog erbinnen. De tekst en de knop staan binnen de capsule. */
   :root .demo-balk:not(.is-voorbeeld) {
@@ -163,10 +168,13 @@
   :root .demo-balk:not(.is-voorbeeld)::before,
   :root .demo-balk:not(.is-voorbeeld)::after {
     content: ""; position: absolute; pointer-events: none;
-    top: calc(env(safe-area-inset-top, 0px) + 4px); bottom: 4px; height: auto;
+    top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: 0; height: auto;
     left: max(var(--s-5), var(--safe-left, 0px)); right: max(var(--s-5), var(--safe-right, 0px));
     border-radius: var(--r-lg);
   }
+  /* 0.9.9: de capsule begint 8 px onder de veilige zone (was 4 px), zoals de kop eronder: het vlak onder de statusbalk (.statusrand, glas.css) ligt
+     erboven vrij, zodat iOS 26 de statusbalk de kleur van de pagina geeft en niet die van het glas. De tekst en de knop zakken 4 px mee. */
+  :root .demo-balk:not(.is-voorbeeld) { padding-top: calc(env(safe-area-inset-top, 0px) + 8px); }
   /* Geen zwevende schaduw onder deze capsule: die zou het stukje pagina tussen de demobalk en de kop donker kleuren, zodat de twee capsules
      als één blok lezen. De kaartschaduw (klein en licht) volstaat. */
   :root .demo-balk:not(.is-voorbeeld)::before {

@@ -178,7 +178,10 @@ export function startApp(houder) {
   const { el: zijbalk, links: zijknoppen } = maakZijbalk();
   zijbalk.id = 'zijbalk';
   houder.classList.add('schil');
-  houder.append(zijbalk, schermhouder, tabbalk);
+  // Het vlak onder de statusbalk (glas.css): op een telefoon een vast vlak in de kleur van de pagina, helemaal bovenaan. iOS 26 kleurt de
+  // statusbalk met wat daar vast staat; zonder dit vlak was dat het glas van de kop.
+  const statusrand = h('div', { class: 'statusrand', 'aria-hidden': 'true' });
+  houder.append(zijbalk, schermhouder, tabbalk, statusrand);
 
   // "Ga naar de inhoud": eerste tabstop, onzichtbaar tot hij focus krijgt (basis.css). Geen href naar een hash: dat zou de router starten.
   const slaOver = h('a', { class: 'sla-over', href: '#', role: 'link' }, t('algemeen.slaOver'));
@@ -192,10 +195,37 @@ export function startApp(houder) {
 
   // De titel van het tabblad volgt het scherm: de kop (h1) van het scherm, of de tabnaam voor Vandaag (daar is de h1 een begroeting).
   // Schermen tekenen soms pas later, dus een waarnemer zet de titel opnieuw zodra de h1 er is.
+  // De h1 van het scherm dat er nu staat; niet die van een kop die nog even blijft staan tot het nieuwe scherm getekend is (houdKopVast).
+  const schermH1 = () => [...schermhouder.querySelectorAll('h1')].find((el) => !el.closest('[data-kop-wacht]')) ?? null;
   const zetTitel = (route) => {
-    const kop = route.patroon === 'vandaag' ? t('tab.vandaag') : schermhouder.querySelector('h1')?.textContent?.trim();
+    const kop = route.patroon === 'vandaag' ? t('tab.vandaag') : schermH1()?.textContent?.trim();
     document.title = kop ? `${kop} · Bloei` : 'Bloei';
   };
+
+  // Bij een wissel van scherm blijft op een telefoon de kop van het vorige scherm staan tot het nieuwe scherm getekend is. Een scherm leest
+  // eerst zijn gegevens en tekent dan pas (beheerScherm, schermen/hulp.js): zonder dit was de glazen capsule bovenaan een ogenblik leeg, wat
+  // als flikkeren las. Alles behalve de kop gaat meteen weg, zoals voordien. Wat blijft, is niet te bedienen (inert) en bestaat niet voor een
+  // schermlezer; het nieuwe scherm vervangt het bij zijn eerste tekening (houder.replaceChildren).
+  const KOP_DELEN = '.schermkop, .dagboek > .dagboek__kop, .vandaag > .vandaag__begroeting > .vandaag__logo, .vandaag > .vandaag__begroeting > .knop.begroeting__delen';
+  const capsuleKop = window.matchMedia('(max-width: 719px)');
+  function houdKopVast() {
+    const delen = capsuleKop.matches ? [...schermhouder.querySelectorAll(KOP_DELEN)].filter((el) => !el.closest('[data-kop-wacht]')) : [];
+    if (!delen.length) return schermhouder.replaceChildren();
+    const blijft = new Set();
+    for (const deel of delen) for (let el = deel; el && el !== schermhouder; el = el.parentElement) blijft.add(el);
+    const snoei = (ouder) => {
+      for (const kind of [...ouder.childNodes]) {
+        if (!blijft.has(kind)) kind.remove();
+        else if (!delen.includes(kind)) snoei(kind);
+      }
+    };
+    snoei(schermhouder);
+    for (const kind of schermhouder.children) {
+      kind.inert = true;
+      kind.setAttribute('aria-hidden', 'true');
+      kind.setAttribute('data-kop-wacht', '');
+    }
+  }
   let titelWaarnemer = null;
 
   let ruimOp = null;
@@ -382,7 +412,7 @@ export function startApp(houder) {
     const gefocust = document.activeElement;
     const keuzeTekst = gefocust?.getAttribute?.('role') === 'radio' && schermhouder.contains(gefocust) ? gefocust.textContent.trim() : null;
     if (typeof ruimOp === 'function') ruimOp();
-    schermhouder.replaceChildren();
+    houdKopVast();
     schermhouder.dataset.scherm = route.patroon.split('/:')[0];
     ruimOp = route.scherm.toon(schermhouder, params) || null;
     huidigeRoute = route;
@@ -391,7 +421,7 @@ export function startApp(houder) {
     titelWaarnemer?.disconnect();
     titelWaarnemer = new MutationObserver(() => {
       zetTitel(route);
-      if (route.patroon === 'vandaag' || schermhouder.querySelector('h1')) titelWaarnemer.disconnect();
+      if (route.patroon === 'vandaag' || schermH1()) titelWaarnemer.disconnect();
     });
     titelWaarnemer.observe(schermhouder, { childList: true, subtree: true });
     // Na een wissel zit de focus niet meer op een onderdeel dat verdween: breng hem naar het scherm, zodat Tab bij de inhoud begint.

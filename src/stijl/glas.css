@@ -292,3 +292,86 @@
   :root :is(.schermkop, .dagboek > .dagboek__kop, .vandaag > .vandaag__begroeting > .vandaag__logo)::before { background: var(--glas-vlak-vol); }
   :root :is(.schermkop, .dagboek > .dagboek__kop, .vandaag > .vandaag__begroeting > .vandaag__logo)::after { display: none; }
 }
+
+/* ---------- De capsule staat vast op haar plaats (0.9.9) ---------- */
+/* Tot 0.9.8 stond de kop bij het openen van een scherm lager dan waar ze bleef plakken, op Vandaag op een andere hoogte dan op de andere tabbladen,
+   en was haar glas op Vandaag hoger. Bij een wissel van scherm versprong de capsule dus. Nu staat ze op elk scherm op dezelfde plaats, bij het
+   openen en tijdens het scrollen: 8 px onder de veilige zone, 56 px hoog (het Dagboek hoger, voor Dag, Week en Maand). Het vak van de kop is
+   precies het vak van de capsule. De afstand tussen de capsule en de inhoud eronder blijft zoals ze was. Op een telefoon (tot 719 px). */
+@media (max-width: 719px) {
+  :root { --kop-boven: 8px; }
+  /* De kop begint waar ze plakt: er is geen stuk meer waarover ze eerst meeschuift. */
+  :root #scherm:has(.schermkop, .dagboek > .dagboek__kop, .vandaag > .vandaag__begroeting > .vandaag__logo) { padding-top: calc(var(--safe-top) + var(--kop-boven)); }
+  :root .schermkop {
+    top: calc(var(--safe-top, 0px) + var(--kop-boven));
+    margin-top: 0;
+    margin-bottom: 5px; /* de capsule stond 4 px boven de onderrand van de kop, die een lijn van 1 px had: de inhoud blijft even ver onder het glas */
+    padding-top: var(--s-2);
+    padding-bottom: var(--s-2);
+    border-bottom: 0;
+  }
+  :root .dagboek > .dagboek__kop {
+    top: calc(var(--safe-top, 0px) + var(--kop-boven));
+    margin-bottom: 5px;
+    padding-top: var(--s-1);
+    padding-bottom: var(--s-2);
+    border-bottom: 0;
+  }
+  :root .schermkop::before,
+  :root .schermkop::after,
+  :root .dagboek > .dagboek__kop::before,
+  :root .dagboek > .dagboek__kop::after { top: 0; bottom: 0; }
+  /* Vandaag: het logo is een rij van 48 px, even hoog als de knoppen ernaast; de capsule reikt er 4 px boven en onder. */
+  :root .vandaag > .vandaag__begroeting > .vandaag__logo {
+    display: flex; align-items: center;
+    height: 48px;
+    margin-top: 4px;
+    top: calc(var(--safe-top, 0px) + var(--kop-boven) + 4px);
+  }
+  :root .vandaag > .vandaag__begroeting > .knop.begroeting__delen { top: calc(var(--safe-top, 0px) + var(--kop-boven) + 4px); }
+  :root .vandaag > .vandaag__begroeting > .vandaag__logo::before,
+  :root .vandaag > .vandaag__begroeting > .vandaag__logo::after { top: -4px; bottom: -4px; }
+}
+
+/* ---------- De knoppen in de capsule staan zoals op Vandaag (0.9.9) ---------- */
+/* Op Vandaag staan de ronde knoppen 12 px uit elkaar en staat de laatste 10 px van de rand van de capsule (even ver als van de boven- en onderrand).
+   Op de andere tabbladen was dat 8 px en 4 px, zodat de knoppen bij een wissel van scherm een paar pixels versprongen. Nu dezelfde maat, met Vandaag
+   als maat. Vanaf 360 px breed: op de smalste telefoons past het Dagboek met zijn vier knoppen alleen met de krappere maat van voordien
+   (scherm-dagboek.css), dus daar blijft alles zoals het was. */
+@media (min-width: 360px) and (max-width: 719px) {
+  :root .schermkop__acties:not(:has(> .knop--tekst)) { margin-right: -6px; }
+  :root .schermkop__acties:not(:has(> .knop--tekst)) .icoonknop + .icoonknop { margin-left: var(--s-2); }
+}
+/* Een scherm met een terugknop met woord ("Algemeen") heeft naast de titel vier dingen staan. De ruimere maat kost de titel 18 px: dat past pas
+   vanaf 430 px breed zonder dat een titel afgekapt wordt. Smaller houdt zo'n scherm de krappere maat van voordien. */
+@media (min-width: 430px) and (max-width: 719px) {
+  :root .schermkop__acties:has(> .knop--tekst) { margin-right: -6px; }
+  :root .schermkop__acties:has(> .knop--tekst) .icoonknop + .icoonknop,
+  :root .schermkop__acties > .knop--tekst + .icoonknop { margin-left: var(--s-2); }
+}
+
+/* ---------- Het vlak onder de statusbalk (0.9.9) ---------- */
+/* iOS 26 kleurt de statusbalk (klok, batterij) niet meer met theme-color, maar met de kleur van wat vast bovenaan de pagina staat. Sinds de kop een
+   glazen capsule is, was dat het glas: een lichtere balk boven de app. Dit vaste vlak in de kleur van de pagina ligt helemaal bovenaan, over de volle
+   breedte en achter de capsule (die 8 px lager begint): dat is nu wat iOS daar vindt, dus de statusbalk krijgt de kleur van de pagina. Het vlak is
+   zelf niet te zien: op die plaats stond de kleur van de pagina al (de zachte rand hierboven). app.js zet het element in de schil. */
+.statusrand { display: none; }
+@media (max-width: 719px) {
+  .schil[data-nav="aan"] > .statusrand {
+    display: block; position: fixed; z-index: 14; top: 0; left: 0; right: 0; pointer-events: none;
+    height: calc(env(safe-area-inset-top, 0px) + 12px);
+    background-color: var(--c-bg);
+  }
+}
+
+/* ---------- Een nieuw scherm komt op, de kop blijft staan (0.9.9) ---------- */
+/* Bij een wissel van scherm kwam het hele scherm zacht op (layout.css), de capsule inbegrepen: ze verdween en kwam terug, wat als flikkeren las.
+   Op een telefoon komt nu alleen de inhoud op: een vlak in de kleur van de pagina ligt over de inhoud en lost op in 200 ms, onder de kop (z 15),
+   de zachte randen en de tabbalk. Voor de inhoud is dat hetzelfde beeld als voordien; de kop blijft op volle sterkte staan. app.js laat de oude kop
+   staan tot het nieuwe scherm getekend is, zodat de capsule geen ogenblik leeg is. Zonder beweging (prefers-reduced-motion) is er geen vlak. */
+@media (max-width: 719px) {
+  :root #scherm.is-binnen { animation: none; }
+  :root #scherm::after { content: ""; position: fixed; z-index: 13; inset: 0; pointer-events: none; background: var(--c-bg); opacity: 0; }
+  :root #scherm.is-binnen::after { animation: inhoud-in 200ms var(--ease) backwards; }
+}
+@keyframes inhoud-in { from { opacity: 1; } to { opacity: 0; } }

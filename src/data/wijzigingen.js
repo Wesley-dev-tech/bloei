@@ -8,6 +8,17 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.9.9',
+    datum: '2026-12-19',
+    tijd: '17:40',
+    punten: [
+      { begrip: 'algemeen', tekst: 'De kop bovenaan blijft rustig staan als je van scherm wisselt. Ze flikkert niet meer.' },
+      { begrip: 'algemeen', tekst: 'De kop staat op elk scherm op dezelfde plaats, ook terwijl je scrolt.' },
+      { begrip: 'algemeen', tekst: 'De ronde knoppen bovenaan staan op elk tabblad zoals op Vandaag.' },
+      { begrip: 'algemeen', tekst: 'Op de iPhone heeft de balk met het uur en de batterij weer de kleur van de app.' },
+    ],
+  },
+  {
     versie: '0.9.8',
     datum: '2026-12-19',
     tijd: '16:13',
