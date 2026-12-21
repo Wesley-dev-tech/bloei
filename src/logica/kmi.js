@@ -32,21 +32,44 @@ const parameter = (info, naam) => (Array.isArray(info?.parameter) ? info.paramet
 const gebiedcodes = (info) =>
   (Array.isArray(info?.area) ? info.area : []).flatMap((a) => (Array.isArray(a?.geocode) ? a.geocode.map((g) => (typeof g?.value === 'string' ? g.value : null)) : [])).filter(Boolean);
 
+// De meldingen waarnaar een melding verwijst (references): "afzender,nummer,tijdstip", met een spatie tussen meerdere. Alleen de nummers.
+const verwijzingen = (alert) =>
+  typeof alert?.references === 'string'
+    ? alert.references
+        .trim()
+        .split(/\s+/)
+        .map((r) => r.split(',')[1])
+        .filter(Boolean)
+    : [];
+// Alle nummers van meldingen waarnaar een andere melding in het antwoord verwijst: die zijn vervangen (bijgewerkt of ingetrokken).
+const vervangenNummers = (lijst) => new Set(lijst.flatMap((w) => verwijzingen(w?.alert)));
+
 // Het antwoord van MeteoAlarm → de waarschuwing die nu geldt voor deze gebieden: { soort, niveau } (de hoogste; bij gelijke kleur de
 // eerste in de volgorde van SOORTEN), of null. gebieden: wat waarschuwingsgebieden (logica/kmigebieden.js) gaf.
-// Elke melding van het KMI (een "alert") heeft een tijdstip van verzending. Per gebied en soort telt alleen de laatste melding: een
-// nieuwe melding vervangt de vorige (een update, een andere kleur, of groen: dan is de waarschuwing voorbij). Ze geldt van haar begin
-// (onset, anders effective) tot haar einde (expires). Bloei toont een waarschuwing die nu geldt, of die later vandaag begint (tot
-// eindeDag, het einde van vandaag in ms): de kaart gaat over vandaag.
+//
+// Hoe het KMI meldt (CAP): een waarschuwing begint met een melding (Alert). Een bijwerking (Update) of intrekking (Cancel) verwijst met
+// references naar het nummer van de melding die ze vervangt; een groene bijwerking sluit de waarschuwing af. Per provincie en soort
+// kunnen meerdere zulke reeksen tegelijk lopen (het KMI opent bv. 's ochtends een nieuwe reeks en sluit die van de avond ervoor groen
+// af). Bloei volgt daarom de verwijzingen, niet het tijdstip van verzending: het KMI geeft een bijwerking het tijdstip van de melding
+// die ze vervangt, waardoor "de laatst verzonden melding" de verkeerde kan zijn. Een groene afsluiting van de ene reeks verbergt zo
+// nooit de waarschuwing van een andere reeks.
+// - Een melding waarnaar een andere verwijst, is vervangen en telt niet meer.
+// - Een bijwerking of intrekking zonder verwijzing (CAP laat dat niet toe, maar voor de zekerheid): die vervangt de oudere meldingen
+//   (tijdstip van verzending) voor hetzelfde gebied en dezelfde soort.
+// - Wat overblijft en niet groen of ingetrokken is, telt: van haar begin (onset, anders effective) tot haar einde (expires), als ze nu
+//   geldt of later vandaag begint (tot eindeDag, het einde van vandaag in ms): de kaart gaat over vandaag.
 export function leesKmi(json, gebieden, nu = Date.now(), eindeDag = nu) {
   const lijst = Array.isArray(json?.warnings) ? json.warnings : [];
   if (!gebieden?.length || !lijst.length) return null;
-  const laatste = new Map(); // 'gebied|soort' → { verstuurd, niveau, van, tot, weg }
+  const vervangen = vervangenNummers(lijst);
+  const meldingen = []; // { sleutel, verstuurd, soort, niveau, van, tot, weg, losseVervanging }
   for (const w of lijst) {
     const alert = w?.alert;
     if (!alert || typeof alert !== 'object') continue;
+    if (typeof alert.identifier === 'string' && vervangen.has(alert.identifier)) continue;
     const verstuurd = tijdstip(alert.sent) ?? 0;
     const weg = alert.msgType === 'Cancel';
+    const losseVervanging = (alert.msgType === 'Update' || weg) && !verwijzingen(alert).length;
     const infos = Array.isArray(alert.info) ? alert.info : [];
     const info = infos.find((i) => i?.language === 'nl-BE') ?? infos[0];
     if (!info) continue;
@@ -55,17 +78,16 @@ export function leesKmi(json, gebieden, nu = Date.now(), eindeDag = nu) {
     const niveau = NIVEAUS[nummer(parameter(info, 'awareness_level'))] ?? null;
     const van = tijdstip(info.onset) ?? tijdstip(info.effective) ?? verstuurd;
     const tot = tijdstip(info.expires);
-    for (const gebied of gebiedcodes(info)) {
+    for (const gebied of new Set(gebiedcodes(info))) {
       if (!gebieden.includes(gebied)) continue;
-      const sleutel = `${gebied}|${soort}`;
-      const vorige = laatste.get(sleutel);
-      if (vorige && vorige.verstuurd > verstuurd) continue;
-      laatste.set(sleutel, { verstuurd, soort, niveau, van, tot, weg });
+      meldingen.push({ sleutel: `${gebied}|${soort}`, verstuurd, soort, niveau, van, tot, weg, losseVervanging });
     }
   }
+  // Een bijwerking of intrekking zonder verwijzing vervangt de oudere meldingen voor hetzelfde gebied en dezelfde soort.
+  const geldig = meldingen.filter((m) => !meldingen.some((v) => v.losseVervanging && v !== m && v.sleutel === m.sleutel && v.verstuurd > m.verstuurd));
   let beste = null;
   const volgorde = Object.values(SOORTEN);
-  for (const m of laatste.values()) {
+  for (const m of geldig) {
     if (m.weg || !m.niveau || m.tot == null || nu >= m.tot || m.van > Math.max(nu, eindeDag)) continue;
     const beter =
       !beste || NIVEAU_ORDE[m.niveau] > NIVEAU_ORDE[beste.niveau] || (NIVEAU_ORDE[m.niveau] === NIVEAU_ORDE[beste.niveau] && volgorde.indexOf(m.soort) < volgorde.indexOf(beste.soort));
@@ -74,15 +96,18 @@ export function leesKmi(json, gebieden, nu = Date.now(), eindeDag = nu) {
   return beste;
 }
 
-// Het antwoord van MeteoAlarm, verkleind tot wat Bloei leest (api/kmi.js): alleen de meldingen die nog niet voorbij zijn, met per melding
-// het tijdstip, de soort melding en de Nederlandse info (begin, einde, gebieden, soort en kleur). Zelfde vorm als het origineel, zodat
-// leesKmi beide leest. Van een halve megabyte naar enkele kilobytes.
+// Het antwoord van MeteoAlarm, verkleind tot wat Bloei leest (api/kmi.js): alleen de meldingen die nog niet vervangen en nog niet
+// voorbij zijn, met per melding het nummer, de verwijzingen, het tijdstip, de soort melding en de Nederlandse info (begin, einde,
+// gebieden, soort en kleur). Zelfde vorm als het origineel, zodat leesKmi beide leest. Van een halve megabyte naar enkele kilobytes.
+// Vervangen meldingen vallen hier al weg, ook als hun vervanger zelf al voorbij is: zo komt een afgesloten waarschuwing nooit terug.
 export function verkleinKmi(json, nu = Date.now()) {
   const lijst = Array.isArray(json?.warnings) ? json.warnings : [];
+  const vervangen = vervangenNummers(lijst);
   const warnings = [];
   for (const w of lijst) {
     const alert = w?.alert;
     if (!alert || typeof alert !== 'object') continue;
+    if (typeof alert.identifier === 'string' && vervangen.has(alert.identifier)) continue;
     const infos = Array.isArray(alert.info) ? alert.info : [];
     const info = infos.find((i) => i?.language === 'nl-BE') ?? infos[0];
     if (!info) continue;
@@ -90,6 +115,8 @@ export function verkleinKmi(json, nu = Date.now()) {
     if (tot != null && tot <= nu) continue;
     warnings.push({
       alert: {
+        identifier: alert.identifier,
+        references: alert.references,
         sent: alert.sent,
         msgType: alert.msgType,
         info: [

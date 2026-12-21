@@ -8,6 +8,14 @@
 // Hou de zinnen kort en in de taal van de app: wat zij nu ziet, niet wat er in de code veranderde.
 export const WIJZIGINGEN = [
   {
+    versie: '0.10.1',
+    datum: '2026-12-21',
+    tijd: '19:10',
+    punten: [
+      { begrip: 'weer', tekst: 'Bloei toont nu elke KMI-waarschuwing voor jouw provincie.' },
+    ],
+  },
+  {
     versie: '0.10.0',
     datum: '2026-12-19',
     tijd: '17:55',

@@ -6,8 +6,10 @@ import { waarschuwingsgebieden } from '../../src/logica/kmigebieden.js';
 import { TEKSTEN } from '../../src/teksten.js';
 
 // Een melding zoals MeteoAlarm ze geeft (CAP in JSON), met alleen wat Bloei leest.
-const melding = ({ sent, gebied = 'BE21', soort = '1; wind', kleur = '2; yellow; Moderate', onset, expires, msgType = 'Alert', taal = 'nl-BE' }) => ({
+const melding = ({ id, verwijst, sent, gebied = 'BE21', soort = '1; wind', kleur = '2; yellow; Moderate', onset, expires, msgType = 'Alert', taal = 'nl-BE' }) => ({
   alert: {
+    ...(id ? { identifier: id } : {}),
+    ...(verwijst ? { references: verwijst } : {}),
     sent,
     msgType,
     info: [
@@ -94,6 +96,84 @@ describe('de waarschuwing die nu geldt', () => {
     expect(leesKmi(feed(oud, weg), ['BE21'], NU, EINDE)).toBe(null);
   });
 
+  // De meldingen van het KMI voor mist op 21 december 2026, met hun echte nummers, verwijzingen en tijdstippen (MeteoAlarm). Het KMI
+  // opende om 05:45 een nieuwe reeks per provincie en sloot die van de avond ervoor groen af; die groene bijwerking draagt het tijdstip
+  // van de melding die ze vervangt (20 december 20:30). Om 08:05 sloot het de reeks van 05:45 af voor Antwerpen.
+  const BE = (nr, uur) => `2.49.0.0.56.0.BE.${uur}.${nr}`;
+  const ref = (nummer, sent) => `kmi-irm,${nummer},${sent}`;
+  const mist = { soort: '4; Fog' };
+  const avond = BE(1619957, '20261220192920');
+  const ochtend = BE(1619961, '20261221044049');
+  const antwerpenAvond = melding({ ...mist, id: avond, sent: '2026-12-20T20:30:00+01:00', onset: '2026-12-20T22:00:00+01:00', expires: '2026-12-21T13:00:00+01:00' });
+  const antwerpenAvondGroen = melding({
+    ...mist,
+    id: BE(1619973, '20261221054501'),
+    verwijst: ref(avond, '2026-12-20T20:30:00+01:00'),
+    msgType: 'Update',
+    kleur: '1; Green; Minor',
+    sent: '2026-12-20T20:30:00+01:00',
+    onset: '2026-12-21T05:45:01+01:00',
+    expires: '2026-12-21T13:00:00+01:00',
+  });
+  const antwerpenOchtend = melding({ ...mist, id: ochtend, sent: '2026-12-21T05:45:00+01:00', onset: '2026-12-21T05:45:00+01:00', expires: '2026-12-21T13:00:00+01:00' });
+  const antwerpenOchtendGroen = melding({
+    ...mist,
+    id: BE(1619980, '20261221080500'),
+    verwijst: ref(ochtend, '2026-12-21T05:45:00+01:00'),
+    msgType: 'Update',
+    kleur: '1; Green; Minor',
+    sent: '2026-12-21T05:45:00+01:00',
+    onset: '2026-12-21T08:05:00+01:00',
+    expires: '2026-12-21T13:00:00+01:00',
+  });
+  const OM = (uur) => Date.parse(`2026-12-21T${uur}:00+01:00`);
+  const EINDE_21 = Date.parse('2026-12-22T00:00:00+01:00');
+
+  test('21 december: de gele mist van Antwerpen staat er tot het KMI die reeks groen afsluit', () => {
+    // om 07:00: de reeks van de avond is groen afgesloten, die van 05:45 loopt nog
+    expect(leesKmi(feed(antwerpenAvond, antwerpenAvondGroen, antwerpenOchtend), ['BE21'], OM('07:00'), EINDE_21)).toMatchObject({ soort: 'mist', niveau: 'geel' });
+    // zoals MeteoAlarm het geeft: de vervangen melding van de avond staat er niet meer bij
+    expect(leesKmi(feed(antwerpenAvondGroen, antwerpenOchtend), ['BE21'], OM('07:00'), EINDE_21)).toMatchObject({ soort: 'mist', niveau: 'geel' });
+    // in een andere volgorde: hetzelfde
+    expect(leesKmi(feed(antwerpenOchtend, antwerpenAvondGroen), ['BE21'], OM('07:00'), EINDE_21)).toMatchObject({ soort: 'mist', niveau: 'geel' });
+    // om 09:00: ook de reeks van 05:45 is groen afgesloten
+    expect(leesKmi(feed(antwerpenAvondGroen, antwerpenOchtend, antwerpenOchtendGroen), ['BE21'], OM('09:00'), EINDE_21)).toBe(null);
+    expect(leesKmi(feed(antwerpenAvondGroen, antwerpenOchtendGroen), ['BE21'], OM('09:00'), EINDE_21)).toBe(null);
+    // een andere provincie ziet er niets van
+    expect(leesKmi(feed(antwerpenAvondGroen, antwerpenOchtend), ['BE22'], OM('07:00'), EINDE_21)).toBe(null);
+  });
+
+  test('21 december: de gele mist van Luik, Namen en Luxemburg (08:00 tot 13:00), zoals in het antwoord van MeteoAlarm', () => {
+    const geel = (nr, gebied, sent) => melding({ ...mist, id: BE(nr, '20261221070050'), gebied, sent, onset: '2026-12-21T08:00:00+01:00', expires: '2026-12-21T13:00:00+01:00' });
+    const groen = (nr, gebied, oud) =>
+      melding({ ...mist, id: BE(nr, '20261221080501'), gebied, verwijst: ref(oud, '2026-12-21T05:45:00+01:00'), msgType: 'Update', kleur: '1; Green; Minor', sent: '2026-12-21T05:45:00+01:00', onset: '2026-12-21T08:05:01+01:00', expires: '2026-12-21T13:00:00+01:00' });
+    const json = feed(
+      groen(1619984, 'BE33', BE(1619965, '20261221044049')),
+      groen(1619985, 'BE35', BE(1619966, '20261221044049')),
+      groen(1619986, 'BE34', BE(1619967, '20261221044049')),
+      geel(1619976, 'BE33', '2026-12-21T08:05:00+01:00'),
+      geel(1619977, 'BE35', '2026-12-21T08:05:00+01:00'),
+      geel(1619978, 'BE34', '2026-12-21T08:05:00+01:00'),
+      geel(1619987, 'BE33', '2026-12-21T13:00:00+01:00'),
+    );
+    for (const gebied of ['BE33', 'BE34', 'BE35']) expect(leesKmi(json, [gebied], OM('10:00'), EINDE_21), gebied).toMatchObject({ soort: 'mist', niveau: 'geel' });
+    expect(leesKmi(json, ['BE33'], OM('13:00'), EINDE_21)).toBe(null); // voorbij
+  });
+
+  test('een groene afsluiting van de ene reeks verbergt nooit de waarschuwing van een andere reeks, wat het tijdstip ook zegt', () => {
+    const x = melding({ id: 'x0', sent: '2026-11-27T05:00:00+01:00', onset: '2026-11-27T05:00:00+01:00', expires: '2026-11-27T22:00:00+01:00' });
+    const xOranje = melding({ id: 'x1', verwijst: 'kmi-irm,x0,2026-11-27T05:00:00+01:00', msgType: 'Update', kleur: '3; orange; Severe', sent: '2026-11-27T05:00:00+01:00', onset: '2026-11-27T05:00:00+01:00', expires: '2026-11-27T22:00:00+01:00' });
+    const y = melding({ id: 'y0', sent: '2026-11-27T06:00:00+01:00', onset: '2026-11-27T06:00:00+01:00', expires: '2026-11-27T22:00:00+01:00' });
+    const yGroen = melding({ id: 'y1', verwijst: 'kmi-irm,y0,2026-11-27T06:00:00+01:00', msgType: 'Update', kleur: '1; green; Minor', sent: '2026-11-27T06:00:00+01:00', onset: '2026-11-27T06:00:00+01:00', expires: '2026-11-27T22:00:00+01:00' });
+    for (const json of [feed(x, xOranje, y, yGroen), feed(yGroen, y, xOranje, x), feed(xOranje, yGroen)]) {
+      expect(leesKmi(json, ['BE21'], NU, EINDE)).toMatchObject({ soort: 'wind', niveau: 'oranje' });
+    }
+    // een intrekking met verwijzing haalt alleen haar eigen reeks weg
+    const xWeg = melding({ id: 'x2', verwijst: 'kmi-irm,x1,2026-11-27T05:00:00+01:00', msgType: 'Cancel', sent: '2026-11-27T05:00:00+01:00', onset: '2026-11-27T05:00:00+01:00', expires: '2026-11-27T22:00:00+01:00' });
+    expect(leesKmi(feed(xOranje, xWeg, y), ['BE21'], NU, EINDE)).toMatchObject({ niveau: 'geel' });
+    expect(leesKmi(feed(xOranje, xWeg, yGroen), ['BE21'], NU, EINDE)).toBe(null);
+  });
+
   test('meerdere waarschuwingen: de hoogste kleur, uit elk gebied van de plek', () => {
     const tijd = { sent: '2026-11-27T08:00:00+01:00', onset: '2026-11-27T08:00:00+01:00', expires: '2026-11-27T22:00:00+01:00' };
     const json = feed(
@@ -132,6 +212,19 @@ describe('de waarschuwingen via Bloei zelf (api/kmi.js)', () => {
     expect(klein.warnings[0].alert.info[0].parameter.map((p) => p.valueName)).toEqual(['awareness_level', 'awareness_type']);
     expect(leesKmi(klein, ['BE21'], NU, EINDE)).toMatchObject({ soort: 'wind', niveau: 'oranje' });
     expect(verkleinKmi(null)).toEqual({ warnings: [] });
+  });
+
+  test('verkleind: nummers en verwijzingen blijven, en een vervangen waarschuwing komt nooit terug', () => {
+    const NU_21 = Date.parse('2026-12-21T18:30:00+01:00');
+    const oud = melding({ id: 'a0', soort: '4; Fog', sent: '2026-12-21T05:45:00+01:00', onset: '2026-12-21T05:45:00+01:00', expires: '2026-12-22T13:00:00+01:00' });
+    // de groene afsluiting is zelf al voorbij, de gele melding die ze verving nog niet
+    const groen = melding({ id: 'a1', verwijst: 'kmi-irm,a0,2026-12-21T05:45:00+01:00', msgType: 'Update', soort: '4; Fog', kleur: '1; Green; Minor', sent: '2026-12-21T05:45:00+01:00', onset: '2026-12-21T08:05:00+01:00', expires: '2026-12-21T13:00:00+01:00' });
+    const ander = melding({ id: 'b0', verwijst: 'kmi-irm,zz,2026-12-21T05:45:00+01:00', msgType: 'Update', soort: '4; Fog', sent: '2026-12-21T05:45:00+01:00', onset: '2026-12-21T18:00:00+01:00', expires: '2026-12-22T10:00:00+01:00' });
+    expect(verkleinKmi(feed(oud, groen), NU_21)).toEqual({ warnings: [] });
+    expect(leesKmi(verkleinKmi(feed(oud, groen), NU_21), ['BE21'], NU_21, NU_21)).toBe(null);
+    const klein = verkleinKmi(feed(ander), NU_21);
+    expect(klein.warnings[0].alert).toMatchObject({ identifier: 'b0', references: 'kmi-irm,zz,2026-12-21T05:45:00+01:00' });
+    expect(leesKmi(klein, ['BE21'], NU_21, NU_21)).toMatchObject({ soort: 'mist', niveau: 'geel' });
   });
 
   test('de functie: bewaard bij Vercel als het lukt, en geen foutcode als MeteoAlarm niet antwoordt', async () => {
